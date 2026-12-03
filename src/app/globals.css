@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;200;300;400;500;600;700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  font-family: 'Vazirmatn', sans-serif;
+  box-sizing: border-box;
+}
+
+html {
+  direction: rtl;
+}
+
+body {
+  direction: rtl;
+  text-align: right;
+  background-color: #f8fafc;
+  color: #1e293b;
+}
+
+:root {
+  --primary: #1e3a5f;
+  --primary-light: #2d5a8f;
+  --primary-dark: #152b47;
+}
+
+.sidebar-active {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-right: 3px solid #fff;
+}
