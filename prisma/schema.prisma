@@ -36,17 +36,21 @@ model RolePermission {
 }
 
 model AdminUser {
-  id        String     @id @default(uuid())
-  username  String     @unique
-  email     String     @unique
-  password  String
-  fullName  String
-  isActive  Boolean    @default(true)
-  roleId    String
-  role      Role       @relation(fields: [roleId], references: [id])
-  createdAt DateTime   @default(now())
-  updatedAt DateTime   @updatedAt
-  auditLogs AuditLog[]
+  id                   String             @id @default(uuid())
+  username             String             @unique
+  email                String             @unique
+  password             String
+  fullName             String
+  isActive             Boolean            @default(true)
+  roleId               String
+  role                 Role               @relation(fields: [roleId], references: [id])
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  auditLogs            AuditLog[]
+  createdSubscriptions Subscription[]     @relation("SubscriptionCreatedBy")
+  createdPayments      Payment[]          @relation("PaymentCreatedBy")
+  customerNotes        CustomerNote[]     @relation("NoteCreatedBy")
+  customerActivities   CustomerActivity[] @relation("ActivityPerformedBy")
 }
 
 model ServiceCategory {
@@ -84,4 +88,102 @@ model AuditLog {
   userAgent    String?
   metadata     Json?
   createdAt    DateTime   @default(now())
+}
+
+model Plan {
+  id            String         @id @default(uuid())
+  name          String         @unique
+  description   String?
+  durationDays  Int?
+  price         Decimal?       @db.Decimal(18, 0)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  subscriptions Subscription[]
+}
+
+model Customer {
+  id            String             @id @default(uuid())
+  name          String
+  projectCode   Int?
+  description   String?
+  source        String             @default("manual")
+  externalRef   String?
+  isArchived    Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  subscriptions Subscription[]
+  payments      Payment[]
+  notes         CustomerNote[]
+  activities    CustomerActivity[]
+
+  @@index([name])
+  @@index([projectCode])
+}
+
+model Subscription {
+  id           String     @id @default(uuid())
+  customerId   String
+  customer     Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  planId       String?
+  plan         Plan?      @relation(fields: [planId], references: [id], onDelete: SetNull)
+  status       String     @default("active")
+  startDate    DateTime?
+  endDate      DateTime?
+  durationDays Int?
+  notes        String?
+  createdById  String?
+  createdBy    AdminUser? @relation("SubscriptionCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  payments     Payment[]
+
+  @@index([customerId, status])
+  @@index([endDate])
+}
+
+model Payment {
+  id             String        @id @default(uuid())
+  customerId     String
+  customer       Customer      @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  subscriptionId String?
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  amount         Decimal       @db.Decimal(18, 0)
+  paymentDate    DateTime?
+  method         String
+  status         String        @default("pending")
+  invoiceNumber  String?
+  description    String?
+  createdById    String?
+  createdBy      AdminUser?    @relation("PaymentCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([customerId, status])
+}
+
+model CustomerNote {
+  id          String     @id @default(uuid())
+  customerId  String
+  customer    Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  content     String
+  createdById String?
+  createdBy   AdminUser? @relation("NoteCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+model CustomerActivity {
+  id            String     @id @default(uuid())
+  customerId    String
+  customer      Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  action        String
+  description   String
+  metadata      Json?
+  performedById String?
+  performedBy   AdminUser? @relation("ActivityPerformedBy", fields: [performedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime   @default(now())
+
+  @@index([customerId, createdAt])
 }

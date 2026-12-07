@@ -1,42 +1,298 @@
+'use client';
+
+import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import AdminLayout from '@/components/layout/AdminLayout';
+import Badge from '@/components/ui/Badge';
+import Button from '@/components/ui/Button';
+import LoadingSpinner from '@/components/ui/LoadingSpinner';
+import CustomerFormModal from '@/components/sales/CustomerFormModal';
+import PlanManagerModal from '@/components/sales/PlanManagerModal';
+import { formatJalaliDate } from '@/lib/sales-utils';
 
 export default function SalesPage() {
+  const [customers, setCustomers] = useState([]);
+  const [plans, setPlans] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, pageSize: 15, total: 0, totalPages: 1 });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const [search, setSearch] = useState('');
+  const [planFilter, setPlanFilter] = useState('');
+  const [sortOrder, setSortOrder] = useState('');
+  const [page, setPage] = useState(1);
+
+  const [customerModal, setCustomerModal] = useState(null); // null | 'create' | customerObj
+  const [planModalOpen, setPlanModalOpen] = useState(false);
+
+  const fetchSales = useCallback(async (signal) => {
+    setLoading(true);
+    setError('');
+    try {
+      const params = new URLSearchParams();
+      if (search.trim()) params.set('search', search.trim());
+      if (planFilter) params.set('planId', planFilter);
+      if (sortOrder) {
+        params.set('sortBy', 'endDate');
+        params.set('sortOrder', sortOrder);
+      }
+      params.set('page', String(page));
+      params.set('pageSize', '15');
+
+      const res = await fetch(`/api/sales?${params.toString()}`, { signal });
+      const json = await res.json();
+      if (!json.success) {
+        throw new Error(json.message || 'خطا در بارگذاری اطلاعات مشتریان');
+      }
+
+      setCustomers(json.data?.customers || []);
+      setPlans(json.data?.plans || []);
+      setPagination(json.data?.pagination || { page: 1, pageSize: 15, total: 0, totalPages: 1 });
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+      setError(err.message);
+    } finally {
+      if (!signal?.aborted) {
+        setLoading(false);
+      }
+    }
+  }, [search, planFilter, sortOrder, page]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchSales(controller.signal);
+    return () => controller.abort();
+  }, [fetchSales]);
+
+  const toggleEndDateSort = () => {
+    setPage(1);
+    setSortOrder((prev) => (prev === 'asc' ? 'desc' : prev === 'desc' ? '' : 'asc'));
+  };
+
   return (
     <AdminLayout title="مدیریت فروش">
       <div className="space-y-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
-          <div className="text-center">
-            <div className="w-16 h-16 bg-yellow-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
+        {/* Top Action & Filter Bar */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 className="text-lg font-bold text-gray-900">فهرست مشتریان و اشتراک‌ها</h1>
+              <p className="text-xs text-gray-500 mt-0.5">
+                مجموع مشتریان ثبت‌شده: {pagination.total} حساب
+              </p>
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">این بخش در حال توسعه است</h2>
-            <p className="text-gray-500 text-sm">ماژول مدیریت فروش به زودی اضافه خواهد شد</p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button variant="secondary" size="sm" onClick={() => setPlanModalOpen(true)}>
+                مدیریت پلن‌ها
+              </Button>
+              <Button size="sm" onClick={() => setCustomerModal('create')}>
+                + ثبت مشتری جدید
+              </Button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="جستجو نام مشتری یا کد پروژه..."
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+            />
+
+            <select
+              value={planFilter}
+              onChange={(e) => {
+                setPlanFilter(e.target.value);
+                setPage(1);
+              }}
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+            >
+              <option value="">همه پلن‌ها</option>
+              <option value="none">بدون پلن فعال</option>
+              {plans.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={sortOrder}
+              onChange={(e) => {
+                setSortOrder(e.target.value);
+                setPage(1);
+              }}
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+            >
+              <option value="">مرتب‌سازی پیش‌فرض (جدیدترین)</option>
+              <option value="asc">پایان دوره (نزدیک‌ترین انقضا)</option>
+              <option value="desc">پایان دوره (دورترین انقضا)</option>
+            </select>
+
+            {(search || planFilter || sortOrder) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setSearch('');
+                  setPlanFilter('');
+                  setSortOrder('');
+                  setPage(1);
+                }}
+              >
+                پاک کردن فیلترها
+              </Button>
+            )}
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden opacity-50">
-          <div className="p-4 border-b border-gray-100 flex gap-4">
-            <div className="h-9 bg-gray-100 rounded-lg w-64"></div>
-            <div className="h-9 bg-gray-100 rounded-lg w-32"></div>
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl">
+            {error}
           </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-gray-50">
-                <th className="text-right px-6 py-3 font-medium text-gray-400">کد فروش</th>
-                <th className="text-right px-6 py-3 font-medium text-gray-400">مشتری</th>
-                <th className="text-right px-6 py-3 font-medium text-gray-400">مبلغ</th>
-                <th className="text-right px-6 py-3 font-medium text-gray-400">وضعیت</th>
-                <th className="text-right px-6 py-3 font-medium text-gray-400">تاریخ</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td colSpan={5} className="px-6 py-8 text-center text-gray-400 text-sm">داده‌ای وجود ندارد</td></tr>
-            </tbody>
-          </table>
+        )}
+
+        {/* Main Table (Exact 6 columns) */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          {loading ? (
+            <div className="py-16 flex justify-center">
+              <LoadingSpinner />
+            </div>
+          ) : customers.length === 0 ? (
+            <div className="py-16 text-center space-y-3 px-4">
+              <p className="text-sm font-medium text-gray-600">هیچ مشتری‌ای یافت نشد.</p>
+              <Button size="sm" onClick={() => setCustomerModal('create')}>
+                ثبت اولین مشتری
+              </Button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-200 text-gray-600">
+                    <th className="text-right px-4 py-3.5 font-semibold w-16">ردیف</th>
+                    <th className="text-right px-4 py-3.5 font-semibold">نام پروژه</th>
+                    <th className="text-right px-4 py-3.5 font-semibold">کد پروژه</th>
+                    <th className="text-right px-4 py-3.5 font-semibold">پلن</th>
+                    <th className="text-right px-4 py-3.5 font-semibold">
+                      <button
+                        type="button"
+                        onClick={toggleEndDateSort}
+                        className="inline-flex items-center gap-1 hover:text-[#1e3a5f]"
+                      >
+                        پایان دوره
+                        <span className="text-xs">
+                          {sortOrder === 'asc' ? '▲' : sortOrder === 'desc' ? '▼' : '↕'}
+                        </span>
+                      </button>
+                    </th>
+                    <th className="text-right px-4 py-3.5 font-semibold">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-100">
+                  {customers.map((customer, index) => {
+                    const rowNumber = (pagination.page - 1) * pagination.pageSize + index + 1;
+                    const endDateJalali = formatJalaliDate(customer.endDate);
+
+                    return (
+                      <tr key={customer.id} className="hover:bg-gray-50/70 transition-colors">
+                        <td className="px-4 py-3.5 text-gray-500 font-medium">{rowNumber}</td>
+                        <td className="px-4 py-3.5 font-semibold text-gray-900">{customer.name}</td>
+                        <td className="px-4 py-3.5 font-mono text-gray-700" dir="ltr">
+                          {customer.projectCode !== null && customer.projectCode !== undefined ? (
+                            customer.projectCode
+                          ) : (
+                            <Badge variant="default">ثبت‌نشده</Badge>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          {customer.planName ? (
+                            <Badge variant="primary">{customer.planName}</Badge>
+                          ) : (
+                            <Badge variant="default">ثبت‌نشده</Badge>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5 text-gray-700">
+                          {endDateJalali ? (
+                            endDateJalali
+                          ) : (
+                            <Badge variant="default">ثبت‌نشده</Badge>
+                          )}
+                        </td>
+                        <td className="px-4 py-3.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Link
+                              href={`/admin/sales/${customer.id}`}
+                              className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1e3a5f] text-white hover:bg-[#152b47] transition-colors"
+                            >
+                              مدیریت مشتری
+                            </Link>
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => setCustomerModal(customer)}
+                            >
+                              ویرایش
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          {/* Pagination */}
+          {pagination.totalPages > 1 && (
+            <div className="px-4 py-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/50">
+              <span className="text-xs text-gray-500">
+                صفحه {pagination.page} از {pagination.totalPages} (کل: {pagination.total})
+              </span>
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={pagination.page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  قبلی
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={pagination.page >= pagination.totalPages}
+                  onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
+                >
+                  بعدی
+                </Button>
+              </div>
+            </div>
+          )}
         </div>
       </div>
+
+      {customerModal && (
+        <CustomerFormModal
+          customer={customerModal === 'create' ? null : customerModal}
+          plans={plans}
+          onClose={() => setCustomerModal(null)}
+          onSaved={fetchSales}
+        />
+      )}
+
+      {planModalOpen && (
+        <PlanManagerModal
+          plans={plans}
+          onClose={() => setPlanModalOpen(false)}
+          onSaved={fetchSales}
+        />
+      )}
     </AdminLayout>
   );
 }

@@ -18,15 +18,31 @@ node_modules/
 *.pem
 
 # debug
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+pnpm-debug.log*
 
-# local env files
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# env files (never commit real secrets)
+.env
+.env.*
+!.env.example
+
+# caches, temp & backup files
+.cache/
+*.tmp
+*.temp
+*.bak
+*.backup
+*~
+
+# IDE & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
 
 # vercel
 .vercel
@@ -35,5 +51,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# prisma
-prisma/migrations/
+# internal agent reports & customer data exports
+.agents/
+map_ir_customers_import.csv
