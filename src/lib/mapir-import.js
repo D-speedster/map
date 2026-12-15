@@ -263,7 +263,7 @@ export function parseImportFiles(files) {
 /* ------------------------------------------------------------------ */
 
 export async function loadDbSnapshot(db) {
-  const [customers, plans, sourcedSubs, legacySubs] = await Promise.all([
+  const [customers, plans, sourcedSubs, legacySubs, planAliases] = await Promise.all([
     db.customer.findMany({
       select: { id: true, sourceId: true, name: true, projectCode: true, description: true, isArchived: true },
     }),
@@ -285,8 +285,9 @@ export async function loadDbSnapshot(db) {
       where: { sourceId: null, status: { in: ['active', 'expired'] } },
       select: { id: true, customerId: true, status: true },
     }),
+    db.planSourceAlias.findMany({ select: { sourceId: true, planId: true } }),
   ]);
-  return { customers, plans, sourcedSubs, legacySubs };
+  return { customers, plans, sourcedSubs, legacySubs, planAliases };
 }
 
 /* ------------------------------------------------------------------ */
@@ -313,7 +314,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   };
 
   const summary = {
-    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, createdFromSubscriptions: 0 },
+    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, createdFromSubscriptions: 0, removedInCrm: 0 },
     customers: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, archived: 0 },
     subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, scheduledIgnored: 0, activeConflictsResolved: 0 },
     legacySubscriptionsSuperseded: 0,
@@ -333,6 +334,12 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   const planNameOwner = new Map(snapshot.plans.map((p) => [p.name, p.id]));
   const claimedPlanIds = new Set([...planBySource.values()].map((p) => p.id));
   const planIdBySource = new Map([...planBySource.entries()].map(([sid, p]) => [sid, p.id]));
+  // پلن‌هایی که در «مدیریت پلن‌ها» حذف یا ادغام شده‌اند: دوباره ساخته نمی‌شوند و
+  // اشتراک‌هایشان به پلن مقصد (یا بدون پلن) وصل می‌شوند.
+  const planAliasBySource = new Map((snapshot.planAliases || []).map((a) => [a.sourceId, a.planId || null]));
+  for (const [sid, target] of planAliasBySource) {
+    if (!planBySource.has(sid)) planIdBySource.set(sid, target);
+  }
 
   const planRows = parsed.plans?.records || [];
   const planNameCounts = new Map();
@@ -363,6 +370,11 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
       return;
     }
     seenPlanSources.add(sourceId);
+
+    if (planAliasBySource.has(sourceId) && !planBySource.has(sourceId)) {
+      summary.plans.removedInCrm += 1;
+      return;
+    }
 
     const rawName = (r.plan_name || '').trim();
     const baseName = rawName
@@ -581,8 +593,8 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     }
 
     const planSourceId = (r.source_plan_id || '').trim();
-    let planId = planSourceId ? planIdBySource.get(planSourceId) : null;
-    if (planSourceId && !planId) {
+    let planId = planSourceId ? planIdBySource.get(planSourceId) ?? null : null;
+    if (planSourceId && !planIdBySource.has(planSourceId)) {
       // پلنی که در plans.csv نیامده: از روی نام همین ردیف ساخته می‌شود
       const id = randomUUID();
       const base = (r.plan_name || '').trim() || `پلن ${planSourceId}`;

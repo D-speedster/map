@@ -37,6 +37,10 @@ const menuItems = [
         label: 'زمان‌بندی اشتراک‌ها',
       },
       {
+        href: '/admin/sales/plans',
+        label: 'مدیریت پلن‌ها',
+      },
+      {
         href: '/admin/sales/mapir-import',
         label: 'ورود از Map.ir',
       },

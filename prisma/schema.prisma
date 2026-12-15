@@ -77,6 +77,17 @@ model Plan {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   subscriptions Subscription[]
+  sourceAliases PlanSourceAlias[]
+}
+
+/// پلن‌های Map.ir که در CRM حذف یا با پلن دیگری ادغام شده‌اند.
+/// در ورود بعدی، اشتراک‌های این پلن به planId (یا بدون پلن) وصل می‌شوند و پلن دوباره ساخته نمی‌شود.
+model PlanSourceAlias {
+  sourceId  String   @id
+  planId    String?
+  plan      Plan?    @relation(fields: [planId], references: [id], onDelete: SetNull)
+  planName  String?
+  createdAt DateTime @default(now())
 }
 
 model Customer {

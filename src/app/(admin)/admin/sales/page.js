@@ -7,7 +7,6 @@ import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import CustomerFormModal from '@/components/sales/CustomerFormModal';
-import PlanManagerModal from '@/components/sales/PlanManagerModal';
 import { formatJalaliDate } from '@/lib/sales-utils';
 
 export default function SalesPage() {
@@ -23,7 +22,6 @@ export default function SalesPage() {
   const [page, setPage] = useState(1);
 
   const [customerModal, setCustomerModal] = useState(null); // null | 'create' | customerObj
-  const [planModalOpen, setPlanModalOpen] = useState(false);
 
   const fetchSales = useCallback(async (signal) => {
     setLoading(true);
@@ -88,9 +86,12 @@ export default function SalesPage() {
               >
                 ورود از Map.ir
               </Link>
-              <Button variant="secondary" size="sm" onClick={() => setPlanModalOpen(true)}>
+              <Link
+                href="/admin/sales/plans"
+                className="inline-flex items-center justify-center rounded-lg font-medium px-3 py-1.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200"
+              >
                 مدیریت پلن‌ها
-              </Button>
+              </Link>
               <Button size="sm" onClick={() => setCustomerModal('create')}>
                 + ثبت مشتری جدید
               </Button>
@@ -292,13 +293,6 @@ export default function SalesPage() {
         />
       )}
 
-      {planModalOpen && (
-        <PlanManagerModal
-          plans={plans}
-          onClose={() => setPlanModalOpen(false)}
-          onSaved={fetchSales}
-        />
-      )}
     </AdminLayout>
   );
 }

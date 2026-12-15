@@ -319,6 +319,7 @@ export default function MapirImportPage() {
                   { label: 'به‌روزرسانی', value: s.plans.updated, className: 'text-blue-700' },
                   { label: 'پلن قدیمی وصل‌شده', value: s.plans.linked, className: 'text-blue-700' },
                   { label: 'بدون تغییر', value: s.plans.unchanged },
+                  { label: 'حذف‌شده در CRM (نادیده گرفته شد)', value: s.plans.removedInCrm || 0, hideZero: true },
                   { label: 'رد شده', value: s.plans.skipped, className: 'text-red-700', hideZero: true },
                 ]}
               />

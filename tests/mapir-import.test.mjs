@@ -230,3 +230,23 @@ test('اشتراک‌های قبلاً واردشده که فعال‌بودنش
   const plan = buildImportPlan(parsed, snapshot);
   assert.deepEqual(plan.ops.subsUpdate, [{ id: 'stale', data: { status: 'superseded' } }]);
 });
+
+test('پلن‌های حذف/ادغام‌شده در CRM دوباره ساخته نمی‌شوند و اشتراک‌ها به مقصد وصل می‌شوند', () => {
+  const { parsed } = files();
+  const snapshot = {
+    ...emptySnapshot(),
+    plans: [{ id: 'crm-target', sourceId: null, name: 'سازمانی', price: null, isActive: true }],
+    planAliases: [
+      { sourceId: '1', planId: 'crm-target' }, // ادغام‌شده
+      { sourceId: '3', planId: null }, // حذف‌شده بدون اشتراک
+    ],
+  };
+  const plan = buildImportPlan(parsed, snapshot, { timezone: 'tehran' });
+
+  assert.ok(!plan.ops.plansCreate.some((p) => p.sourceId === '1' || p.sourceId === '3'));
+  assert.ok(plan.ops.plansCreate.some((p) => p.sourceId === '2'));
+  assert.equal(plan.summary.plans.removedInCrm, 2);
+  assert.ok(!plan.ops.plansUpdate.some((u) => u.id === 'crm-target'));
+  assert.equal(plan.ops.subsCreate.find((s) => s.sourceId === '5002').planId, 'crm-target');
+  assert.equal(plan.ops.subsCreate.find((s) => s.sourceId === '5001').planId, 'crm-target');
+});
