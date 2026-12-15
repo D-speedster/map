@@ -24,6 +24,14 @@ export async function POST(request) {
   } catch (err) {
     if (err instanceof PlanDeleteError) return errorResponse(err.message, err.details, err.status);
     console.error(err);
-    return errorResponse('خطا در حذف پلن', [], 500);
+    // کلاینت Prisma قدیمی (سرور قبل از migrate/generate اجرا شده) مدل PlanSourceAlias را ندارد
+    if (!prisma.planSourceAlias || /PlanSourceAlias/.test(err?.message || '')) {
+      return errorResponse(
+        'دیتابیس یا سرور به‌روز نیست: دستور npx prisma migrate deploy را بزنید و سرور (npm run dev) را دوباره اجرا کنید.',
+        [String(err?.message || err)],
+        500
+      );
+    }
+    return errorResponse('خطا در حذف پلن', [String(err?.message || err)], 500);
   }
 }
