@@ -304,6 +304,11 @@ export default function MapirImportPage() {
                   { label: 'رد شده', value: s.subscriptions.skipped, className: 'text-red-700', hideZero: true },
                   { label: 'اشتراک آینده (وارد نمی‌شود)', value: s.subscriptions.scheduledIgnored, hideZero: true },
                   { label: 'اشتراک قدیمی جایگزین‌شده', value: s.legacySubscriptionsSuperseded, hideZero: true },
+                  {
+                    label: 'فعالِ هم‌زمان که جایگزین‌شده ثبت می‌شود',
+                    value: s.subscriptions.activeConflictsResolved,
+                    hideZero: true,
+                  },
                 ]}
               />
               <StatCard

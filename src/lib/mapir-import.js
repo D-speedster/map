@@ -315,7 +315,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   const summary = {
     plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, createdFromSubscriptions: 0 },
     customers: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, archived: 0 },
-    subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, scheduledIgnored: 0 },
+    subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, scheduledIgnored: 0, activeConflictsResolved: 0 },
     legacySubscriptionsSuperseded: 0,
   };
 
@@ -536,6 +536,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   const customersWithImportedSubs = new Set();
   const missingPlanRefs = new Map();
   const acceptedActivePlans = new Map(); // customer source id → source plan ids of accepted active subscriptions
+  const accepted = [];
 
   (parsed.subscriptions?.records || []).forEach((r, idx) => {
     const rowNo = idx + 2;
@@ -599,42 +600,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     }
     const durationDays = computeDurationDays(startDate, endDate);
     customersWithImportedSubs.add(customerId);
-    if (status === 'active') {
-      if (!acceptedActivePlans.has(customerSourceId)) acceptedActivePlans.set(customerSourceId, []);
-      acceptedActivePlans.get(customerSourceId).push(planSourceId);
-    }
-
-    const existing = subBySource.get(sourceId);
-    if (existing) {
-      const data = {};
-      if (existing.customerId !== customerId) data.customerId = customerId;
-      if ((existing.planId || null) !== (planId || null)) data.planId = planId || null;
-      if (!sameTime(existing.startDate, startDate)) data.startDate = startDate;
-      if (!sameTime(existing.endDate, endDate)) data.endDate = endDate;
-      if (existing.status !== status) data.status = status;
-      if ((existing.durationDays ?? null) !== durationDays) data.durationDays = durationDays;
-
-      if (Object.keys(data).length > 0) {
-        ops.subsUpdate.push({ id: existing.id, data });
-        logFor(customerId).subsUpdated += 1;
-        summary.subscriptions.updated += 1;
-      } else {
-        summary.subscriptions.unchanged += 1;
-      }
-    } else {
-      ops.subsCreate.push({
-        id: randomUUID(),
-        sourceId,
-        customerId,
-        planId: planId || null,
-        status,
-        startDate,
-        endDate,
-        durationDays,
-      });
-      logFor(customerId).subsCreated += 1;
-      summary.subscriptions.created += 1;
-    }
+    accepted.push({ rowNo, sourceId, customerId, customerSourceId, planId: planId || null, planSourceId, status, startDate, endDate, durationDays });
   });
 
   for (const [sid, name] of missingPlanRefs) {
@@ -645,16 +611,110 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     summary.subscriptions.scheduledIgnored += parsed.scheduled.records.length;
   }
 
-  /* ---------------- اشتراک‌های قدیمی مشتریان وصل‌شده ---------------- */
-  if (supersedeLegacy) {
-    for (const sub of snapshot.legacySubs) {
-      if (linkedLegacyCustomerIds.has(sub.customerId) && customersWithImportedSubs.has(sub.customerId)) {
-        ops.legacySupersede.push(sub.id);
-        logFor(sub.customerId).legacy += 1;
-      }
-    }
-    summary.legacySubscriptionsSuperseded = ops.legacySupersede.length;
+  // CRM برای هر مشتری فقط یک اشتراک «فعال» می‌پذیرد (ایندکس Subscription_one_active_per_customer_idx).
+  // اگر Map.ir برای یک مشتری چند دوره‌ی فعال داشته باشد، یکی فعال می‌ماند و بقیه «جایگزین‌شده» ثبت می‌شوند:
+  // اول دوره‌ای که پلنش با پلن فعلی (current_plans.csv) یکی است، بعد جدیدترین تاریخ شروع، بعد دیرترین پایان.
+  const currentPlanByCustomer = new Map(
+    (parsed.current_plans?.records || []).map((r) => [(r.customer_source_id || '').trim(), (r.current_plan_id || '').trim()])
+  );
+  const activeByCustomer = new Map();
+  for (const a of accepted) {
+    if (a.status !== 'active') continue;
+    if (!activeByCustomer.has(a.customerId)) activeByCustomer.set(a.customerId, []);
+    activeByCustomer.get(a.customerId).push(a);
   }
+  const time = (d) => (d ? d.getTime() : -Infinity);
+  for (const list of activeByCustomer.values()) {
+    if (list.length < 2) continue;
+    const currentPlan = currentPlanByCustomer.get(list[0].customerSourceId);
+    list.sort((x, y) => {
+      const mx = currentPlan && x.planSourceId === currentPlan ? 1 : 0;
+      const my = currentPlan && y.planSourceId === currentPlan ? 1 : 0;
+      if (mx !== my) return my - mx;
+      if (time(y.startDate) !== time(x.startDate)) return time(y.startDate) - time(x.startDate);
+      if (time(y.endDate) !== time(x.endDate)) return time(y.endDate) - time(x.endDate);
+      return Number(y.sourceId) - Number(x.sourceId);
+    });
+    const [winner, ...rest] = list;
+    for (const r of rest) r.status = 'superseded';
+    summary.subscriptions.activeConflictsResolved += rest.length;
+    warning(
+      'subscriptions',
+      winner.rowNo,
+      `مشتری ${winner.customerSourceId} در Map.ir ${list.length} دوره‌ی فعال هم‌زمان دارد؛ اشتراک ${winner.sourceId} فعال ماند و ${rest
+        .map((r) => r.sourceId)
+        .join('، ')} «جایگزین‌شده» ثبت شد.`
+    );
+  }
+
+  const customersWithActive = new Set();
+  for (const a of accepted) {
+    if (a.status === 'active') {
+      customersWithActive.add(a.customerId);
+      if (!acceptedActivePlans.has(a.customerSourceId)) acceptedActivePlans.set(a.customerSourceId, []);
+      acceptedActivePlans.get(a.customerSourceId).push(a.planSourceId);
+    }
+  }
+
+  for (const a of accepted) {
+    const existing = subBySource.get(a.sourceId);
+    if (existing) {
+      const data = {};
+      if (existing.customerId !== a.customerId) data.customerId = a.customerId;
+      if ((existing.planId || null) !== a.planId) data.planId = a.planId;
+      if (!sameTime(existing.startDate, a.startDate)) data.startDate = a.startDate;
+      if (!sameTime(existing.endDate, a.endDate)) data.endDate = a.endDate;
+      if (existing.status !== a.status) data.status = a.status;
+      if ((existing.durationDays ?? null) !== a.durationDays) data.durationDays = a.durationDays;
+
+      if (Object.keys(data).length > 0) {
+        ops.subsUpdate.push({ id: existing.id, data });
+        logFor(a.customerId).subsUpdated += 1;
+        summary.subscriptions.updated += 1;
+      } else {
+        summary.subscriptions.unchanged += 1;
+      }
+    } else {
+      ops.subsCreate.push({
+        id: randomUUID(),
+        sourceId: a.sourceId,
+        customerId: a.customerId,
+        planId: a.planId,
+        status: a.status,
+        startDate: a.startDate,
+        endDate: a.endDate,
+        durationDays: a.durationDays,
+      });
+      logFor(a.customerId).subsCreated += 1;
+      summary.subscriptions.created += 1;
+    }
+  }
+
+  // اشتراک‌هایی که قبلاً از Map.ir آمده‌اند ولی دیگر در خروجی نیستند و هنوز فعال‌اند،
+  // اگر مشتری حالا اشتراک فعال دیگری می‌گیرد باید غیرفعال شوند.
+  for (const sub of snapshot.sourcedSubs) {
+    if (seenSubSources.has(sub.sourceId) || sub.status !== 'active' || !customersWithActive.has(sub.customerId)) continue;
+    ops.subsUpdate.push({ id: sub.id, data: { status: 'superseded' } });
+    logFor(sub.customerId).subsUpdated += 1;
+    summary.subscriptions.updated += 1;
+    warning('subscriptions', null, `اشتراک ${sub.sourceId} دیگر در خروجی Map.ir نیست؛ «جایگزین‌شده» ثبت می‌شود.`);
+  }
+
+  /* ---------------- اشتراک‌های بدون شناسه‌ی Map.ir ---------------- */
+  // - اگر مشتری از Map.ir اشتراک فعال می‌گیرد، اشتراک فعالِ قبلی‌اش (قدیمی یا دستی) باید «جایگزین‌شده» شود.
+  // - اگر گزینه‌ی supersedeLegacy روشن باشد، همه‌ی اشتراک‌های قدیمیِ مشتریانِ تازه‌وصل‌شده هم «جایگزین‌شده» می‌شوند.
+  for (const sub of snapshot.legacySubs) {
+    const forced = sub.status === 'active' && customersWithActive.has(sub.customerId);
+    const optional =
+      supersedeLegacy && linkedLegacyCustomerIds.has(sub.customerId) && customersWithImportedSubs.has(sub.customerId);
+    if (!forced && !optional) continue;
+    ops.legacySupersede.push(sub.id);
+    logFor(sub.customerId).legacy += 1;
+    if (forced && !linkedLegacyCustomerIds.has(sub.customerId)) {
+      warning('subscriptions', null, 'یک اشتراک فعالِ ثبت‌شده در CRM جای خود را به اشتراک فعال Map.ir داد و «جایگزین‌شده» شد.');
+    }
+  }
+  summary.legacySubscriptionsSuperseded = ops.legacySupersede.length;
 
   /* ---------------- فعالیت‌ها ---------------- */
   for (const [customerId, log] of customerLog) {
@@ -796,17 +856,24 @@ export async function applyImportPlan(prisma, plan, { adminUserId, ipAddress, us
         await tx.customer.update({ where: { id: u.id }, data: u.data });
       }
 
+      // ترتیب مهم است: هر مشتری فقط یک اشتراک فعال می‌تواند داشته باشد،
+      // پس اول اشتراک‌هایی که از حالت فعال خارج می‌شوند، بعد اشتراک‌های جدید، و در آخر آن‌هایی که فعال می‌شوند.
+      const deactivating = ops.subsUpdate.filter((u) => u.data.status && u.data.status !== 'active');
+      const otherUpdates = ops.subsUpdate.filter((u) => !(u.data.status && u.data.status !== 'active'));
+
+      for (const u of deactivating) {
+        await tx.subscription.update({ where: { id: u.id }, data: u.data });
+      }
+      for (const part of chunk(ops.legacySupersede, 500)) {
+        await tx.subscription.updateMany({ where: { id: { in: part } }, data: { status: 'superseded' } });
+      }
       for (const part of chunk(ops.subsCreate, 500)) {
         await tx.subscription.createMany({
           data: part.map((s) => ({ ...s, createdById: adminUserId || null })),
         });
       }
-      for (const u of ops.subsUpdate) {
+      for (const u of otherUpdates) {
         await tx.subscription.update({ where: { id: u.id }, data: u.data });
-      }
-
-      for (const part of chunk(ops.legacySupersede, 500)) {
-        await tx.subscription.updateMany({ where: { id: { in: part } }, data: { status: 'superseded' } });
       }
 
       for (const part of chunk(ops.activities, 500)) {

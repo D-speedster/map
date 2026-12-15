@@ -182,6 +182,51 @@ test('مشتری قدیمی از روی کد پروژه وصل می‌شود و 
   assert.equal(plan.checks.currentPlans.mismatchCount, 1);
   assert.equal(plan.checks.currentPlans.samples[0].customerSourceId, '103');
 
+  // حتی با گزینه‌ی خاموش، اشتراک فعال قدیمی باید کنار برود چون مشتری از Map.ir اشتراک فعال می‌گیرد
   const keep = buildImportPlan(parsed, snapshot, { supersedeLegacy: false });
-  assert.deepEqual(keep.ops.legacySupersede, []);
+  assert.deepEqual(keep.ops.legacySupersede, ['legacy-sub']);
+});
+
+test('چند دوره‌ی فعال هم‌زمان برای یک مشتری: فقط یکی فعال می‌ماند', () => {
+  const subs = `source_id,customer_source_id,source_plan_id,plan_name,start_date,end_date,status,notes
+7001,101,2,پایه,2025-01-01 00:00:00,2027-01-01 00:00:00,active,
+7002,101,1,حرفه‌ای,2025-01-01 00:00:00,2027-01-01 00:00:00,active,
+7003,102,2,پایه,2025-01-01 00:00:00,2027-01-01 00:00:00,active,
+7004,102,1,حرفه‌ای,2025-06-01 00:00:00,2027-01-01 00:00:00,active,
+`;
+  const current = `customer_source_id,customer_name,current_plan_id,current_plan_name,current_start_date,current_end_date,current_status
+101,الف,1,حرفه‌ای,,,active
+`;
+  const { parsed } = parseImportFiles([
+    { name: 'customers.csv', text: CUSTOMERS },
+    { name: 'plans.csv', text: PLANS },
+    { name: 'subscriptions.csv', text: subs },
+    { name: 'current_plans.csv', text: current },
+  ]);
+  const plan = buildImportPlan(parsed, emptySnapshot());
+  const statusOf = (sid) => plan.ops.subsCreate.find((s) => s.sourceId === sid).status;
+  // 101: پلن فعلی در Map.ir پلن 1 است
+  assert.equal(statusOf('7002'), 'active');
+  assert.equal(statusOf('7001'), 'superseded');
+  // 102: بدون پلن فعلی، جدیدترین تاریخ شروع
+  assert.equal(statusOf('7004'), 'active');
+  assert.equal(statusOf('7003'), 'superseded');
+  assert.equal(plan.summary.subscriptions.activeConflictsResolved, 2);
+  assert.equal(plan.checks.currentPlans.mismatchCount, 0);
+});
+
+test('اشتراک‌های قبلاً واردشده که فعال‌بودنشان عوض می‌شود', () => {
+  const { parsed } = files();
+  const first = buildImportPlan(parsed, emptySnapshot());
+  const snapshot = {
+    customers: first.ops.customersCreate.map((c) => ({ ...c })),
+    plans: first.ops.plansCreate.map((p) => ({ ...p })),
+    sourcedSubs: first.ops.subsCreate.map((s) => ({ ...s })),
+    legacySubs: [],
+  };
+  const cust101 = snapshot.customers.find((c) => c.sourceId === '101').id;
+  // اشتراکی که قبلاً وارد شده ولی دیگر در خروجی نیست و هنوز فعال است
+  snapshot.sourcedSubs.push({ id: 'stale', sourceId: '4999', customerId: cust101, planId: null, status: 'active' });
+  const plan = buildImportPlan(parsed, snapshot);
+  assert.deepEqual(plan.ops.subsUpdate, [{ id: 'stale', data: { status: 'superseded' } }]);
 });
