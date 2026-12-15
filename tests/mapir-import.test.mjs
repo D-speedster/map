@@ -88,7 +88,7 @@ test('فایل‌ها از روی ستون‌ها تشخیص داده می‌ش�
 
 test('ورود اول روی CRM خالی: ساخت مشتری، پلن و اشتراک و گزارش ردیف‌های مشکل‌دار', () => {
   const { parsed } = files([{ name: 'scheduled_subscriptions.csv', text: SCHEDULED }]);
-  const plan = buildImportPlan(parsed, emptySnapshot(), { timezone: 'tehran' });
+  const plan = buildImportPlan(parsed, emptySnapshot(), { timezone: 'tehran', onlyUsedPlans: false });
 
   assert.equal(plan.summary.customers.created, 3);
   assert.equal(plan.summary.customers.archived, 1);
@@ -249,4 +249,20 @@ test('پلن‌های حذف/ادغام‌شده در CRM دوباره ساخت�
   assert.ok(!plan.ops.plansUpdate.some((u) => u.id === 'crm-target'));
   assert.equal(plan.ops.subsCreate.find((s) => s.sourceId === '5002').planId, 'crm-target');
   assert.equal(plan.ops.subsCreate.find((s) => s.sourceId === '5001').planId, 'crm-target');
+});
+
+test('پلن‌های بدون اشتراک به‌طور پیش‌فرض ساخته نمی‌شوند', () => {
+  const { parsed } = files();
+  const plan = buildImportPlan(parsed, emptySnapshot(), { timezone: 'tehran' });
+  // پلن 3 در هیچ اشتراکی نیامده
+  assert.ok(!plan.ops.plansCreate.some((p) => p.sourceId === '3'));
+  assert.ok(plan.ops.plansCreate.some((p) => p.sourceId === '1'));
+  assert.ok(plan.ops.plansCreate.some((p) => p.sourceId === '2'));
+  assert.equal(plan.summary.plans.unusedSkipped, 1);
+
+  // پلنِ بی‌اشتراکی که قبلاً در CRM هست همچنان به‌روز می‌شود
+  const snap = { ...emptySnapshot(), plans: [{ id: 'p3', sourceId: '3', name: 'قدیمی', price: null, isActive: true }] };
+  const again = buildImportPlan(parsed, snap, { timezone: 'tehran' });
+  assert.equal(again.summary.plans.unusedSkipped, 0);
+  assert.ok(again.ops.plansUpdate.some((u) => u.id === 'p3'));
 });
