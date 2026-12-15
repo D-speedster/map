@@ -3,10 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "prisma generate",
     "dev": "next dev",
+    "postinstall": "prisma generate",
     "build": "next build",
     "start": "next start",
     "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy && prisma generate",
     "db:seed": "node prisma/seed.js",
     "create-admin": "node scripts/create-admin.js",
     "test": "node --import ./tests/alias-loader.mjs --test tests/"

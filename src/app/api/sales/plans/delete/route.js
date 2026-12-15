@@ -27,7 +27,7 @@ export async function POST(request) {
     // کلاینت Prisma قدیمی (سرور قبل از migrate/generate اجرا شده) مدل PlanSourceAlias را ندارد
     if (!prisma.planSourceAlias || /PlanSourceAlias/.test(err?.message || '')) {
       return errorResponse(
-        'دیتابیس یا سرور به‌روز نیست: دستور npx prisma migrate deploy را بزنید و سرور (npm run dev) را دوباره اجرا کنید.',
+        'کلاینت Prisma به‌روز نیست: سرور را ببندید، دستور npm run db:deploy را بزنید و سرور را با npm run dev دوباره اجرا کنید.',
         [String(err?.message || err)],
         500
       );
