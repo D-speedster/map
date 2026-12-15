@@ -1,0 +1,187 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { parseCsv } from '../src/lib/csv.js';
+import { buildImportPlan, parseImportFiles, parseSourceDate } from '../src/lib/mapir-import.js';
+
+const CUSTOMERS = `﻿source_id,name,project_code,description,created_at,is_archived
+101,"شرکت نمونه، الف",101,شرکت الف,2024-01-10 09:00:00+03:30,0
+102,شرکت ب,102,,2024-02-01 10:00:00,1
+103,شرکت ج,103,,2024-03-01 10:00:00,0
+`;
+
+const PLANS = `source_id,plan_name,monthly_price_toman,request_per_day,is_disabled
+1,حرفه‌ای,1500000.00,10000,false
+2,پایه,500000,1000,false
+3,پایه,700000,2000,true
+`;
+
+const SUBS = `source_id,customer_source_id,source_plan_id,plan_name,start_date,end_date,status,notes
+5001,101,1,حرفه‌ای,2024-01-10 09:00:00,2025-01-10 09:00:00,expired,
+5002,101,1,حرفه‌ای,2025-01-10 09:00:00,2027-01-10 09:00:00,active,
+5003,102,2,پایه,2024-02-01 10:00:00,2024-03-01 10:00:00,expired,
+5004,999,2,پایه,2024-02-01 10:00:00,2024-03-01 10:00:00,expired,
+5005,103,9,ویژه,2024-02-01 10:00:00,2024-02-31 10:00:00,active,
+`;
+
+const CURRENT = `customer_source_id,customer_name,current_plan_id,current_plan_name,current_start_date,current_end_date,current_status
+101,شرکت الف,1,حرفه‌ای,,,active
+102,شرکت ب,2,پایه,,,disabled
+103,شرکت ج,9,ویژه,,,active
+`;
+
+const SCHEDULED = `source_id,customer_source_id,source_plan_id,plan_name,start_date,end_date,status,notes
+6001,101,1,حرفه‌ای,2027-01-10 09:00:00,2028-01-10 09:00:00,scheduled,
+`;
+
+const emptySnapshot = () => ({ customers: [], plans: [], sourcedSubs: [], legacySubs: [] });
+
+function files(extra = []) {
+  return parseImportFiles([
+    { name: 'customers.csv', text: CUSTOMERS },
+    { name: 'plans.csv', text: PLANS },
+    { name: 'subscriptions.csv', text: SUBS },
+    ...extra,
+  ]);
+}
+
+test('CSV با کوتیشن، کامای داخل فیلد و BOM درست خوانده می‌شود', () => {
+  const { headers, records } = parseCsv(CUSTOMERS);
+  assert.equal(headers[0], 'source_id');
+  assert.equal(records.length, 3);
+  assert.equal(records[0].name, 'شرکت نمونه، الف');
+  const quoted = parseCsv('a,b\n"x ""y""","line1\nline2"\n');
+  assert.equal(quoted.records[0].a, 'x "y"');
+  assert.equal(quoted.records[0].b, 'line1\nline2');
+});
+
+test('تاریخ‌ها: offset صریح، تهران (با ساعت تابستانی قدیم) و UTC', () => {
+  assert.equal(parseSourceDate('2024-06-01 12:00:00+03:30').toISOString(), '2024-06-01T08:30:00.000Z');
+  assert.equal(parseSourceDate('2024-06-01 12:00:00+00').toISOString(), '2024-06-01T12:00:00.000Z');
+  assert.equal(parseSourceDate('2024-06-01 12:00:00.123456Z').toISOString(), '2024-06-01T12:00:00.123Z');
+  // ایران از ۱۴۰۱ ساعت تابستانی ندارد
+  assert.equal(parseSourceDate('2024-06-01 12:00:00', 'tehran').toISOString(), '2024-06-01T08:30:00.000Z');
+  // در خرداد ۱۳۹۹ ساعت تابستانی (+04:30) برقرار بود
+  assert.equal(parseSourceDate('2020-06-01 12:00:00', 'tehran').toISOString(), '2020-06-01T07:30:00.000Z');
+  assert.equal(parseSourceDate('2024-06-01 12:00:00', 'utc').toISOString(), '2024-06-01T12:00:00.000Z');
+  assert.equal(parseSourceDate(''), null);
+  assert.equal(parseSourceDate('2024-02-31 10:00:00'), undefined);
+  assert.equal(parseSourceDate('نامعتبر'), undefined);
+});
+
+test('فایل‌ها از روی ستون‌ها تشخیص داده می‌شوند و نبودِ فایل الزامی گزارش می‌شود', () => {
+  const ok = files([
+    { name: 'x.csv', text: CURRENT },
+    { name: 'scheduled_subscriptions.csv', text: SCHEDULED },
+  ]);
+  assert.deepEqual(ok.fileErrors, []);
+  assert.deepEqual(
+    ok.detected.map((d) => d.type).sort(),
+    ['current_plans', 'customers', 'plans', 'scheduled', 'subscriptions']
+  );
+
+  const missing = parseImportFiles([{ name: 'customers.csv', text: CUSTOMERS }]);
+  assert.equal(missing.fileErrors.length, 2);
+
+  const unknown = parseImportFiles([{ name: 'foo.csv', text: 'a,b\n1,2\n' }]);
+  assert.ok(unknown.fileErrors.some((e) => e.includes('تشخیص داده نشد')));
+});
+
+test('ورود اول روی CRM خالی: ساخت مشتری، پلن و اشتراک و گزارش ردیف‌های مشکل‌دار', () => {
+  const { parsed } = files([{ name: 'scheduled_subscriptions.csv', text: SCHEDULED }]);
+  const plan = buildImportPlan(parsed, emptySnapshot(), { timezone: 'tehran' });
+
+  assert.equal(plan.summary.customers.created, 3);
+  assert.equal(plan.summary.customers.archived, 1);
+  assert.equal(plan.ops.customersCreate.find((c) => c.sourceId === '102').isArchived, true);
+  assert.equal(plan.ops.customersCreate[0].createdAt.toISOString(), '2024-01-10T05:30:00.000Z');
+
+  // نام تکراری پلن در مبدأ با شناسه از هم جدا می‌شود
+  const planNames = plan.ops.plansCreate.map((p) => p.name).sort();
+  assert.ok(planNames.includes('پایه (#2)'));
+  assert.ok(planNames.includes('پایه (#3)'));
+  assert.equal(plan.ops.plansCreate.find((p) => p.sourceId === '1').price, 1500000);
+  assert.equal(plan.ops.plansCreate.find((p) => p.sourceId === '3').isActive, false);
+
+  // 5004: مشتری ناموجود ، 5005: تاریخ نامعتبر
+  assert.equal(plan.summary.subscriptions.created, 3);
+  assert.equal(plan.summary.subscriptions.skipped, 2);
+  assert.equal(plan.summary.subscriptions.scheduledIgnored, 1);
+  assert.equal(plan.issues.errorCount, 2);
+
+  // پلن 9 فقط در ردیفِ ردشده (تاریخ نامعتبر) آمده، پس ساخته نمی‌شود
+  assert.equal(plan.summary.plans.createdFromSubscriptions, 0);
+  assert.ok(!plan.ops.plansCreate.some((p) => p.sourceId === '9'));
+
+  const sub = plan.ops.subsCreate.find((s) => s.sourceId === '5002');
+  assert.equal(sub.durationDays, 730);
+  assert.equal(plan.ops.activities.length, 3);
+});
+
+test('ورود دوباره‌ی همان داده تکراری نمی‌سازد و فقط تغییرات را به‌روز می‌کند', () => {
+  const { parsed } = files();
+  const first = buildImportPlan(parsed, emptySnapshot());
+
+  const snapshot = {
+    customers: first.ops.customersCreate.map((c) => ({
+      id: c.id,
+      sourceId: c.sourceId,
+      name: c.name,
+      projectCode: c.projectCode,
+      description: c.description,
+      isArchived: c.isArchived,
+    })),
+    plans: first.ops.plansCreate.map((p) => ({ ...p })),
+    sourcedSubs: first.ops.subsCreate.map((s) => ({ ...s })),
+    legacySubs: [],
+  };
+  // یک تغییر در CRM که باید از Map.ir برگردد
+  snapshot.customers.find((c) => c.sourceId === '103').name = 'نام قدیمی';
+
+  const second = buildImportPlan(parsed, snapshot);
+  assert.equal(second.summary.customers.created, 0);
+  assert.equal(second.summary.customers.updated, 1);
+  assert.equal(second.summary.customers.unchanged, 2);
+  assert.equal(second.summary.subscriptions.created, 0);
+  assert.equal(second.summary.subscriptions.unchanged, 3);
+  assert.equal(second.summary.plans.created, 0);
+  assert.equal(second.ops.customersUpdate[0].data.name, 'شرکت ج');
+});
+
+test('مشتری قدیمی از روی کد پروژه وصل می‌شود و اشتراک قدیمی‌اش جایگزین‌شده می‌شود', () => {
+  const { parsed } = files([{ name: 'current_plans.csv', text: CURRENT }]);
+  const snapshot = {
+    customers: [
+      { id: 'old-1', sourceId: null, name: 'شرکت نمونه، الف', projectCode: 101, description: null, isArchived: false },
+      { id: 'old-x', sourceId: null, name: 'مشتری دستی', projectCode: 777, description: null, isArchived: false },
+      { id: 'gone', sourceId: '555', name: 'حذف‌شده از مبدأ', projectCode: 555, description: null, isArchived: false },
+    ],
+    plans: [{ id: 'plan-old', sourceId: null, name: 'حرفه‌ای', price: null, isActive: true }],
+    sourcedSubs: [],
+    legacySubs: [
+      { id: 'legacy-sub', customerId: 'old-1', status: 'active' },
+      { id: 'manual-sub', customerId: 'old-x', status: 'active' },
+    ],
+  };
+
+  const plan = buildImportPlan(parsed, snapshot, { supersedeLegacy: true });
+  assert.equal(plan.summary.customers.linked, 1);
+  assert.equal(plan.summary.customers.created, 2);
+  const link = plan.ops.customersUpdate.find((u) => u.id === 'old-1');
+  assert.equal(link.data.sourceId, '101');
+  assert.equal(link.data.description, 'شرکت الف');
+
+  assert.equal(plan.summary.plans.linked, 1);
+  assert.equal(plan.ops.plansUpdate.find((u) => u.id === 'plan-old').data.sourceId, '1');
+  assert.equal(plan.ops.subsCreate.find((s) => s.sourceId === '5002').planId, 'plan-old');
+
+  assert.deepEqual(plan.ops.legacySupersede, ['legacy-sub']);
+  assert.equal(plan.checks.unmatchedLegacy.count, 1);
+  assert.equal(plan.checks.missingFromExport.count, 1);
+
+  // 103 فعال است ولی اشتراکش به‌خاطر تاریخ نامعتبر وارد نشد؛ 102 غیرفعال است و اشتراک فعال ندارد
+  assert.equal(plan.checks.currentPlans.mismatchCount, 1);
+  assert.equal(plan.checks.currentPlans.samples[0].customerSourceId, '103');
+
+  const keep = buildImportPlan(parsed, snapshot, { supersedeLegacy: false });
+  assert.deepEqual(keep.ops.legacySupersede, []);
+});

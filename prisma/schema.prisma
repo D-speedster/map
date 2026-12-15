@@ -68,6 +68,7 @@ model AuditLog {
 
 model Plan {
   id            String         @id @default(uuid())
+  sourceId      String?        @unique
   name          String         @unique
   description   String?
   durationDays  Int?
@@ -80,6 +81,7 @@ model Plan {
 
 model Customer {
   id            String             @id @default(uuid())
+  sourceId      String?            @unique
   name          String
   projectCode   Int?
   description   String?
@@ -99,6 +101,7 @@ model Customer {
 
 model Subscription {
   id           String     @id @default(uuid())
+  sourceId     String?    @unique
   customerId   String
   customer     Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict)
   planId       String?

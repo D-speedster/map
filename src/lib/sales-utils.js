@@ -36,6 +36,7 @@ export const ACTIVITY_ACTION_META = {
   payment_updated: { label: 'ویرایش پرداخت', variant: 'info' },
   note_added: { label: 'ثبت یادداشت', variant: 'default' },
   bulk_imported: { label: 'ورود گروهی', variant: 'info' },
+  mapir_sync: { label: 'همگام‌سازی با Map.ir', variant: 'info' },
 };
 
 export function formatJalaliDate(value) {

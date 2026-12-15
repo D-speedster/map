@@ -82,6 +82,12 @@ export default function SalesPage() {
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
+              <Link
+                href="/admin/sales/mapir-import"
+                className="inline-flex items-center justify-center rounded-lg font-medium px-3 py-1.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200"
+              >
+                ورود از Map.ir
+              </Link>
               <Button variant="secondary" size="sm" onClick={() => setPlanModalOpen(true)}>
                 مدیریت پلن‌ها
               </Button>

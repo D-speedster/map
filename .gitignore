@@ -54,3 +54,6 @@ next-env.d.ts
 # internal agent reports & customer data exports
 .agents/
 map_ir_customers_import.csv
+# Map.ir CRM exports (real customer data)
+/data/
+mapir_crm_sql/

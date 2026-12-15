@@ -36,6 +36,10 @@ const menuItems = [
         href: '/admin/sales/schedule',
         label: 'زمان‌بندی اشتراک‌ها',
       },
+      {
+        href: '/admin/sales/mapir-import',
+        label: 'ورود از Map.ir',
+      },
     ],
   },
   {

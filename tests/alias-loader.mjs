@@ -18,6 +18,17 @@ export async function resolve(specifier, context, nextResolve) {
   }
   return nextResolve(specifier, context);
 }
+
+// فایل‌های src با نحو ESM نوشته شده‌اند ولی package.json فیلد type=module ندارد؛
+// برای اجرای تست‌ها، این فایل‌ها صریحاً به‌عنوان ES module بارگذاری می‌شوند.
+const srcUrlPrefix = pathToFileURL(srcDir).href + '/';
+
+export async function load(url, context, nextLoad) {
+  if (url.startsWith(srcUrlPrefix) && url.endsWith('.js')) {
+    return nextLoad(url, { ...context, format: 'module' });
+  }
+  return nextLoad(url, context);
+}
 `;
 
 register('data:text/javascript,' + encodeURIComponent(loaderCode), pathToFileURL('./'));
