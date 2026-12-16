@@ -1,4 +1,4 @@
-import { parseAmount, parseProjectCode } from '@/lib/sales-utils';
+import { parseAmount, parseInt32 } from '@/lib/sales-utils';
 
 /**
  * منطق مدیریت پلن‌ها: اعتبارسنجی فیلدها و حذف/ادغام پلن.
@@ -27,7 +27,7 @@ export function parsePlanInput(body, { partial = false } = {}) {
   if (has('durationDays')) {
     if (blank(body.durationDays)) data.durationDays = null;
     else {
-      const n = parseProjectCode(body.durationDays);
+      const n = parseInt32(body.durationDays);
       if (!Number.isInteger(n) || n <= 0) errors.push('مدت پلن باید عدد صحیح مثبت باشد.');
       else data.durationDays = n;
     }

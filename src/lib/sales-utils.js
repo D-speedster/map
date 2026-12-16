@@ -85,7 +85,8 @@ export function normalizeDigits(value) {
   return value.replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15));
 }
 
-export function parseProjectCode(value) {
+/** عدد صحیح ۳۲ بیتی (با پشتیبانی ارقام فارسی/عربی). خالی → null، نامعتبر → undefined */
+export function parseInt32(value) {
   if (value == null || (typeof value === 'string' && !value.trim())) return null;
   if (typeof value !== 'string' && typeof value !== 'number') return undefined;
   const raw = normalizeDigits(String(value).trim());
@@ -93,6 +94,8 @@ export function parseProjectCode(value) {
   const n = Number(raw);
   return n >= -2147483648 && n <= 2147483647 ? n : undefined;
 }
+
+export const parseProjectCode = parseInt32;
 
 // An empty OR matches no customers, including invalid project codes.
 export function customerSearchWhere(value, field = 'all') {

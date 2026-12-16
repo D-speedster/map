@@ -52,26 +52,62 @@ export async function GET(request) {
     const safePage = Math.min(page, totalPages);
     const startIdx = (safePage - 1) * pageSize;
     const byEndDate = sortBy === 'endDate';
-    const [customersRaw, plansRaw] = await Promise.all([
-      prisma.customer.findMany({
-        where,
-        include: {
-          subscriptions: {
-            where: { status: 'active' },
-            include: { plan: true },
-            take: 1,
-          },
-        },
-        orderBy: [{ createdAt: byEndDate ? 'desc' : sortOrder }, { id: 'asc' }],
-        ...(byEndDate ? {} : { skip: startIdx, take: pageSize }),
-      }),
-      prisma.plan.findMany({
-        where: { isActive: true },
-        orderBy: { name: 'asc' },
-      }),
-    ]);
+    const include = {
+      subscriptions: {
+        where: { status: 'active' },
+        include: { plan: true },
+        take: 1,
+      },
+    };
 
-    const mapped = customersRaw.map((c) => {
+    let customersRaw;
+    if (byEndDate) {
+      // مرتب‌سازی بر اساس پایان اشتراک فعال، در خود دیتابیس.
+      // هر مشتری حداکثر یک اشتراک فعال دارد (ایندکس یکتای شرطی)، پس صفحه‌بندی روی اشتراک‌ها درست است.
+      // اول مشتریانی که اشتراک فعال با تاریخ پایان دارند، بعد بقیه (جدیدترین اول).
+      const withEndWhere = { status: 'active', endDate: { not: null }, customer: where };
+      const withEndCount = await prisma.subscription.count({ where: withEndWhere });
+      const ids = [];
+      if (startIdx < withEndCount) {
+        const subs = await prisma.subscription.findMany({
+          where: withEndWhere,
+          select: { customerId: true },
+          orderBy: [{ endDate: sortOrder }, { customerId: 'asc' }],
+          skip: startIdx,
+          take: pageSize,
+        });
+        ids.push(...subs.map((sub) => sub.customerId));
+      }
+      if (ids.length < pageSize) {
+        const rest = await prisma.customer.findMany({
+          where: {
+            AND: [where, { subscriptions: { none: { status: 'active', endDate: { not: null } } } }],
+          },
+          select: { id: true },
+          orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+          skip: Math.max(0, startIdx - withEndCount),
+          take: pageSize - ids.length,
+        });
+        ids.push(...rest.map((c) => c.id));
+      }
+      const rows = await prisma.customer.findMany({ where: { id: { in: ids } }, include });
+      const byId = new Map(rows.map((c) => [c.id, c]));
+      customersRaw = ids.map((id) => byId.get(id)).filter(Boolean);
+    } else {
+      customersRaw = await prisma.customer.findMany({
+        where,
+        include,
+        orderBy: [{ createdAt: sortOrder }, { id: 'asc' }],
+        skip: startIdx,
+        take: pageSize,
+      });
+    }
+    const plansRaw = await prisma.plan.findMany({
+      where: { isActive: true },
+      orderBy: { name: 'asc' },
+    });
+
+    const paginatedCustomers = customersRaw.map((c) => {
       const activeSub = c.subscriptions[0] ? serializeSubscription(c.subscriptions[0]) : null;
       return {
         id: c.id,
@@ -86,19 +122,6 @@ export async function GET(request) {
         endDate: activeSub?.endDate || null,
       };
     });
-
-    if (byEndDate) {
-      mapped.sort((a, b) => {
-        const aTime = a.endDate ? new Date(a.endDate).getTime() : null;
-        const bTime = b.endDate ? new Date(b.endDate).getTime() : null;
-        if (aTime === null && bTime === null) return 0;
-        if (aTime === null) return 1;
-        if (bTime === null) return -1;
-        return sortOrder === 'asc' ? aTime - bTime : bTime - aTime;
-      });
-    }
-
-    const paginatedCustomers = byEndDate ? mapped.slice(startIdx, startIdx + pageSize) : mapped;
 
     return successResponse({
       customers: paginatedCustomers,

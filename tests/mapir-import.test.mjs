@@ -286,11 +286,16 @@ test('۹ پلن و ۲۴ شناسه اشتراک فقط ۹ پلن می‌سازن
   assert.equal(buildImportPlan(parsed, snapshot).hasChanges, false);
   snapshot.plans.push({id: 'manual', isActive: true}, {id: 'old', sourceId: '10', isActive: true});
   snapshot.sourcedSubs[9].planId = 'old';
-  const cleanup = buildImportPlan(parsed, snapshot);
+  // به‌طور پیش‌فرض پلن خارج از فایل فقط گزارش می‌شود
+  const report = buildImportPlan(parsed, snapshot);
+  assert.deepEqual(report.ops.plansUpdate, []);
+  assert.equal(report.summary.plans.missingFromFile, 1);
+  assert.ok(report.issues.warnings.some((w) => w.file === 'plans'));
+  const cleanup = buildImportPlan(parsed, snapshot, { retireMissingPlans: true });
   assert.deepEqual(cleanup.ops.plansUpdate, [{id: 'old', data: { isActive: false }}]);
   assert.equal(cleanup.ops.subsUpdate.length, 0);
   parsed.plans.records = [];
-  assert.deepEqual(buildImportPlan(parsed, snapshot).ops.plansUpdate, []);
+  assert.deepEqual(buildImportPlan(parsed, snapshot, { retireMissingPlans: true }).ops.plansUpdate, []);
 });
 
 test('تشخیص خروجی تکراری به محتوا و تنظیمات بستگی دارد، نه ترتیب فایل‌ها', () => {
@@ -301,6 +306,7 @@ test('تشخیص خروجی تکراری به محتوا و تنظیمات بس�
   assert.notEqual(importFingerprint(input, 'tehran', false), id);
   assert.notEqual(importFingerprint(input, 'tehran', true, false), id);
   assert.notEqual(importFingerprint(input.slice(1), 'tehran', true), id);
+  assert.notEqual(importFingerprint(input, 'tehran', true, true, true), id);
 });
 
 test('پلن‌های بدون اشتراک به‌طور پیش‌فرض ساخته نمی‌شوند', () => {

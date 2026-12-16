@@ -13,8 +13,6 @@ const searchFields = {
   all: { label: 'همه موارد', placeholder: 'نام کاربر یا کد پروژه را جست‌وجو کنید' },
   name: { label: 'نام کاربر', placeholder: 'نام کاربر را وارد کنید' },
   projectCode: { label: 'کد پروژه', placeholder: 'کد پروژه را وارد کنید' },
-  email: { label: 'ایمیل کاربر', disabled: true },
-  mobile: { label: 'شماره موبایل', disabled: true },
 };
 
 export default function SalesPage({ searchParams }) {

@@ -1,9 +1,10 @@
 import { prisma } from '@/lib/prisma';
-import { errorResponse, successResponse } from '@/lib/api-response';
+import { describeServerError, errorResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
 import {
   applyImportPlan,
   buildImportPlan,
+  crmStateSignature,
   loadDbSnapshot,
   importFingerprint,
   parseImportFiles,
@@ -23,6 +24,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
  *   timezone: tehran | utc  (برای تاریخ‌هایی که offset ندارند)
  *   supersedeLegacy: true | false
  *   onlyUsedPlans: true | false (پیش‌فرض true: پلن‌های بی‌اشتراک ساخته نمی‌شوند)
+ *   retireMissingPlans: true | false (پیش‌فرض false: پلن‌های Map.ir خارج از plans.csv غیرفعال شوند)
  */
 export async function POST(request) {
   const auth = await requireSalesAccess('write');
@@ -39,6 +41,7 @@ export async function POST(request) {
   const timezone = TIMEZONE_OPTIONS.includes(formData.get('timezone')) ? formData.get('timezone') : 'tehran';
   const supersedeLegacy = formData.get('supersedeLegacy') !== 'false';
   const onlyUsedPlans = formData.get('onlyUsedPlans') !== 'false';
+  const retireMissingPlans = formData.get('retireMissingPlans') === 'true';
 
   const uploads = formData.getAll('files').filter((f) => f && typeof f === 'object' && 'text' in f);
   if (uploads.length === 0) {
@@ -54,15 +57,20 @@ export async function POST(request) {
   }
 
   try {
-    const fingerprint = importFingerprint(files, timezone, supersedeLegacy, onlyUsedPlans);
+    const fingerprint = importFingerprint(files, timezone, supersedeLegacy, onlyUsedPlans, retireMissingPlans);
     if (formData.get('recheck') !== 'true') {
       const last = await prisma.auditLog.findFirst({
         where: { action: 'mapir_import' }, orderBy: { createdAt: 'desc' },
         select: { metadata: true, createdAt: true },
       });
-      if (last?.metadata?.fingerprint === fingerprint) {
+      // فقط وقتی تکراری است که همان فایل‌ها باشد و از آن ورود تا الان چیزی در CRM عوض نشده باشد
+      if (
+        last?.metadata?.fingerprint === fingerprint &&
+        last.metadata.crmState &&
+        last.metadata.crmState === (await crmStateSignature(prisma))
+      ) {
         return successResponse({ duplicate: true, importedAt: last.createdAt },
-          'این فایل‌ها با همین تنظیمات قبلاً ثبت شده‌اند. اطلاعات دوباره وارد نشد.');
+          'این فایل‌ها با همین تنظیمات قبلاً ثبت شده‌اند و از آن زمان چیزی در CRM تغییر نکرده است. اطلاعات دوباره وارد نشد.');
       }
     }
     const { parsed, fileErrors, detected } = parseImportFiles(files);
@@ -71,7 +79,7 @@ export async function POST(request) {
     }
 
     const snapshot = await loadDbSnapshot(prisma);
-    const plan = buildImportPlan(parsed, snapshot, { timezone, supersedeLegacy, onlyUsedPlans });
+    const plan = buildImportPlan(parsed, snapshot, { timezone, supersedeLegacy, onlyUsedPlans, retireMissingPlans });
 
     const payload = {
       mode,
@@ -105,7 +113,7 @@ export async function POST(request) {
       mode === 'apply'
         ? 'ورود اطلاعات انجام نشد و هیچ تغییری در دیتابیس ثبت نشد.'
         : 'خطا در ساخت پیش‌نمایش ورود اطلاعات',
-      ['import_failed'],
+      describeServerError(err),
       500
     );
   }

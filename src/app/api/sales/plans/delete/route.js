@@ -1,5 +1,5 @@
 import { prisma } from '@/lib/prisma';
-import { errorResponse, successResponse } from '@/lib/api-response';
+import { errorResponse, serverErrorResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
 import { deletePlans, PlanDeleteError } from '@/lib/plan-admin';
 
@@ -23,7 +23,6 @@ export async function POST(request) {
     return successResponse(result, msg);
   } catch (err) {
     if (err instanceof PlanDeleteError) return errorResponse(err.message, err.details, err.status);
-    console.error(err);
-    return errorResponse('خطا در حذف پلن', [], 500);
+    return serverErrorResponse('خطا در حذف پلن', err);
   }
 }

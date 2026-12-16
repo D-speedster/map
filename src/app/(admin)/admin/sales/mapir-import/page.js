@@ -74,6 +74,7 @@ export default function MapirImportPage() {
   const [timezone, setTimezone] = useState('tehran');
   const [supersedeLegacy, setSupersedeLegacy] = useState(true);
   const [onlyUsedPlans, setOnlyUsedPlans] = useState(true);
+  const [retireMissingPlans, setRetireMissingPlans] = useState(false);
   const [loading, setLoading] = useState(null); // null | 'preview' | 'apply'
   const [error, setError] = useState(null);
   const [duplicate, setDuplicate] = useState(null);
@@ -98,6 +99,7 @@ export default function MapirImportPage() {
       fd.append('timezone', timezone);
       fd.append('supersedeLegacy', String(supersedeLegacy));
       fd.append('onlyUsedPlans', String(onlyUsedPlans));
+      fd.append('retireMissingPlans', String(retireMissingPlans));
       const res = await fetch('/api/sales/mapir-import', { method: 'POST', body: fd });
       const json = await res.json();
       if (!json.success) {
@@ -248,6 +250,27 @@ export default function MapirImportPage() {
                 <input
                   type="checkbox"
                   disabled={!!loading}
+                  checked={retireMissingPlans}
+                  onChange={(e) => {
+                    setRetireMissingPlans(e.target.checked);
+                    resetResult();
+                  }}
+                  className="mt-1"
+                />
+                <span>
+                  پلن‌های Map.ir که در plans.csv نیستند غیرفعال شوند
+                  <span className="block text-xs text-gray-500 mt-0.5">
+                    فقط وقتی روشن کنید که plans.csv فهرست کامل پلن‌های فعلی است. پلن‌های دستی و مقصدهای ادغام دست نمی‌خورند.
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div>
+              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  disabled={!!loading}
                   checked={supersedeLegacy}
                   onChange={(e) => {
                     setSupersedeLegacy(e.target.checked);
@@ -325,6 +348,11 @@ export default function MapirImportPage() {
                   {fa(s.plans.retired)} پلن قبلی در فایل نیست. {applied ? 'این پلن‌ها غیرفعال شدند.' : 'فقط اگر فهرست کامل است ثبت کنید. این پلن‌ها غیرفعال خواهند شد.'}
                 </p>
               )}
+              {!s.plans.retired && s.plans.missingFromFile > 0 && (
+                <p className="text-sm mt-2 text-amber-800">
+                  {fa(s.plans.missingFromFile)} پلن فعال Map.ir در plans.csv نیست و دست نمی‌خورد. اگر فهرست کامل است، گزینه‌ی غیرفعال‌سازی را روشن کنید.
+                </p>
+              )}
               <p className="text-xs mt-1">
                 فایل‌های شناسایی‌شده:{' '}
                 {result.detected.map((d) => `${d.label} (${fa(d.rows)} ردیف)`).join('، ')}
@@ -364,6 +392,7 @@ export default function MapirImportPage() {
                 items={[
                   { label: 'جدید', value: s.plans.created, className: 'text-green-700' },
                   { label: 'غیرفعال‌سازی پلن‌های قبلی خارج از فایل', value: s.plans.retired, hideZero: true },
+                  { label: 'پلن فعال خارج از فایل (دست نخورد)', value: s.plans.retired ? 0 : s.plans.missingFromFile || 0, hideZero: true },
                   { label: 'شناسه‌های ناشناخته در اشتراک‌ها', value: s.plans.missingReferences, hideZero: true },
                   { label: 'به‌روزرسانی', value: s.plans.updated, className: 'text-blue-700' },
                   { label: 'پلن قدیمی وصل‌شده', value: s.plans.linked, className: 'text-blue-700' },

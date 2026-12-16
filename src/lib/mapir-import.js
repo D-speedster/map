@@ -156,12 +156,32 @@ export function parseImportFiles(files) {
 /* ------------------------------------------------------------------ */
 
 // Hash the raw exports in any order. The scheduled filename also affects file detection.
-export function importFingerprint(files, timezone, supersedeLegacy, onlyUsedPlans = true) {
+export function importFingerprint(files, timezone, supersedeLegacy, onlyUsedPlans = true, retireMissingPlans = false) {
   const digests = files.map(({ name, text }) => {
     const scheduled = String(name).toLowerCase().includes('scheduled');
     return createHash('sha256').update(scheduled ? 'scheduled:' : 'regular:').update(text).digest('hex');
   }).sort();
-  return createHash('sha256').update(JSON.stringify([timezone, supersedeLegacy, onlyUsedPlans, digests])).digest('hex');
+  return createHash('sha256').update(JSON.stringify([timezone, supersedeLegacy, onlyUsedPlans, retireMissingPlans, digests])).digest('hex');
+}
+
+/**
+ * خلاصه‌ی وضعیت داده‌های فروش در CRM: تعداد رکوردها و آخرین زمان تغییر.
+ * برای تشخیص ورود تکراری: اگر بعد از آخرین ورود چیزی دستی اضافه، حذف یا ویرایش شده باشد، این مقدار عوض می‌شود.
+ */
+export async function crmStateSignature(db) {
+  const [customers, subscriptions, plans, aliases, c, s, p] = await Promise.all([
+    db.customer.count(),
+    db.subscription.count(),
+    db.plan.count(),
+    db.planSourceAlias.count(),
+    db.customer.aggregate({ _max: { updatedAt: true } }),
+    db.subscription.aggregate({ _max: { updatedAt: true } }),
+    db.plan.aggregate({ _max: { updatedAt: true } }),
+  ]);
+  const last = [c, s, p]
+    .map((r) => r._max.updatedAt?.getTime() ?? 0)
+    .reduce((a, b) => Math.max(a, b), 0);
+  return `${customers}:${subscriptions}:${plans}:${aliases}:${last}`;
 }
 
 export async function loadDbSnapshot(db) {
@@ -197,13 +217,15 @@ export async function loadDbSnapshot(db) {
 /* ------------------------------------------------------------------ */
 
 /**
- * options: { timezone: 'tehran'|'utc', supersedeLegacy: boolean, onlyUsedPlans: boolean }
+ * options: { timezone: 'tehran'|'utc', supersedeLegacy: boolean, onlyUsedPlans: boolean, retireMissingPlans: boolean }
+ * retireMissingPlans (پیش‌فرض خاموش): پلن‌های فعال Map.ir که در plans.csv نیستند غیرفعال شوند.
  * onlyUsedPlans (پیش‌فرض روشن): پلن‌های plans.csv که هیچ اشتراکی در فایل ندارند ساخته نمی‌شوند.
  */
 export function buildImportPlan(parsed, snapshot, options = {}) {
   const timezone = options.timezone === 'utc' ? 'utc' : 'tehran';
   const supersedeLegacy = options.supersedeLegacy !== false;
   const onlyUsedPlans = options.onlyUsedPlans !== false;
+  const retireMissingPlans = options.retireMissingPlans === true;
   const { issues, error, warning } = createIssues();
 
   const ops = {
@@ -218,7 +240,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   };
 
   const summary = {
-    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, fileCount: 0, retired: 0, missingReferences: 0, removedInCrm: 0, unusedSkipped: 0 },
+    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, fileCount: 0, retired: 0, missingFromFile: 0, missingReferences: 0, removedInCrm: 0, unusedSkipped: 0 },
     customers: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, archived: 0 },
     subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, scheduledIgnored: 0, activeConflictsResolved: 0 },
     legacySubscriptionsSuperseded: 0,
@@ -458,13 +480,22 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   });
 
   /* ---------------- اشتراک‌ها ---------------- */
-  // A complete export defines the current catalog. Preserve manual plans and merge targets.
+  // پلن‌های فعال Map.ir که در plans.csv نیستند. فقط با گزینه‌ی retireMissingPlans غیرفعال می‌شوند،
+  // تا یک خروجی ناقص پلن‌ها را بی‌صدا غیرفعال نکند. پلن‌های دستی و مقصدهای ادغام مستثنا هستند.
   const protectedPlans = new Set(planAliasBySource.values());
   if (seenPlanSources.size && !summary.plans.skipped) {
-    for (const p of snapshot.plans) {
-      if (!p.sourceId || !p.isActive || seenPlanSources.has(p.sourceId) || protectedPlans.has(p.id)) continue;
-      ops.plansUpdate.push({ id: p.id, data: { isActive: false } });
-      summary.plans.retired += 1;
+    const missing = snapshot.plans.filter(
+      (p) => p.sourceId && p.isActive && !seenPlanSources.has(p.sourceId) && !protectedPlans.has(p.id)
+    );
+    summary.plans.missingFromFile = missing.length;
+    if (retireMissingPlans) {
+      for (const p of missing) {
+        ops.plansUpdate.push({ id: p.id, data: { isActive: false } });
+        summary.plans.retired += 1;
+      }
+    } else if (missing.length) {
+      const names = missing.slice(0, 10).map((p) => p.name).join('، ');
+      warning('plans', null, `${missing.length} پلن فعال Map.ir در plans.csv نیست و دست نخورد: ${names}${missing.length > 10 ? '، …' : ''}`);
     }
   }
 
@@ -681,7 +712,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   });
 
   const hasChanges = Object.values(ops).some((rows) => rows.length > 0);
-  return { ops, hasChanges, summary, issues, checks, options: { timezone, supersedeLegacy, onlyUsedPlans } };
+  return { ops, hasChanges, summary, issues, checks, options: { timezone, supersedeLegacy, onlyUsedPlans, retireMissingPlans } };
 }
 
 function buildChecks(parsed, snapshot, ctx) {
@@ -826,6 +857,7 @@ export async function applyImportPlan(prisma, plan, { adminUserId, ipAddress, us
           metadata: {
             files: files || [],
             fingerprint: fingerprint || null,
+            crmState: await crmStateSignature(tx),
             options: plan.options,
             summary: plan.summary,
             errorCount: plan.issues.errorCount,
