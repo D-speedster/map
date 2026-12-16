@@ -5,7 +5,7 @@ import { parsePlanInput } from '@/lib/plan-admin';
 import { getJalaaliMonthUtcRange, getTehranJalaaliFromDate } from '@/lib/jalali';
 import {
   parseAmount, sumPayments, serializePayment, formatCurrency,
-  parseNullableDate, toDateInputValue, parseProjectCode,
+  parseNullableDate, toDateInputValue, parseProjectCode, customerSearchWhere,
 } from '@/lib/sales-utils';
 
 test('دسترسی خواندن مجوز تغییر نمی‌دهد و مجوز ماژول‌ها مستقل است', () => {
@@ -82,4 +82,17 @@ test('مرز ماه شمسی در دوره ساعت تابستانی و پس ا�
     assert.equal(getTehranJalaaliFromDate(endUtc).jm, 4);
     assert.equal(getTehranJalaaliFromDate(new Date(+endUtc + 1)).jm, 5);
   }
+});
+
+test('جست‌وجوی کد پروژه مستقل از نام کاربر است و ارقام فارسی را می‌پذیرد', () => {
+  assert.deepEqual(customerSearchWhere(' ۱۲٣ ', 'projectCode'), { OR: [{ projectCode: 123 }] });
+  assert.deepEqual(customerSearchWhere('0', 'projectCode'), { OR: [{ projectCode: 0 }] });
+  assert.deepEqual(customerSearchWhere('شرکت', 'projectCode'), { OR: [] });
+  assert.deepEqual(customerSearchWhere('   ', 'projectCode'), {});
+});
+
+test('معیار نام فقط نام را می‌سنجد و حالت پیش‌فرض کد را هم می‌سنجد', () => {
+  const name = { name: { contains: '123', mode: 'insensitive' } };
+  assert.deepEqual(customerSearchWhere('123', 'name'), { OR: [name] });
+  assert.deepEqual(customerSearchWhere('123'), { OR: [name, { projectCode: 123 }] });
 });

@@ -1,0 +1,41 @@
+.projects-page :is(th, td) { padding: 12px; }
+.projects-page td { font-size: 13px; }
+.projects-page tbody tr:hover { background: #f8faff; }
+.projects-page dialog .absolute.top-full { position: static; max-width: 100%; }
+
+.project-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 16px;
+}
+.project-filters :is(input, select) {
+  background: white;
+  min-width: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-size: 12px;
+  outline-color: #4361ef;
+}
+.project-filters input { flex: 1 1 225px; }
+@media (max-width: 700px) {
+  .project-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-filters input { grid-column: span 2; }
+}
+@media print {
+  .panel-shell:has(.projects-page),
+  .panel-shell:has(.projects-page) > div,
+  .projects-page :is(section, .overflow-x-auto) {
+    display: block;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+  .panel-shell:has(.projects-page) :is(.panel-sidebar, header, dialog, .print\:hidden) {
+    display: none !important;
+  }
+  .projects-page tr { break-inside: avoid; }
+  .projects-page :is(th, td, td *) { font-size: 8pt; white-space: normal; overflow-wrap: anywhere; }
+  .projects-page :is(th, td) { padding: 5px 3px; }
+}

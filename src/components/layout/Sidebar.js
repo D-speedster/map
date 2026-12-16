@@ -26,7 +26,7 @@ const sections = [
   ['کاربران', [
     ['مدیریت کاربران', 'user', '/admin/sales', 'sales'],
     ['زمان‌بندی اشتراک‌ها', 'clock', '/admin/sales/schedule', 'sales'],
-    ['پروژه‌ها و توکن‌ها', 'key'],
+    ['پروژه‌ها و توکن‌ها', 'key', '/admin/projects'],
   ]],
   ['سرویس‌ها', [
     ['تست سرویس‌ها', 'map', '/admin/service-tester'],
@@ -34,12 +34,12 @@ const sections = [
   ]],
   ['مالی', [
     ['فاکتورها', 'document'],
-    ['کد تخفیف', 'tag'],
+    ['کد تخفیف', 'tag', '/admin/discounts', 'sales'],
   ]],
   ['سیستم', [
     ['مدیریت دسترسی‌ها', 'shield', '/admin/users', 'users'],
     ['گزارش فعالیت', 'list'],
-    ['پشتیبانی', 'support'],
+    ['پشتیبانی', 'support', '/admin/support'],
   ]],
 ];
 

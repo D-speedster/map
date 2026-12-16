@@ -9,6 +9,14 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import CustomerFormModal from '@/components/sales/CustomerFormModal';
 import { formatJalaliDate } from '@/lib/sales-utils';
 
+const searchFields = {
+  all: { label: 'همه موارد', placeholder: 'نام کاربر یا کد پروژه را جست‌وجو کنید' },
+  name: { label: 'نام کاربر', placeholder: 'نام کاربر را وارد کنید' },
+  projectCode: { label: 'کد پروژه', placeholder: 'کد پروژه را وارد کنید' },
+  email: { label: 'ایمیل کاربر', disabled: true },
+  mobile: { label: 'شماره موبایل', disabled: true },
+};
+
 export default function SalesPage({ searchParams }) {
   const [customers, setCustomers] = useState([]);
   const [plans, setPlans] = useState([]);
@@ -17,6 +25,7 @@ export default function SalesPage({ searchParams }) {
   const [error, setError] = useState('');
 
   const [search, setSearch] = useState('');
+  const [searchBy, setSearchBy] = useState('all');
   const [userType, setUserType] = useState('');
   const [planFilter, setPlanFilter] = useState(searchParams.planId === 'none' ? 'none' : '');
   const [expiry, setExpiry] = useState(['week', 'overdue'].includes(searchParams.expiry) ? searchParams.expiry : '');
@@ -30,7 +39,10 @@ export default function SalesPage({ searchParams }) {
     setError('');
     try {
       const params = new URLSearchParams();
-      if (search.trim()) params.set('search', search.trim());
+      if (search.trim()) {
+        params.set('search', search.trim());
+        params.set('searchBy', searchBy);
+      }
       if (expiry) params.set('expiry', expiry);
       if (planFilter) params.set('planId', planFilter);
       if (sortOrder) {
@@ -57,7 +69,7 @@ export default function SalesPage({ searchParams }) {
         setLoading(false);
       }
     }
-  }, [search, planFilter, sortOrder, page, expiry]);
+  }, [search, searchBy, planFilter, sortOrder, page, expiry]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -101,18 +113,41 @@ export default function SalesPage({ searchParams }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
-            <input
-              type="text"
-              value={search}
+          <div role="search" className="flex items-center rounded-xl border border-slate-300 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+            <select
+              aria-label="جست‌وجو بر اساس"
+              value={searchBy}
               onChange={(e) => {
-                setSearch(e.target.value);
+                setSearchBy(e.target.value);
                 setPage(1);
               }}
-              placeholder="جستجو نام کاربر یا کد پروژه..."
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
-            />
+              className="w-28 sm:w-44 shrink-0 rounded-r-xl bg-slate-50 px-2 sm:px-4 py-3 text-sm text-slate-700 outline-none focus:bg-blue-50"
+            >
+              {Object.entries(searchFields).map(([key, field]) => (
+                <option key={key} value={key} disabled={field.disabled}>{field.label}</option>
+              ))}
+            </select>
+            <div className="flex flex-1 min-w-0 items-center gap-2 border-r border-slate-200 px-3">
+              <svg aria-hidden="true" className="hidden sm:block shrink-0 h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                <circle cx="10.5" cy="10.5" r="7" />
+                <path d="m16 16 5 5" strokeLinecap="round" />
+              </svg>
+              <input
+                type="search"
+                aria-label="جست‌وجوی کاربران"
+                inputMode={searchBy === 'projectCode' ? 'numeric' : 'search'}
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={searchFields[searchBy].placeholder}
+                className="min-w-0 flex-1 py-1 text-sm outline-none placeholder:text-slate-400"
+              />
+            </div>
+          </div>
 
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <select
               aria-label="نوع کاربر"
               value={userType}
@@ -125,6 +160,7 @@ export default function SalesPage({ searchParams }) {
             </select>
 
             <select
+              aria-label="پلن"
               value={planFilter}
               onChange={(e) => {
                 setPlanFilter(e.target.value);
@@ -142,6 +178,7 @@ export default function SalesPage({ searchParams }) {
             </select>
 
             <select
+              aria-label="مرتب‌سازی"
               value={sortOrder}
               onChange={(e) => {
                 setSortOrder(e.target.value);
@@ -149,9 +186,9 @@ export default function SalesPage({ searchParams }) {
               }}
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
             >
-              <option value="">مرتب‌سازی پیش‌فرض (جدیدترین)</option>
-              <option value="asc">پایان دوره (نزدیک‌ترین انقضا)</option>
-              <option value="desc">پایان دوره (دورترین انقضا)</option>
+              <option value="">جدیدترین</option>
+              <option value="asc">نزدیک‌ترین انقضا</option>
+              <option value="desc">دورترین انقضا</option>
             </select>
 
             <select aria-label="بازه انقضا" value={expiry} onChange={(e) => { setExpiry(e.target.value); setPage(1); }}
@@ -167,11 +204,12 @@ export default function SalesPage({ searchParams }) {
                 فیلتر نوع کاربر فعلاً نمایشی است و فهرست را تغییر نمی‌دهد.
               </p>
             )}
-            {(userType || search || planFilter || sortOrder || expiry) && (
+            {(searchBy !== 'all' || userType || search || planFilter || sortOrder || expiry) && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => {
+                  setSearchBy('all');
                   setUserType('');
                   setExpiry('');
                   setSearch('');

@@ -94,6 +94,24 @@ export function parseProjectCode(value) {
   return n >= -2147483648 && n <= 2147483647 ? n : undefined;
 }
 
+// An empty OR matches no customers, including invalid project codes.
+export function customerSearchWhere(value, field = 'all') {
+  const raw = value.trim();
+  if (!raw) return {};
+  const normalized = normalizeDigits(raw);
+  const conditions = [];
+  if (field === 'all' || field === 'name') {
+    for (const name of new Set([raw, normalized])) {
+      conditions.push({ name: { contains: name, mode: 'insensitive' } });
+    }
+  }
+  if (field === 'all' || field === 'projectCode') {
+    const projectCode = parseProjectCode(normalized);
+    if (projectCode != null) conditions.push({ projectCode });
+  }
+  return { OR: conditions };
+}
+
 // Decimal(18,0) can exceed JavaScript's safe integer range.
 export function parseAmount(value) {
   if (typeof value === 'number') return Number.isSafeInteger(value) && value >= 0 ? value : undefined;

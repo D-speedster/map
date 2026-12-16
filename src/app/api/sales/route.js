@@ -4,7 +4,7 @@ import { errorResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
 import {
   computeDurationDays,
-  normalizeDigits,
+  customerSearchWhere,
   parseProjectCode,
   parseNullableDate,
   serializePlan,
@@ -18,23 +18,14 @@ export async function GET(request) {
   try {
     const { searchParams } = new URL(request.url);
     const rawSearch = (searchParams.get('search') || '').trim();
-    const search = normalizeDigits(rawSearch);
+    const searchBy = searchParams.get('searchBy') || 'all';
     const planId = (searchParams.get('planId') || '').trim();
     const sortBy = searchParams.get('sortBy') || 'createdAt';
     const sortOrder = searchParams.get('sortOrder') === 'asc' ? 'asc' : 'desc';
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
     const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '15', 10) || 15));
 
-    const where = { isArchived: false };
-
-    if (search) {
-      const numericCode = parseProjectCode(search);
-      where.OR = [
-        { name: { contains: rawSearch, mode: 'insensitive' } },
-        ...(search !== rawSearch ? [{ name: { contains: search, mode: 'insensitive' } }] : []),
-        ...(numericCode != null ? [{ projectCode: numericCode }] : []),
-      ];
-    }
+    const where = { isArchived: false, ...customerSearchWhere(rawSearch, searchBy) };
 
     if (planId === 'none') {
       where.subscriptions = {
