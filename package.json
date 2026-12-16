@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "predev": "prisma generate",
+    "predev": "node scripts/ensure-prisma.js",
     "dev": "next dev",
     "postinstall": "prisma generate",
     "build": "next build",
