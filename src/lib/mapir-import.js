@@ -156,12 +156,12 @@ export function parseImportFiles(files) {
 /* ------------------------------------------------------------------ */
 
 // Hash the raw exports in any order. The scheduled filename also affects file detection.
-export function importFingerprint(files, timezone, supersedeLegacy) {
+export function importFingerprint(files, timezone, supersedeLegacy, onlyUsedPlans = true) {
   const digests = files.map(({ name, text }) => {
     const scheduled = String(name).toLowerCase().includes('scheduled');
     return createHash('sha256').update(scheduled ? 'scheduled:' : 'regular:').update(text).digest('hex');
   }).sort();
-  return createHash('sha256').update(JSON.stringify([timezone, supersedeLegacy, digests])).digest('hex');
+  return createHash('sha256').update(JSON.stringify([timezone, supersedeLegacy, onlyUsedPlans, digests])).digest('hex');
 }
 
 export async function loadDbSnapshot(db) {
@@ -197,11 +197,13 @@ export async function loadDbSnapshot(db) {
 /* ------------------------------------------------------------------ */
 
 /**
- * options: { timezone: 'tehran'|'utc', supersedeLegacy: boolean }
+ * options: { timezone: 'tehran'|'utc', supersedeLegacy: boolean, onlyUsedPlans: boolean }
+ * onlyUsedPlans (پیش‌فرض روشن): پلن‌های plans.csv که هیچ اشتراکی در فایل ندارند ساخته نمی‌شوند.
  */
 export function buildImportPlan(parsed, snapshot, options = {}) {
   const timezone = options.timezone === 'utc' ? 'utc' : 'tehran';
   const supersedeLegacy = options.supersedeLegacy !== false;
+  const onlyUsedPlans = options.onlyUsedPlans !== false;
   const { issues, error, warning } = createIssues();
 
   const ops = {
@@ -216,7 +218,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   };
 
   const summary = {
-    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, fileCount: 0, retired: 0, missingReferences: 0, removedInCrm: 0 },
+    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, fileCount: 0, retired: 0, missingReferences: 0, removedInCrm: 0, unusedSkipped: 0 },
     customers: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, archived: 0 },
     subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, scheduledIgnored: 0, activeConflictsResolved: 0 },
     legacySubscriptionsSuperseded: 0,
@@ -258,6 +260,11 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     return name;
   };
 
+  // پلن‌هایی که دست‌کم یک اشتراک در فایل به آن‌ها اشاره می‌کند
+  const usedPlanSources = new Set(
+    (parsed.subscriptions?.records || []).map((r) => (r.source_plan_id || '').trim()).filter(Boolean)
+  );
+
   const seenPlanSources = new Set();
   planRows.forEach((r, idx) => {
     const rowNo = idx + 2;
@@ -298,6 +305,11 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
         existing = candidate;
         linked = true;
       }
+    }
+
+    if (!existing && onlyUsedPlans && !usedPlanSources.has(sourceId)) {
+      summary.plans.unusedSkipped += 1;
+      return;
     }
 
     if (existing) {
@@ -669,7 +681,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   });
 
   const hasChanges = Object.values(ops).some((rows) => rows.length > 0);
-  return { ops, hasChanges, summary, issues, checks, options: { timezone, supersedeLegacy } };
+  return { ops, hasChanges, summary, issues, checks, options: { timezone, supersedeLegacy, onlyUsedPlans } };
 }
 
 function buildChecks(parsed, snapshot, ctx) {

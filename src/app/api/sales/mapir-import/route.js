@@ -22,6 +22,7 @@ const MAX_FILE_BYTES = 50 * 1024 * 1024;
  *   mode: preview | apply
  *   timezone: tehran | utc  (برای تاریخ‌هایی که offset ندارند)
  *   supersedeLegacy: true | false
+ *   onlyUsedPlans: true | false (پیش‌فرض true: پلن‌های بی‌اشتراک ساخته نمی‌شوند)
  */
 export async function POST(request) {
   const auth = await requireSalesAccess('write');
@@ -37,6 +38,7 @@ export async function POST(request) {
   const mode = formData.get('mode') === 'apply' ? 'apply' : 'preview';
   const timezone = TIMEZONE_OPTIONS.includes(formData.get('timezone')) ? formData.get('timezone') : 'tehran';
   const supersedeLegacy = formData.get('supersedeLegacy') !== 'false';
+  const onlyUsedPlans = formData.get('onlyUsedPlans') !== 'false';
 
   const uploads = formData.getAll('files').filter((f) => f && typeof f === 'object' && 'text' in f);
   if (uploads.length === 0) {
@@ -52,7 +54,7 @@ export async function POST(request) {
   }
 
   try {
-    const fingerprint = importFingerprint(files, timezone, supersedeLegacy);
+    const fingerprint = importFingerprint(files, timezone, supersedeLegacy, onlyUsedPlans);
     if (formData.get('recheck') !== 'true') {
       const last = await prisma.auditLog.findFirst({
         where: { action: 'mapir_import' }, orderBy: { createdAt: 'desc' },
@@ -69,7 +71,7 @@ export async function POST(request) {
     }
 
     const snapshot = await loadDbSnapshot(prisma);
-    const plan = buildImportPlan(parsed, snapshot, { timezone, supersedeLegacy });
+    const plan = buildImportPlan(parsed, snapshot, { timezone, supersedeLegacy, onlyUsedPlans });
 
     const payload = {
       mode,

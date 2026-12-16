@@ -73,6 +73,7 @@ export default function MapirImportPage() {
   const [files, setFiles] = useState([]);
   const [timezone, setTimezone] = useState('tehran');
   const [supersedeLegacy, setSupersedeLegacy] = useState(true);
+  const [onlyUsedPlans, setOnlyUsedPlans] = useState(true);
   const [loading, setLoading] = useState(null); // null | 'preview' | 'apply'
   const [error, setError] = useState(null);
   const [duplicate, setDuplicate] = useState(null);
@@ -96,6 +97,7 @@ export default function MapirImportPage() {
       fd.append('recheck', String(recheck));
       fd.append('timezone', timezone);
       fd.append('supersedeLegacy', String(supersedeLegacy));
+      fd.append('onlyUsedPlans', String(onlyUsedPlans));
       const res = await fetch('/api/sales/mapir-import', { method: 'POST', body: fd });
       const json = await res.json();
       if (!json.success) {
@@ -224,7 +226,29 @@ export default function MapirImportPage() {
               <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
                 <input
                   type="checkbox"
-                  disabled={!!loading} checked={supersedeLegacy}
+                  disabled={!!loading}
+                  checked={onlyUsedPlans}
+                  onChange={(e) => {
+                    setOnlyUsedPlans(e.target.checked);
+                    resetResult();
+                  }}
+                  className="mt-1"
+                />
+                <span>
+                  فقط پلن‌هایی ساخته شوند که اشتراک دارند
+                  <span className="block text-xs text-gray-500 mt-0.5">
+                    پلن‌هایی از plans.csv که هیچ اشتراکی در فایل اشتراک‌ها ندارند وارد CRM نمی‌شوند.
+                  </span>
+                </span>
+              </label>
+            </div>
+
+            <div>
+              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  disabled={!!loading}
+                  checked={supersedeLegacy}
                   onChange={(e) => {
                     setSupersedeLegacy(e.target.checked);
                     resetResult();
@@ -344,6 +368,7 @@ export default function MapirImportPage() {
                   { label: 'به‌روزرسانی', value: s.plans.updated, className: 'text-blue-700' },
                   { label: 'پلن قدیمی وصل‌شده', value: s.plans.linked, className: 'text-blue-700' },
                   { label: 'بدون تغییر', value: s.plans.unchanged },
+                  { label: 'بدون اشتراک (ساخته نشد)', value: s.plans.unusedSkipped || 0, hideZero: true },
                   { label: 'حذف‌شده در CRM (نادیده گرفته شد)', value: s.plans.removedInCrm || 0, hideZero: true },
                   { label: 'رد شده', value: s.plans.skipped, className: 'text-red-700', hideZero: true },
                 ]}
