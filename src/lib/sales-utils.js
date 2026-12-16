@@ -1,3 +1,6 @@
+import { parseSourceDate, TEHRAN_TZ } from '@/lib/dates';
+import { getTehranGregorianDateString } from '@/lib/jalali';
+
 /**
  * توابع و ثابت‌های مشترک ماژول مدیریت فروش و مشتریان
  */
@@ -44,6 +47,7 @@ export function formatJalaliDate(value) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    timeZone: TEHRAN_TZ,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -55,6 +59,7 @@ export function formatJalaliDateTime(value) {
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    timeZone: TEHRAN_TZ,
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
@@ -67,18 +72,40 @@ export function toDateInputValue(value) {
   if (!value) return '';
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return date.toISOString().slice(0, 10);
+  return getTehranGregorianDateString(date);
 }
 
 export function parseNullableDate(value) {
-  if (value === null || value === undefined || String(value).trim() === '') {
-    return null;
-  }
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) {
-    return undefined; // نشانه فرمت نامعتبر
-  }
-  return date;
+  if (value == null) return null;
+  if (typeof value !== 'string') return undefined;
+  return parseSourceDate(value);
+}
+
+export function normalizeDigits(value) {
+  return value.replace(/[۰-۹٠-٩]/g, (d) => String(d.charCodeAt(0) & 15));
+}
+
+export function parseProjectCode(value) {
+  if (value == null || (typeof value === 'string' && !value.trim())) return null;
+  if (typeof value !== 'string' && typeof value !== 'number') return undefined;
+  const raw = normalizeDigits(String(value).trim());
+  if (!/^-?\d+$/.test(raw)) return undefined;
+  const n = Number(raw);
+  return n >= -2147483648 && n <= 2147483647 ? n : undefined;
+}
+
+// Decimal(18,0) can exceed JavaScript's safe integer range.
+export function parseAmount(value) {
+  if (typeof value === 'number') return Number.isSafeInteger(value) && value >= 0 ? value : undefined;
+  if (typeof value !== 'string') return undefined;
+  const raw = normalizeDigits(value.trim());
+  if (!/^\d{1,18}$/.test(raw)) return undefined;
+  return serializeDecimal(raw);
+}
+
+export function sumPayments(payments, status) {
+  const total = payments.reduce((sum, p) => p.status === status ? sum + BigInt(p.amount) : sum, BigInt(0));
+  return serializeDecimal(total);
 }
 
 export function computeDurationDays(startDate, endDate) {
@@ -92,14 +119,14 @@ export function computeDurationDays(startDate, endDate) {
 
 export function formatCurrency(amount) {
   if (amount === null || amount === undefined || amount === '') return '—';
-  const num = Number(amount);
-  if (!Number.isFinite(num)) return '—';
-  return `${new Intl.NumberFormat('fa-IR').format(num)} تومان`;
+  if (!/^\d+$/.test(String(amount))) return '—';
+  return `${new Intl.NumberFormat('fa-IR').format(BigInt(amount))} تومان`;
 }
 
 export function serializeDecimal(value) {
   if (value === null || value === undefined) return null;
-  return Number(value.toString());
+  const n = Number(value.toString());
+  return Number.isSafeInteger(n) ? n : value.toString();
 }
 
 export function serializePlan(plan) {

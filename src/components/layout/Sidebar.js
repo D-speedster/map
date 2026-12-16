@@ -1,149 +1,99 @@
 'use client';
 
-import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
+import Link from 'next/link';
+import { canAccess } from '@/lib/access';
 
-const menuItems = [
-  {
-    href: '/admin',
-    label: 'داشبورد',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-      </svg>
-    ),
-    exact: true,
-  },
-  {
-    href: '/admin/users',
-    label: 'مدیریت کاربران',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-      </svg>
-    ),
-  },
-  {
-    href: '/admin/sales',
-    label: 'مدیریت فروش',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-      </svg>
-    ),
-    children: [
-      {
-        href: '/admin/sales/schedule',
-        label: 'زمان‌بندی اشتراک‌ها',
-      },
-      {
-        href: '/admin/sales/plans',
-        label: 'مدیریت پلن‌ها',
-      },
-      {
-        href: '/admin/sales/mapir-import',
-        label: 'ورود از Map.ir',
-      },
-    ],
-  },
-  {
-    href: '/admin/service-tester',
-    label: 'تست سرویس‌های Map.ir',
-    icon: (
-      <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-      </svg>
-    ),
-  },
+const paths = {
+  grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+  user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21a8 7 0 0 1 16 0',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2',
+  key: 'M11 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M10 13l10-10m-4 4 3 3m-6 0 2 2',
+  chart: 'M3 20h18M6 16v-5m6 5V4m6 12V8',
+  pulse: 'M2 12h5l3-8 4 16 3-8h5',
+  shield: 'M12 3 3 6v6q0 6 9 10 9-4 9-10V6z',
+  document: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 8h6 M9 12h4',
+  tag: 'M3 3h9l10 10-9 9L3 12z M8 8h.1',
+  support: 'M3 14v-3a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3 M3 11h4v7H5a2 2 0 0 1-2-2z M21 11h-4v7h2 M11 20h3',
+  map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15',
+  list: 'M4 5h16M4 12h12M4 19h8',
+};
+
+const sections = [
+  ['', [['داشبورد', 'grid', '/admin']]],
+  ['کاربران', [
+    ['مدیریت کاربران', 'user', '/admin/sales', 'sales'],
+    ['زمان‌بندی اشتراک‌ها', 'clock', '/admin/sales/schedule', 'sales'],
+    ['پروژه‌ها و توکن‌ها', 'key'],
+  ]],
+  ['سرویس‌ها', [
+    ['تست سرویس‌ها', 'map', '/admin/service-tester'],
+    ['مصرف API', 'chart'], ['وضعیت سرویس‌ها', 'pulse'],
+  ]],
+  ['مالی', [
+    ['فاکتورها', 'document'],
+    ['کد تخفیف', 'tag'],
+  ]],
+  ['سیستم', [
+    ['مدیریت دسترسی‌ها', 'shield', '/admin/users', 'users'],
+    ['گزارش فعالیت', 'list'],
+    ['پشتیبانی', 'support'],
+  ]],
 ];
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ isOpen, onClose, onOpen }) {
+  const { data: session } = useSession();
   const pathname = usePathname();
+  const [query, setQuery] = useState('');
+  const search = useRef(null);
+  useEffect(() => {
+    const handleKey = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (window.innerWidth < 1024) onOpen();
+        search.current?.focus();
+      }
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [onOpen, onClose]);
 
-  const isActive = (href, exact, children = []) => {
-    if (exact) return pathname === href;
-    if (children.some((child) => pathname === child.href || pathname.startsWith(`${child.href}/`))) {
-      return false;
-    }
-    return pathname === href || pathname.startsWith(`${href}/`);
-  };
+  const selected = sections.flatMap(([, items]) => items).map(([, , href]) => href)
+    .filter((href) => href && (pathname === href || pathname.startsWith(href + '/')))
+    .sort((a, b) => b.length - a.length)[0];
+  const groups = sections.map(([title, items]) => [title, items.filter(([label]) =>
+    label.toLowerCase().includes(query.trim().toLowerCase()))]).filter(([, items]) => items.length);
 
-  return (
-    <>
-      {isOpen && (
-        <div className="fixed inset-0 bg-black/50 z-20 lg:hidden" onClick={onClose} />
-      )}
-      <aside
-        className={`fixed right-0 top-0 h-full w-64 bg-[#1e3a5f] text-white z-30 transform transition-transform duration-300 ${
-          isOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'
-        } lg:sticky lg:top-0 lg:h-screen flex flex-col`}
-      >
-        <div className="p-6 border-b border-white/10">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7" />
-              </svg>
-            </div>
-            <div>
-              <h1 className="font-bold text-lg leading-tight">Map.ir</h1>
-              <p className="text-xs text-white/60">پنل مدیریت</p>
-            </div>
-          </div>
-        </div>
-
-        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
-          {menuItems.map((item) => {
-            const active = isActive(item.href, item.exact, item.children);
-            return (
-              <div key={item.href} className="space-y-1">
-                <Link
-                  href={item.href}
-                  onClick={onClose}
-                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
-                    active
-                      ? 'bg-white/15 text-white border-r-4 border-white'
-                      : 'text-white/70 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  <span className={active ? 'text-white' : 'text-white/70 group-hover:text-white'}>
-                    {item.icon}
-                  </span>
-                  <span className="font-medium text-sm">{item.label}</span>
-                </Link>
-
-                {item.children && item.children.length > 0 && (
-                  <div className="pr-8 space-y-1">
-                    {item.children.map((child) => {
-                      const childActive =
-                        pathname === child.href || pathname.startsWith(`${child.href}/`);
-                      return (
-                        <Link
-                          key={child.href}
-                          href={child.href}
-                          onClick={onClose}
-                          className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all duration-200 ${
-                            childActive
-                              ? 'bg-white/15 text-white border-r-2 border-white'
-                              : 'text-white/65 hover:bg-white/10 hover:text-white'
-                          }`}
-                        >
-                          <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />
-                          <span>{child.label}</span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-            );
+  return <>
+    {isOpen && <button aria-label="بستن منو" className="fixed inset-0 bg-slate-950/40 z-30 lg:hidden" onClick={onClose} />}
+    <aside className={'panel-sidebar fixed lg:static inset-y-0 right-0 z-40 lg:flex flex-col shrink-0 ' + (isOpen ? 'flex' : 'hidden')}>
+      <div className="flex items-center justify-between px-2 mb-3">
+        <Link href="/admin" dir="ltr" className="text-white font-black text-xl tracking-tight">map<span className="text-blue-400">.</span>ir</Link>
+        <span className="hidden lg:block text-[11px] text-slate-400">ادمین</span>
+        <button type="button" onClick={onClose} aria-label="بستن منو" className="lg:hidden w-7 h-7 text-xl">×</button>
+      </div>
+      <label className="flex items-center px-3 rounded-lg bg-[#1c294d] mb-3">
+        <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)}
+          className="min-w-0 flex-1 bg-transparent py-2 text-xs text-white placeholder:text-slate-400 outline-none"
+          aria-label="جست‌وجو در منو" placeholder="جست‌وجو در منو..." />
+        <kbd dir="ltr" className="text-[11px] text-slate-400">Ctrl K</kbd>
+      </label>
+      <nav className="min-h-0" aria-label="منوی مدیریت">
+        {!groups.length && <p className="text-xs p-2">گزینه‌ای پیدا نشد</p>}
+        {groups.map(([title, items]) => <section key={title} aria-label={title || undefined}>
+          {items.map(([label, icon, href, module, mode]) => {
+            const enabled = href && (!module || canAccess(session?.user, module, mode));
+            const content = <><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[icon]} /></svg>{label}</>;
+            return enabled
+              ? <Link key={label} href={href} onClick={onClose} aria-current={href === selected ? 'page' : undefined}>{content}</Link>
+              : <button key={label} disabled title={href ? 'دسترسی ندارید' : 'هنوز در دسترس نیست'}>{content}</button>;
           })}
-        </nav>
-
-        <div className="p-4 border-t border-white/10">
-          <p className="text-xs text-white/40 text-center">Map.ir Admin Panel v1.0</p>
-        </div>
-      </aside>
-    </>
-  );
+        </section>)}
+      </nav>
+    </aside>
+  </>;
 }

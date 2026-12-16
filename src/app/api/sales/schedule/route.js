@@ -1,3 +1,4 @@
+import { normalizeDigits } from '@/lib/sales-utils';
 import { prisma } from '@/lib/prisma';
 import { errorResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
@@ -41,7 +42,7 @@ export async function GET(request) {
       selectedDay = parsedDay;
     }
 
-    const search = (searchParams.get('search') || '').trim().toLowerCase();
+    const search = normalizeDigits((searchParams.get('search') || '').trim().toLowerCase());
     const planId = (searchParams.get('planId') || '').trim();
     const sortOrder = searchParams.get('sortOrder') === 'desc' ? 'desc' : 'asc';
     const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
@@ -136,7 +137,7 @@ export async function GET(request) {
     }
     if (search) {
       filtered = filtered.filter((item) => {
-        const nameMatch = item.customerName.toLowerCase().includes(search);
+        const nameMatch = normalizeDigits(item.customerName.toLowerCase()).includes(search);
         const codeMatch =
           item.projectCode !== null &&
           item.projectCode !== undefined &&

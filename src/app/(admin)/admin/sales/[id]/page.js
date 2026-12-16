@@ -27,7 +27,7 @@ export default function CustomerDetailPage() {
       const res = await fetch(`/api/sales/${customerId}`);
       const json = await res.json();
       if (!json.success) {
-        throw new Error(json.message || 'خطا در دریافت اطلاعات مشتری');
+        throw new Error(json.message || 'خطا در دریافت اطلاعات کاربر');
       }
       setData(json.data);
     } catch (err) {
@@ -42,7 +42,7 @@ export default function CustomerDetailPage() {
   }, [fetchCustomer]);
 
   return (
-    <AdminLayout title={data?.customer?.name ? `مدیریت مشتری: ${data.customer.name}` : 'مدیریت مشتری'}>
+    <AdminLayout title={data?.customer?.name ? `مدیریت کاربر: ${data.customer.name}` : 'مدیریت کاربر'}>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <Link
@@ -52,7 +52,7 @@ export default function CustomerDetailPage() {
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
             </svg>
-            بازگشت به فهرست مشتریان
+            بازگشت به مدیریت کاربران
           </Link>
         </div>
 

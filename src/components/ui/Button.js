@@ -3,7 +3,7 @@
 export default function Button({ children, variant = 'primary', size = 'md', disabled, loading, onClick, type = 'button', className = '' }) {
   const base = 'inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
   const variants = {
-    primary: 'bg-[#1e3a5f] text-white hover:bg-[#152b47] focus:ring-[#1e3a5f]',
+    primary: 'bg-[#4361ef] text-white hover:bg-[#334ed1] focus:ring-[#4361ef]',
     secondary: 'bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-400',
     danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
     ghost: 'text-gray-600 hover:bg-gray-100 focus:ring-gray-400',

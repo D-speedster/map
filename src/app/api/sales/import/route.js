@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { errorResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
-import { parseNullableDate } from '@/lib/sales-utils';
+import { parseNullableDate, parseProjectCode } from '@/lib/sales-utils';
 
 /**
  * ساختار آماده برای ورود گروهی از فایل Excel / CSV یا همگام‌سازی خواندنی آینده.
@@ -39,12 +39,10 @@ export async function POST(request) {
         continue;
       }
 
-      let projectCode = null;
-      if (row.projectCode !== undefined && row.projectCode !== null && String(row.projectCode).trim() !== '') {
-        const parsedCode = Number(String(row.projectCode).trim());
-        if (Number.isInteger(parsedCode) && Number.isSafeInteger(parsedCode)) {
-          projectCode = parsedCode;
-        }
+      const projectCode = parseProjectCode(row.projectCode);
+      if (projectCode === undefined) {
+        skipped.push({ index: i + 1, reason: 'کد پروژه نامعتبر است' });
+        continue;
       }
 
       const planName = typeof row.planName === 'string' ? row.planName.trim() : '';

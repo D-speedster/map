@@ -75,20 +75,25 @@ export default function MapirImportPage() {
   const [supersedeLegacy, setSupersedeLegacy] = useState(true);
   const [loading, setLoading] = useState(null); // null | 'preview' | 'apply'
   const [error, setError] = useState(null);
+  const [duplicate, setDuplicate] = useState(null);
   const [result, setResult] = useState(null);
 
   const resetResult = () => {
     setResult(null);
+    setDuplicate(null);
     setError(null);
   };
 
-  const send = async (mode) => {
+  const send = async (mode, recheck = false) => {
+    setDuplicate(null);
+    if (mode === 'preview') setResult(null);
     setLoading(mode);
     setError(null);
     try {
       const fd = new FormData();
       files.forEach((f) => fd.append('files', f));
       fd.append('mode', mode);
+      fd.append('recheck', String(recheck));
       fd.append('timezone', timezone);
       fd.append('supersedeLegacy', String(supersedeLegacy));
       const res = await fetch('/api/sales/mapir-import', { method: 'POST', body: fd });
@@ -98,7 +103,12 @@ export default function MapirImportPage() {
         if (mode === 'apply') setResult(null);
         return;
       }
-      setResult({ ...json.data, message: json.message });
+      if (json.data.duplicate) {
+        setResult(null);
+        setDuplicate(json.message);
+        return;
+      }
+      setResult({ ...json.data, recheck, message: json.message });
     } catch (err) {
       setError({ message: err.message || 'ارتباط با سرور برقرار نشد.', details: [] });
     } finally {
@@ -113,10 +123,10 @@ export default function MapirImportPage() {
       `این تغییرات در دیتابیس CRM ثبت می‌شود:\n` +
         `• مشتری جدید: ${fa(s.customers.created)} | به‌روزرسانی: ${fa(s.customers.updated)} | وصل‌شده: ${fa(s.customers.linked)}\n` +
         `• اشتراک جدید: ${fa(s.subscriptions.created)} | به‌روزرسانی: ${fa(s.subscriptions.updated)}\n` +
-        `• پلن جدید: ${fa(s.plans.created + s.plans.createdFromSubscriptions)}\n\n` +
+        `• پلن جدید: ${fa(s.plans.created)} | غیرفعال شدن پلن‌های خارج از فایل: ${fa(s.plans.retired)}\n\n` +
         `ادامه می‌دهید؟`
     );
-    if (ok) send('apply');
+    if (ok) send('apply', result.recheck);
   };
 
   const s = result?.summary;
@@ -133,14 +143,16 @@ export default function MapirImportPage() {
               <h1 className="text-lg font-bold text-gray-900">ورود و همگام‌سازی مشتریان حقوقی از Map.ir</h1>
               <p className="text-xs text-gray-500 mt-1">
                 هر بار خروجی کامل بگیرید و همین‌جا وارد کنید. رکوردها بر اساس شناسه‌ی Map.ir به‌روز می‌شوند، تکراری
-                ساخته نمی‌شود و چیزی حذف نمی‌شود.
+                ساخته نمی‌شود و چیزی حذف نمی‌شود. فقط plans.csv پلن می‌سازد. پلن‌های قبلی Map.ir خارج از فایل کامل غیرفعال می‌شوند و سابقهٔ اشتراک‌ها باقی می‌ماند.
               </p>
             </div>
             <Link href="/admin/sales" className="text-sm text-[#1e3a5f] hover:underline whitespace-nowrap">
-              بازگشت به فهرست مشتریان
+              بازگشت به مدیریت کاربران
             </Link>
           </div>
 
+          <details>
+          <summary className="cursor-pointer text-sm text-blue-700 mb-2">راهنمای استخراج و نام فایل‌ها</summary>
           <ol className="list-decimal pr-5 space-y-1 text-sm text-gray-700">
             <li>در pgAdmin، Query Tool را باز کنید و هر فایل SQL بسته‌ی استخراج را اجرا کنید.</li>
             <li>
@@ -161,6 +173,7 @@ export default function MapirImportPage() {
               </div>
             ))}
           </div>
+          </details>
           <p className="mt-3 text-xs text-amber-700 bg-amber-50 rounded-lg px-3 py-2">
             فایل‌های خروجی اطلاعات مشتریان را دارند. آن‌ها را در جای خصوصی نگه دارید و داخل Git نگذارید.
           </p>
@@ -172,14 +185,14 @@ export default function MapirImportPage() {
             <label className="block text-sm font-medium text-gray-700 mb-2">فایل‌های CSV</label>
             <input
               ref={inputRef}
-              type="file"
+              type="file" disabled={!!loading}
               accept=".csv,text/csv"
               multiple
               onChange={(e) => {
                 setFiles(Array.from(e.target.files || []));
                 resetResult();
               }}
-              className="block w-full text-sm text-gray-700 file:ml-3 file:rounded-lg file:border-0 file:bg-[#1e3a5f] file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-[#152b47]"
+              className="block w-full p-5 bg-blue-50/40 rounded-xl border border-dashed border-blue-300 text-sm text-gray-700 file:ml-3 file:rounded-lg file:border-0 file:bg-[#4361ef] file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-[#152b47]"
             />
             {files.length > 0 && (
               <p className="mt-2 text-xs text-gray-500">
@@ -192,7 +205,7 @@ export default function MapirImportPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">منطقه‌ی زمانی تاریخ‌ها</label>
               <select
-                value={timezone}
+                disabled={!!loading} value={timezone}
                 onChange={(e) => {
                   setTimezone(e.target.value);
                   resetResult();
@@ -211,7 +224,7 @@ export default function MapirImportPage() {
               <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={supersedeLegacy}
+                  disabled={!!loading} checked={supersedeLegacy}
                   onChange={(e) => {
                     setSupersedeLegacy(e.target.checked);
                     resetResult();
@@ -237,7 +250,7 @@ export default function MapirImportPage() {
               variant="success"
               onClick={handleApply}
               loading={loading === 'apply'}
-              disabled={!result || result.mode !== 'preview' || !!loading}
+              disabled={!result?.hasChanges || result.mode !== 'preview' || !!loading}
             >
               ثبت در CRM
             </Button>
@@ -256,6 +269,12 @@ export default function MapirImportPage() {
           </div>
         </div>
 
+        {duplicate && (
+          <div className="flex flex-wrap gap-3 items-center justify-between bg-blue-50 text-blue-900 p-4 text-sm rounded-xl">
+            <span>{duplicate}</span>
+            <Button size="sm" onClick={() => send('preview', true)}>بررسی مجدد با داده‌های فعلی CRM</Button>
+          </div>
+        )}
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-4 text-sm text-red-700">
             <p className="font-medium">{error.message}</p>
@@ -277,6 +296,11 @@ export default function MapirImportPage() {
               }`}
             >
               <p className="font-medium">{result.message}</p>
+              {s.plans.retired > 0 && (
+                <p className="text-sm mt-2 text-amber-800">
+                  {fa(s.plans.retired)} پلن قبلی در فایل نیست. {applied ? 'این پلن‌ها غیرفعال شدند.' : 'فقط اگر فهرست کامل است ثبت کنید. این پلن‌ها غیرفعال خواهند شد.'}
+                </p>
+              )}
               <p className="text-xs mt-1">
                 فایل‌های شناسایی‌شده:{' '}
                 {result.detected.map((d) => `${d.label} (${fa(d.rows)} ردیف)`).join('، ')}
@@ -312,10 +336,11 @@ export default function MapirImportPage() {
                 ]}
               />
               <StatCard
-                title="پلن‌ها"
+                title={`پلن‌ها · ${fa(s.plans.fileCount)} ردیف در فایل`}
                 items={[
                   { label: 'جدید', value: s.plans.created, className: 'text-green-700' },
-                  { label: 'ساخته‌شده از روی اشتراک‌ها', value: s.plans.createdFromSubscriptions, hideZero: true },
+                  { label: 'غیرفعال‌سازی پلن‌های قبلی خارج از فایل', value: s.plans.retired, hideZero: true },
+                  { label: 'شناسه‌های ناشناخته در اشتراک‌ها', value: s.plans.missingReferences, hideZero: true },
                   { label: 'به‌روزرسانی', value: s.plans.updated, className: 'text-blue-700' },
                   { label: 'پلن قدیمی وصل‌شده', value: s.plans.linked, className: 'text-blue-700' },
                   { label: 'بدون تغییر', value: s.plans.unchanged },
@@ -328,6 +353,7 @@ export default function MapirImportPage() {
             {checks?.validation && (
               <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
                 <h3 className="text-sm font-bold text-gray-800 mb-1">مقایسه با validation.csv</h3>
+                <p className="text-xs text-slate-500 mb-2">اگر فایل کنترل همهٔ پلن‌های قدیمی را می‌شمارد، از نسخهٔ هماهنگ scripts/06_validation.sql استفاده کنید. تعداد قابل ورود از plans.csv تعیین می‌شود.</p>
                 <p className="text-xs text-gray-500 mb-3">
                   زمان استخراج: <span dir="ltr">{checks.validation.extractionTime || '—'}</span> | منطقه‌ی زمانی نشست
                   دیتابیس: <span dir="ltr">{checks.validation.dbTimezone || '—'}</span>

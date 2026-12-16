@@ -1,33 +1,47 @@
 'use client';
 
+import Link from 'next/link';
 import { signOut, useSession } from 'next-auth/react';
 import { useState } from 'react';
 
-export default function Header({ title, onMenuClick }) {
+export default function Header({ title, onMenuClick, period }) {
   const { data: session } = useSession();
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   return (
-    <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-10 shadow-sm">
+    <header className="py-6 flex items-center flex-wrap justify-between gap-3 relative z-20">
       <div className="flex items-center gap-3">
         <button
           onClick={onMenuClick}
           className="lg:hidden p-2 rounded-lg text-gray-500 hover:bg-gray-100 transition-colors"
-          aria-label="Toggle sidebar"
+          aria-label="باز کردن منو"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
           </svg>
         </button>
-        <h2 className="text-lg font-semibold text-gray-800">{title}</h2>
+        <div>
+          <h1 className="text-xl font-extrabold text-slate-900">{title}</h1>
+          <p className="text-xs text-slate-500 mt-1.5" suppressHydrationWarning>
+            {new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'full' }).format(new Date())}
+          </p>
+          </div>
       </div>
 
+      <div className="flex items-center gap-3">
+        {period && <nav aria-label="بازه گزارش" className="bg-white border border-slate-200 rounded-lg p-1 flex text-xs">
+          {[[1, 'امروز'], [7, '۷ روز'], [30, '۳۰ روز']].map(([days, label]) =>
+            <Link key={days} href={'/admin?days=' + days} aria-current={period === days ? 'true' : undefined}
+              className={'px-3 py-1.5 rounded-md ' + (period === days ? 'bg-[#edf1ff] text-[#3455e7] font-bold' : 'text-slate-500 hover:bg-slate-50')}>{label}</Link>
+          )}
+        </nav>}
       <div className="relative">
         <button
+          aria-expanded={dropdownOpen}
           onClick={() => setDropdownOpen(!dropdownOpen)}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl hover:bg-gray-100 transition-colors"
+          className="flex items-center gap-2 px-2 py-1 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
         >
-          <div className="w-8 h-8 bg-[#1e3a5f] rounded-full flex items-center justify-center">
+          <div className="w-8 h-8 bg-[#4361ef] rounded-lg flex items-center justify-center">
             <span className="text-white text-sm font-bold">
               {session?.user?.fullName?.[0] || 'A'}
             </span>
@@ -54,6 +68,7 @@ export default function Header({ title, onMenuClick }) {
             </button>
           </div>
         )}
+      </div>
       </div>
     </header>
   );

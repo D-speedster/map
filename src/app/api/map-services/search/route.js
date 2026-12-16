@@ -1,61 +1,19 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
-import { errorResponse, unauthorizedResponse } from '@/lib/api-response';
-import { getMapIrBaseUrl, MAP_IR_TIMEOUT_MS } from '@/config/mapApi';
-import { checkRateLimit } from '@/lib/rate-limit';
+import { prepareMapIrProxyRequest, extractSafeResponseHeaders } from '@/lib/map-proxy';
+import { errorResponse } from '@/lib/api-response';
+import { MAP_IR_TIMEOUT_MS } from '@/config/mapApi';
 import { validateAndBuildSearchPayload } from '@/lib/search-validation';
 
 export async function POST(request) {
-  const session = await getServerSession(authOptions);
-  if (!session) {
-    return unauthorizedResponse();
-  }
-
-  const rateKey = `search:${session.user?.id || session.user?.username || 'admin'}`;
-  const rate = checkRateLimit(rateKey, { windowMs: 60 * 1000, maxRequests: 30 });
-  if (!rate.allowed) {
-    return NextResponse.json(
-      {
-        success: false,
-        message: 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی صبر کنید.',
-        data: {},
-        errors: ['rate_limit_exceeded'],
-      },
-      {
-        status: 429,
-        headers: { 'Retry-After': String(rate.retryAfterSeconds) },
-      }
-    );
-  }
-
-  let body;
-  try {
-    body = await request.json();
-  } catch {
-    return errorResponse('بدنه درخواست JSON معتبر نیست.', ['invalid_json'], 400);
-  }
-
-  const token = typeof body?.token === 'string' ? body.token.trim() : '';
-  if (!token) {
-    return errorResponse('توکن API برای ارسال درخواست الزامی است.', ['missing_token'], 400);
-  }
-
-  const validation = validateAndBuildSearchPayload(body?.params || {});
+  const prepared = await prepareMapIrProxyRequest(request, 'search');
+  if (prepared.error) return prepared.error;
+  const { token, baseUrl, params } = prepared;
+  const validation = validateAndBuildSearchPayload(params);
   if (!validation.isValid) {
     return errorResponse(
       'پارامترهای ورودی نامعتبر هستند.',
       Object.values(validation.errors),
       400
-    );
-  }
-
-  const baseUrl = getMapIrBaseUrl();
-  if (!baseUrl) {
-    return errorResponse(
-      'آدرس پایه سرویس (MAP_IR_BASE_URL) در تنظیمات محیطی سرور پیکربندی نشده است.',
-      ['missing_base_url'],
-      503
     );
   }
 
@@ -90,12 +48,7 @@ export async function POST(request) {
       }
     }
 
-    const responseHeaders = {};
-    upstreamRes.headers.forEach((value, key) => {
-      if (key.toLowerCase() !== 'set-cookie') {
-        responseHeaders[key] = value;
-      }
-    });
+    const responseHeaders = extractSafeResponseHeaders(upstreamRes.headers);
 
     return NextResponse.json(
       {

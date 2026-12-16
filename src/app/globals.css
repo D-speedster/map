@@ -5,7 +5,7 @@
 @tailwind utilities;
 
 * {
-  font-family: 'Vazirmatn', sans-serif;
+  font-family: 'Vazirmatn', Tahoma, sans-serif;
   box-sizing: border-box;
 }
 
@@ -21,12 +21,117 @@ body {
 }
 
 :root {
-  --primary: #1e3a5f;
+  --primary: #4361ef;
   --primary-light: #2d5a8f;
   --primary-dark: #152b47;
 }
 
-.sidebar-active {
-  background-color: rgba(255, 255, 255, 0.15);
-  border-right: 3px solid #fff;
+.panel-shell {
+  background: #f5f7fb;
+  color: #141d35;
+}
+.panel-sidebar {
+  width: clamp(210px, 16vw, 244px);
+  padding: 14px 12px;
+  background: #101935;
+  color: #d3dbef;
+}
+.panel-sidebar nav section + section {
+  border-top: 1px solid #ffffff14;
+  margin-top: 5px;
+  padding-top: 5px;
+}
+.panel-sidebar nav :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 11px;
+  height: clamp(28px, calc((100dvh - 164px) / 12), 40px);
+  width: 100%;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 20px;
+}
+.panel-sidebar nav a:hover { background: #202e56; color: white; }
+.panel-sidebar nav a[aria-current] { background: var(--primary); color: white; }
+.panel-sidebar button:disabled { color: #8995b4; cursor: not-allowed; }
+.panel-sidebar label:focus-within { outline: 2px solid #7690ff; }
+.panel-shell main .bg-white.rounded-2xl {
+  border: 1px solid #e3e8f2;
+  border-radius: 13px;
+  box-shadow: none;
+}
+.panel-shell main :is(input,textarea,select):focus { --tw-ring-color: #90a4ff; border-color: #8ca3ff; }
+.panel-shell main table { font-size: 13px; }
+.panel-shell main thead { color: #64748b; }
+.panel-shell main tbody tr:hover { background: #f7f9ff; }
+.report-grid { display:grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 18px; }
+.report-card {
+  min-width: 0;
+  padding: 20px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgb(22 39 82 / 5%), 0 6px 20px rgb(22 39 82 / 5%);
+}
+@keyframes report-enter {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .report-card {
+    animation: report-enter 300ms ease-out backwards;
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+  }
+  .report-grid > :nth-child(2) { animation-delay: 35ms; }
+  .report-grid > :nth-child(3) { animation-delay: 70ms; }
+  .report-grid > :nth-child(4) { animation-delay: 105ms; }
+  .report-grid > :nth-child(n+5) { animation-delay: 140ms; }
+  @media (hover: hover) {
+    .report-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 5px rgb(22 39 82 / 5%), 0 10px 26px rgb(22 39 82 / 9%);
+    }
+  }
+}
+.report-card h2 { font-size: 15px; font-weight: 750; }
+.report-card a { color: #3658e8; font-size: 12px; }
+.report-card a:hover { text-decoration: underline; }
+.report-card small { font-size: 12px; color: #64748b; }
+.report-plot {
+  display:flex;
+  align-items:end;
+  height: 190px;
+  border-bottom: 1px solid #e4e9f4;
+  background: repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#f0f3f9 calc(25% - 1px),#f0f3f9 25%);
+  gap: clamp(2px, .55vw, 10px);
+}
+.report-plot > div { flex: 1; position: relative; height: 100%; display: flex; flex-direction: column-reverse; }
+.report-plot > div:hover { background: #f4f6ff; }
+.report-plot span { background: #4361ef; border-radius: 4px 4px 0 0; }
+.report-plot span + span { background: #f58b36; }
+.report-plot span:has(+ span) { border-radius: 0; }
+.report-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 13px 0; font-size:13px; }
+.report-row + .report-row { border-top: 1px solid #edf0f6; }
+@media (max-width: 1150px) {
+  .report-grid { gap: 12px; }
+  .report-card { padding: 15px; }
+}
+@media (max-width: 800px) {
+  .report-grid > .report-card { grid-column: span 8; }
+  .report-grid > .metric { grid-column: span 4; }
+}
+
+.panel-sidebar :is(input, button) { border: 0; appearance: none; }
+/* In short windows keep all entries visible in two columns. */
+@media (max-height: 560px) {
+  .panel-sidebar { width: min(390px, 100vw); padding: 8px; }
+  .panel-sidebar > div, .panel-sidebar > label { margin-bottom: 5px; }
+  .panel-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel-sidebar nav section { display: contents; }
+  .panel-sidebar nav :is(a, button) {
+    height: min(42px, calc((100dvh - 88px) / 6));
+    padding-inline: 5px;
+    gap: 6px;
+    font-size: 12px;
+  }
 }

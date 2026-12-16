@@ -8,14 +8,9 @@ import {
   JALALI_WEEKDAYS_SHORT,
   jalaaliMonthLength,
   jalaaliToIso,
-  toJalaali,
+  getTehranTodayJalaali,
   toPersianDigits,
 } from '@/lib/jalali';
-
-function getTodayJalaali() {
-  const now = new Date();
-  return toJalaali(now.getFullYear(), now.getMonth() + 1, now.getDate());
-}
 
 export default function JalaliDateInput({
   label,
@@ -27,7 +22,7 @@ export default function JalaliDateInput({
   placeholder = 'انتخاب تاریخ شمسی',
 }) {
   const containerRef = useRef(null);
-  const today = getTodayJalaali();
+  const today = getTehranTodayJalaali();
   const selectedJ = isoToJalaali(value);
 
   const [open, setOpen] = useState(false);

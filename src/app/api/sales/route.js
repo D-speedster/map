@@ -1,18 +1,15 @@
+import { reportPeriod } from '@/lib/dashboard';
 import { prisma } from '@/lib/prisma';
 import { errorResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
 import {
   computeDurationDays,
+  normalizeDigits,
+  parseProjectCode,
   parseNullableDate,
   serializePlan,
   serializeSubscription,
 } from '@/lib/sales-utils';
-
-function normalizeDigits(str) {
-  return str
-    .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
-    .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
-}
 
 export async function GET(request) {
   const auth = await requireSalesAccess('read');
@@ -31,23 +28,17 @@ export async function GET(request) {
     const where = { isArchived: false };
 
     if (search) {
-      const numericCode = /^\d+$/.test(search) ? Number(search) : null;
-      const isPgInt32 =
-        numericCode !== null &&
-        Number.isInteger(numericCode) &&
-        numericCode >= -2147483648 &&
-        numericCode <= 2147483647;
-
+      const numericCode = parseProjectCode(search);
       where.OR = [
         { name: { contains: rawSearch, mode: 'insensitive' } },
         ...(search !== rawSearch ? [{ name: { contains: search, mode: 'insensitive' } }] : []),
-        ...(isPgInt32 ? [{ projectCode: numericCode }] : []),
+        ...(numericCode != null ? [{ projectCode: numericCode }] : []),
       ];
     }
 
     if (planId === 'none') {
       where.subscriptions = {
-        none: { status: 'active' },
+        none: { status: 'active', planId: { not: null } },
       };
     } else if (planId) {
       where.subscriptions = {
@@ -58,7 +49,19 @@ export async function GET(request) {
       };
     }
 
-    const [customersRaw, total, plansRaw] = await Promise.all([
+    const expiry = searchParams.get('expiry');
+    if (expiry === 'overdue' || expiry === 'week') {
+      const { today, nextWeek } = reportPeriod(7);
+      const endDate = expiry === 'overdue' ? { lt: today } : { gte: today, lt: nextWeek };
+      where.AND = [{ subscriptions: { some: { status: 'active', endDate } } }];
+    }
+
+    const total = await prisma.customer.count({ where });
+    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+    const safePage = Math.min(page, totalPages);
+    const startIdx = (safePage - 1) * pageSize;
+    const byEndDate = sortBy === 'endDate';
+    const [customersRaw, plansRaw] = await Promise.all([
       prisma.customer.findMany({
         where,
         include: {
@@ -68,16 +71,16 @@ export async function GET(request) {
             take: 1,
           },
         },
-        orderBy: { createdAt: 'desc' },
+        orderBy: [{ createdAt: byEndDate ? 'desc' : sortOrder }, { id: 'asc' }],
+        ...(byEndDate ? {} : { skip: startIdx, take: pageSize }),
       }),
-      prisma.customer.count({ where }),
       prisma.plan.findMany({
         where: { isActive: true },
         orderBy: { name: 'asc' },
       }),
     ]);
 
-    let mapped = customersRaw.map((c) => {
+    const mapped = customersRaw.map((c) => {
       const activeSub = c.subscriptions[0] ? serializeSubscription(c.subscriptions[0]) : null;
       return {
         id: c.id,
@@ -93,7 +96,7 @@ export async function GET(request) {
       };
     });
 
-    if (sortBy === 'endDate') {
+    if (byEndDate) {
       mapped.sort((a, b) => {
         const aTime = a.endDate ? new Date(a.endDate).getTime() : null;
         const bTime = b.endDate ? new Date(b.endDate).getTime() : null;
@@ -104,10 +107,7 @@ export async function GET(request) {
       });
     }
 
-    const totalPages = Math.max(1, Math.ceil(total / pageSize));
-    const safePage = Math.min(page, totalPages);
-    const startIdx = (safePage - 1) * pageSize;
-    const paginatedCustomers = mapped.slice(startIdx, startIdx + pageSize);
+    const paginatedCustomers = byEndDate ? mapped.slice(startIdx, startIdx + pageSize) : mapped;
 
     return successResponse({
       customers: paginatedCustomers,
@@ -136,13 +136,9 @@ export async function POST(request) {
       return errorResponse('نام پروژه / مشتری الزامی است.', ['name is required'], 400);
     }
 
-    let projectCode = null;
-    if (body?.projectCode !== undefined && body?.projectCode !== null && String(body.projectCode).trim() !== '') {
-      const num = Number(String(body.projectCode).trim());
-      if (!Number.isInteger(num) || !Number.isSafeInteger(num)) {
-        return errorResponse('کد پروژه باید یک عدد صحیح باشد.', ['invalid projectCode'], 400);
-      }
-      projectCode = num;
+    const projectCode = parseProjectCode(body?.projectCode);
+    if (projectCode === undefined) {
+      return errorResponse('کد پروژه باید عدد صحیح در محدوده مجاز باشد.', ['invalid projectCode'], 400);
     }
 
     const description =

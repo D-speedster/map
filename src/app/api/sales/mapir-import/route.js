@@ -5,6 +5,7 @@ import {
   applyImportPlan,
   buildImportPlan,
   loadDbSnapshot,
+  importFingerprint,
   parseImportFiles,
   TIMEZONE_OPTIONS,
 } from '@/lib/mapir-import';
@@ -51,6 +52,17 @@ export async function POST(request) {
   }
 
   try {
+    const fingerprint = importFingerprint(files, timezone, supersedeLegacy);
+    if (formData.get('recheck') !== 'true') {
+      const last = await prisma.auditLog.findFirst({
+        where: { action: 'mapir_import' }, orderBy: { createdAt: 'desc' },
+        select: { metadata: true, createdAt: true },
+      });
+      if (last?.metadata?.fingerprint === fingerprint) {
+        return successResponse({ duplicate: true, importedAt: last.createdAt },
+          'این فایل‌ها با همین تنظیمات قبلاً ثبت شده‌اند. اطلاعات دوباره وارد نشد.');
+      }
+    }
     const { parsed, fileErrors, detected } = parseImportFiles(files);
     if (fileErrors.length > 0) {
       return errorResponse('فایل‌های انتخاب‌شده کامل یا درست نیستند.', fileErrors, 400);
@@ -62,12 +74,16 @@ export async function POST(request) {
     const payload = {
       mode,
       detected,
+      hasChanges: plan.hasChanges,
       summary: plan.summary,
       issues: plan.issues,
       checks: plan.checks,
       options: plan.options,
     };
 
+    if (!plan.hasChanges) {
+      return successResponse(payload, 'تغییری برای ثبت وجود ندارد. جزئیات ردیف‌های بررسی‌شده را در ادامه ببینید.');
+    }
     if (mode === 'preview') {
       return successResponse(payload, 'پیش‌نمایش آماده است. هنوز چیزی در دیتابیس ثبت نشده است.');
     }
@@ -77,6 +93,7 @@ export async function POST(request) {
       ipAddress: request.headers.get('x-forwarded-for') || null,
       userAgent: request.headers.get('user-agent') || null,
       files: detected,
+      fingerprint,
     });
 
     return successResponse(payload, 'اطلاعات Map.ir با موفقیت در CRM ثبت شد.');
@@ -86,7 +103,7 @@ export async function POST(request) {
       mode === 'apply'
         ? 'ورود اطلاعات انجام نشد و هیچ تغییری در دیتابیس ثبت نشد.'
         : 'خطا در ساخت پیش‌نمایش ورود اطلاعات',
-      [err?.message || 'unknown_error'],
+      ['import_failed'],
       500
     );
   }

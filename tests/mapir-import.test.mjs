@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseCsv } from '../src/lib/csv.js';
-import { buildImportPlan, parseImportFiles, parseSourceDate } from '../src/lib/mapir-import.js';
+import { importFingerprint, buildImportPlan, parseImportFiles, parseSourceDate } from '../src/lib/mapir-import.js';
 
 const CUSTOMERS = `﻿source_id,name,project_code,description,created_at,is_archived
 101,"شرکت نمونه، الف",101,شرکت الف,2024-01-10 09:00:00+03:30,0
@@ -109,7 +109,7 @@ test('ورود اول روی CRM خالی: ساخت مشتری، پلن و اش�
   assert.equal(plan.issues.errorCount, 2);
 
   // پلن 9 فقط در ردیفِ ردشده (تاریخ نامعتبر) آمده، پس ساخته نمی‌شود
-  assert.equal(plan.summary.plans.createdFromSubscriptions, 0);
+  assert.equal(plan.summary.plans.missingReferences, 0);
   assert.ok(!plan.ops.plansCreate.some((p) => p.sourceId === '9'));
 
   const sub = plan.ops.subsCreate.find((s) => s.sourceId === '5002');
@@ -249,4 +249,55 @@ test('پلن‌های حذف/ادغام‌شده در CRM دوباره ساخت�
   assert.ok(!plan.ops.plansUpdate.some((u) => u.id === 'crm-target'));
   assert.equal(plan.ops.subsCreate.find((s) => s.sourceId === '5002').planId, 'crm-target');
   assert.equal(plan.ops.subsCreate.find((s) => s.sourceId === '5001').planId, 'crm-target');
+});
+
+test('رد شدن ردیف قدیمی نباید با اشتراک فعال جدید تداخل ایجاد کند', () => {
+  const { parsed } = files();
+  const first = buildImportPlan(parsed, emptySnapshot());
+  const customer = first.ops.customersCreate.find((c) => c.sourceId === '101');
+  const snapshot = {
+    ...emptySnapshot(),
+    customers: [customer],
+    sourcedSubs: [{ id: 'old', sourceId: '4999', customerId: customer.id, status: 'active' }],
+  };
+  parsed.subscriptions.records.push({
+    source_id: '4999', customer_source_id: '101', status: 'active', start_date: '2025-02-31',
+  });
+  const plan = buildImportPlan(parsed, snapshot);
+  assert.deepEqual(plan.ops.subsUpdate, [{ id: 'old', data: { status: 'superseded' } }]);
+});
+
+test('۹ پلن و ۲۴ شناسه اشتراک فقط ۹ پلن می‌سازند و ورود دوم بدون تغییر است', () => {
+  const { parsed } = files();
+  parsed.plans.records = Array.from({length: 9}, (_, i) => ({
+    source_id: String(i+1), plan_name: 'پلن ' + (i+1), monthly_price_toman: '100',
+  }));
+  parsed.subscriptions.records = Array.from({length: 24}, (_, i) => ({
+    source_id: String(i+1), source_plan_id: String(i+1), customer_source_id: '101', status: 'expired',
+  }));
+  const first = buildImportPlan(parsed, emptySnapshot());
+  assert.equal(first.ops.plansCreate.length, 9);
+  assert.equal(first.summary.plans.missingReferences, 15);
+  assert.equal(first.ops.subsCreate.filter(s => !s.planId).length, 15);
+  const snapshot = {
+    ...emptySnapshot(), plans: first.ops.plansCreate, customers: first.ops.customersCreate,
+    sourcedSubs: first.ops.subsCreate,
+  };
+  assert.equal(buildImportPlan(parsed, snapshot).hasChanges, false);
+  snapshot.plans.push({id: 'manual', isActive: true}, {id: 'old', sourceId: '10', isActive: true});
+  snapshot.sourcedSubs[9].planId = 'old';
+  const cleanup = buildImportPlan(parsed, snapshot);
+  assert.deepEqual(cleanup.ops.plansUpdate, [{id: 'old', data: { isActive: false }}]);
+  assert.equal(cleanup.ops.subsUpdate.length, 0);
+  parsed.plans.records = [];
+  assert.deepEqual(buildImportPlan(parsed, snapshot).ops.plansUpdate, []);
+});
+
+test('تشخیص خروجی تکراری به محتوا و تنظیمات بستگی دارد، نه ترتیب فایل‌ها', () => {
+  const input = [{text: PLANS}, {text: CUSTOMERS}, {text: SUBS}];
+  const id = importFingerprint(input, 'tehran', true);
+  assert.equal(importFingerprint(input.reverse(), 'tehran', true), id);
+  assert.notEqual(importFingerprint(input, 'utc', true), id);
+  assert.notEqual(importFingerprint(input, 'tehran', false), id);
+  assert.notEqual(importFingerprint(input.slice(1), 'tehran', true), id);
 });

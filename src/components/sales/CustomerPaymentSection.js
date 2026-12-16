@@ -65,7 +65,11 @@ function PaymentModal({ customerId, payment, onClose, onSaved }) {
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          paymentDate: isEdit && form.paymentDate === toDateInputValue(payment.paymentDate)
+            ? payment.paymentDate : form.paymentDate,
+        }),
       });
       const json = await res.json();
       if (!json.success) {

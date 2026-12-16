@@ -11,6 +11,7 @@ const fa = (n) => new Intl.NumberFormat('fa-IR').format(n || 0);
 const EMPTY_FORM = { name: '', durationDays: '', price: '', description: '' };
 
 const FILTERS = [
+  { key: 'active', label: 'فعال' },
   { key: 'all', label: 'همه' },
   { key: 'unused', label: 'بدون اشتراک' },
   { key: 'used', label: 'دارای اشتراک' },
@@ -209,7 +210,7 @@ export default function PlansPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [search, setSearch] = useState('');
-  const [filter, setFilter] = useState('all');
+  const [filter, setFilter] = useState('active');
   const [selected, setSelected] = useState(new Set());
   const [editPlan, setEditPlan] = useState(null);
   const [deleteList, setDeleteList] = useState(null);
@@ -242,6 +243,8 @@ export default function PlansPage() {
     return plans.filter((p) => {
       if (q && !`${p.name} ${p.description || ''} ${p.sourceId || ''}`.toLowerCase().includes(q)) return false;
       switch (filter) {
+        case 'active':
+          return p.isActive;
         case 'unused':
           return !p.subscriptionCount;
         case 'used':
@@ -305,10 +308,10 @@ export default function PlansPage() {
 
   const stats = useMemo(
     () => ({
-      total: plans.length,
+      active: plans.filter((p) => p.isActive).length,
       unused: plans.filter((p) => !p.subscriptionCount).length,
       inactive: plans.filter((p) => !p.isActive).length,
-      mapir: plans.filter((p) => p.sourceId).length,
+      mapir: plans.filter((p) => p.sourceId && p.isActive).length,
     }),
     [plans]
   );
@@ -318,10 +321,10 @@ export default function PlansPage() {
       <div className="space-y-6">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            ['همه‌ی پلن‌ها', stats.total],
+            ['پلن‌های فعال', stats.active],
             ['بدون اشتراک', stats.unused],
             ['غیرفعال', stats.inactive],
-            ['از Map.ir', stats.mapir],
+            ['فعال از Map.ir', stats.mapir],
           ].map(([label, value]) => (
             <div key={label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
               <p className="text-xs text-gray-500">{label}</p>
@@ -374,7 +377,7 @@ export default function PlansPage() {
                 <button
                   key={f.key}
                   type="button"
-                  onClick={() => setFilter(f.key)}
+                  onClick={() => { setSelected(new Set()); setFilter(f.key); }}
                   className={`px-3 py-1 rounded-full text-xs font-medium ${
                     filter === f.key ? 'bg-[#1e3a5f] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}

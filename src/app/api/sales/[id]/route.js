@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { errorResponse, notFoundResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
-import { serializePayment, serializePlan, serializeSubscription } from '@/lib/sales-utils';
+import { parseProjectCode, sumPayments, serializePayment, serializePlan, serializeSubscription } from '@/lib/sales-utils';
 
 export async function GET(request, { params }) {
   const auth = await requireSalesAccess('read');
@@ -51,12 +51,8 @@ export async function GET(request, { params }) {
     }
 
     const serializedPayments = customer.payments.map(serializePayment);
-    const totalPaid = serializedPayments
-      .filter((p) => p.status === 'paid')
-      .reduce((sum, p) => sum + (p.amount || 0), 0);
-    const totalPending = serializedPayments
-      .filter((p) => p.status === 'pending')
-      .reduce((sum, p) => sum + (p.amount || 0), 0);
+    const totalPaid = sumPayments(serializedPayments, 'paid');
+    const totalPending = sumPayments(serializedPayments, 'pending');
 
     const activeSubscription =
       customer.subscriptions.find((s) => s.status === 'active') || null;
@@ -105,13 +101,9 @@ export async function PUT(request, { params }) {
       return errorResponse('نام پروژه / مشتری الزامی است.', ['name is required'], 400);
     }
 
-    let projectCode = null;
-    if (body?.projectCode !== undefined && body?.projectCode !== null && String(body.projectCode).trim() !== '') {
-      const num = Number(String(body.projectCode).trim());
-      if (!Number.isInteger(num) || !Number.isSafeInteger(num)) {
-        return errorResponse('کد پروژه باید یک عدد صحیح باشد.', ['invalid projectCode'], 400);
-      }
-      projectCode = num;
+    const projectCode = parseProjectCode(body?.projectCode);
+    if (projectCode === undefined) {
+      return errorResponse('کد پروژه باید عدد صحیح در محدوده مجاز باشد.', ['invalid projectCode'], 400);
     }
 
     const description =

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Input from '../ui/Input';
@@ -17,15 +17,31 @@ export default function LoginForm() {
   const [attempts, setAttempts] = useState(0);
   const [lockedUntil, setLockedUntil] = useState(null);
 
-  const isLocked = lockedUntil && Date.now() < lockedUntil;
-  const lockRemaining = isLocked ? Math.ceil((lockedUntil - Date.now()) / 1000) : 0;
+  const [lockRemaining, setLockRemaining] = useState(0);
+  const isLocked = lockedUntil !== null;
+
+  useEffect(() => {
+    if (!lockedUntil) return;
+    const timer = setInterval(() => {
+      const remaining = Math.ceil((lockedUntil - Date.now()) / 1000);
+      if (remaining > 0) {
+        setLockRemaining(remaining);
+      } else {
+        setLockedUntil(null);
+        setLockRemaining(0);
+        setAttempts(0);
+        setError('');
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [lockedUntil]);
 
   const handleChange = (e) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (isLocked) return;
-    if (!form.username || !form.password) {
+    if (!form.username.trim() || !form.password) {
       setError('لطفاً نام کاربری و رمز عبور را وارد کنید');
       return;
     }
@@ -33,18 +49,29 @@ export default function LoginForm() {
     setLoading(true);
     setError('');
 
-    const result = await signIn('credentials', {
-      username: form.username,
-      password: form.password,
-      redirect: false,
-    });
+    let result;
+    try {
+      result = await signIn('credentials', {
+        username: form.username.trim(),
+        password: form.password,
+        redirect: false,
+      });
+    } catch {
+      setError('ارتباط با سرور برقرار نشد. دوباره تلاش کنید.');
+      return;
+    } finally {
+      setLoading(false);
+    }
 
-    setLoading(false);
-
-    if (result?.error) {
+    if (!result || (!result.ok && !result.error)) {
+      setError('سرویس ورود پاسخ معتبر نداد. دوباره تلاش کنید.');
+      return;
+    }
+    if (result.error) {
       const newAttempts = attempts + 1;
       setAttempts(newAttempts);
       if (newAttempts >= MAX_ATTEMPTS) {
+        setLockRemaining(LOCKOUT_MS / 1000);
         setLockedUntil(Date.now() + LOCKOUT_MS);
         setError(`تعداد تلاش‌های ناموفق زیاد است. ۶۰ ثانیه صبر کنید.`);
       } else {
@@ -91,7 +118,7 @@ export default function LoginForm() {
             disabled={isLocked}
           />
 
-          {error && (
+          {error && !isLocked && (
             <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-sm">
               {error}
             </div>

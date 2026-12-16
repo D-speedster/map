@@ -9,7 +9,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import CustomerFormModal from '@/components/sales/CustomerFormModal';
 import { formatJalaliDate } from '@/lib/sales-utils';
 
-export default function SalesPage() {
+export default function SalesPage({ searchParams }) {
   const [customers, setCustomers] = useState([]);
   const [plans, setPlans] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, pageSize: 15, total: 0, totalPages: 1 });
@@ -17,7 +17,9 @@ export default function SalesPage() {
   const [error, setError] = useState('');
 
   const [search, setSearch] = useState('');
-  const [planFilter, setPlanFilter] = useState('');
+  const [userType, setUserType] = useState('');
+  const [planFilter, setPlanFilter] = useState(searchParams.planId === 'none' ? 'none' : '');
+  const [expiry, setExpiry] = useState(['week', 'overdue'].includes(searchParams.expiry) ? searchParams.expiry : '');
   const [sortOrder, setSortOrder] = useState('');
   const [page, setPage] = useState(1);
 
@@ -29,6 +31,7 @@ export default function SalesPage() {
     try {
       const params = new URLSearchParams();
       if (search.trim()) params.set('search', search.trim());
+      if (expiry) params.set('expiry', expiry);
       if (planFilter) params.set('planId', planFilter);
       if (sortOrder) {
         params.set('sortBy', 'endDate');
@@ -40,7 +43,7 @@ export default function SalesPage() {
       const res = await fetch(`/api/sales?${params.toString()}`, { signal });
       const json = await res.json();
       if (!json.success) {
-        throw new Error(json.message || 'خطا در بارگذاری اطلاعات مشتریان');
+        throw new Error(json.message || 'خطا در بارگذاری اطلاعات کاربران');
       }
 
       setCustomers(json.data?.customers || []);
@@ -54,7 +57,7 @@ export default function SalesPage() {
         setLoading(false);
       }
     }
-  }, [search, planFilter, sortOrder, page]);
+  }, [search, planFilter, sortOrder, page, expiry]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -68,15 +71,15 @@ export default function SalesPage() {
   };
 
   return (
-    <AdminLayout title="مدیریت فروش">
+    <AdminLayout title="مدیریت کاربران">
       <div className="space-y-6">
         {/* Top Action & Filter Bar */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-lg font-bold text-gray-900">فهرست مشتریان و اشتراک‌ها</h1>
+              <h1 className="text-lg font-bold text-gray-900">فهرست کاربران و اشتراک‌ها</h1>
               <p className="text-xs text-gray-500 mt-0.5">
-                مجموع مشتریان ثبت‌شده: {pagination.total} حساب
+                مجموع کاربران ثبت‌شده: {pagination.total} حساب
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -93,12 +96,12 @@ export default function SalesPage() {
                 مدیریت پلن‌ها
               </Link>
               <Button size="sm" onClick={() => setCustomerModal('create')}>
-                + ثبت مشتری جدید
+                + ثبت کاربر جدید
               </Button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-5 gap-3">
             <input
               type="text"
               value={search}
@@ -106,9 +109,20 @@ export default function SalesPage() {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              placeholder="جستجو نام مشتری یا کد پروژه..."
+              placeholder="جستجو نام کاربر یا کد پروژه..."
               className="px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
             />
+
+            <select
+              aria-label="نوع کاربر"
+              value={userType}
+              onChange={(e) => setUserType(e.target.value)}
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+            >
+              <option value="">همه کاربران</option>
+              <option value="legal">کاربران حقوقی</option>
+              <option value="individual">کاربران حقیقی</option>
+            </select>
 
             <select
               value={planFilter}
@@ -140,11 +154,26 @@ export default function SalesPage() {
               <option value="desc">پایان دوره (دورترین انقضا)</option>
             </select>
 
-            {(search || planFilter || sortOrder) && (
+            <select aria-label="بازه انقضا" value={expiry} onChange={(e) => { setExpiry(e.target.value); setPage(1); }}
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white">
+              <option value="">همه تاریخ‌های انقضا</option>
+              <option value="overdue">تاریخ پایان گذشته</option>
+              <option value="week">انقضا در ۷ روز آینده</option>
+            </select>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
+            {userType && (
+              <p role="status" className="text-xs text-slate-500">
+                فیلتر نوع کاربر فعلاً نمایشی است و فهرست را تغییر نمی‌دهد.
+              </p>
+            )}
+            {(userType || search || planFilter || sortOrder || expiry) && (
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={() => {
+                  setUserType('');
+                  setExpiry('');
                   setSearch('');
                   setPlanFilter('');
                   setSortOrder('');
@@ -171,9 +200,9 @@ export default function SalesPage() {
             </div>
           ) : customers.length === 0 ? (
             <div className="py-16 text-center space-y-3 px-4">
-              <p className="text-sm font-medium text-gray-600">هیچ مشتری‌ای یافت نشد.</p>
+              <p className="text-sm font-medium text-gray-600">هیچ کاربری یافت نشد.</p>
               <Button size="sm" onClick={() => setCustomerModal('create')}>
-                ثبت اولین مشتری
+                ثبت اولین کاربر
               </Button>
             </div>
           ) : (
@@ -236,7 +265,7 @@ export default function SalesPage() {
                               href={`/admin/sales/${customer.id}`}
                               className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1e3a5f] text-white hover:bg-[#152b47] transition-colors"
                             >
-                              مدیریت مشتری
+                              مدیریت کاربر
                             </Link>
                             <Button
                               variant="secondary"

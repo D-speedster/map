@@ -1,14 +1,16 @@
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { requireAccess, roleSelection } from '@/lib/authorization';
+import { canManageRole } from '@/lib/access';
 import { prisma } from '@/lib/prisma';
-import { successResponse, errorResponse, unauthorizedResponse } from '@/lib/api-response';
+import { successResponse, errorResponse } from '@/lib/api-response';
 
 export async function GET() {
-  const session = await getServerSession(authOptions);
-  if (!session) return unauthorizedResponse();
+  const auth = await requireAccess('users', 'read');
+  if (auth.error) return auth.error;
   try {
-    const roles = await prisma.role.findMany({ orderBy: { name: 'asc' } });
-    return successResponse({ roles });
+    const roles = await prisma.role.findMany({ select: roleSelection, orderBy: { name: 'asc' } });
+    return successResponse({
+      roles: roles.filter((role) => canManageRole(auth.adminUser, role)).map(({ id, name }) => ({ id, name })),
+    });
   } catch (err) {
     console.error(err);
     return errorResponse('خطا در دریافت نقش‌ها', [], 500);

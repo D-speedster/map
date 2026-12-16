@@ -60,12 +60,25 @@ export const authOptions = {
       return token;
     },
     async session({ session, token }) {
-      if (token) {
-        session.user.id = token.id;
-        session.user.username = token.username;
-        session.user.fullName = token.fullName;
-        session.user.role = token.role;
-      }
+      if (!token?.id) return null;
+      const user = await prisma.adminUser.findUnique({
+        where: { id: token.id },
+        select: {
+          id: true, username: true, fullName: true, email: true, isActive: true,
+          role: {
+            select: {
+              name: true,
+              permissions: { select: { permission: { select: { name: true } } } },
+            },
+          },
+        },
+      });
+      if (!user?.isActive) return null;
+      session.user = {
+        id: user.id, username: user.username, fullName: user.fullName, email: user.email,
+        role: user.role.name,
+        permissions: user.role.permissions.map(({ permission }) => permission.name),
+      };
       return session;
     },
   },

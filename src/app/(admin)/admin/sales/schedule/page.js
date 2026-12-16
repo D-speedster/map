@@ -32,7 +32,7 @@ export default function SalesSchedulePage() {
     return years;
   }, [initialToday.jy]);
 
-  const fetchSchedule = useCallback(async () => {
+  const fetchSchedule = useCallback(async (signal) => {
     setLoading(true);
     setError('');
     try {
@@ -47,21 +47,23 @@ export default function SalesSchedulePage() {
       if (search.trim()) params.set('search', search.trim());
       if (planId) params.set('planId', planId);
 
-      const res = await fetch(`/api/sales/schedule?${params.toString()}`);
+      const res = await fetch(`/api/sales/schedule?${params.toString()}`, { signal });
       const json = await res.json();
       if (!json.success) {
         throw new Error(json.message || 'خطا در دریافت اطلاعات زمان‌بندی اشتراک‌ها');
       }
-      setData(json.data);
+      if (!signal?.aborted) setData(json.data);
     } catch (err) {
-      setError(err.message);
+      if (!signal?.aborted) setError(err.message);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [year, month, selectedDay, search, planId, sortOrder, page]);
 
   useEffect(() => {
-    fetchSchedule();
+    const controller = new AbortController();
+    fetchSchedule(controller.signal);
+    return () => controller.abort();
   }, [fetchSchedule]);
 
   const handleMonthChange = (nextMonth) => {
@@ -146,7 +148,7 @@ export default function SalesSchedulePage() {
         {error && (
           <div className="bg-red-50 border border-red-200 text-red-700 text-sm px-4 py-3 rounded-xl flex items-center justify-between gap-3">
             <span>{error}</span>
-            <Button size="sm" variant="secondary" onClick={fetchSchedule}>
+            <Button size="sm" variant="secondary" onClick={() => fetchSchedule()}>
               تلاش مجدد
             </Button>
           </div>

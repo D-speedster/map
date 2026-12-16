@@ -1,3 +1,5 @@
+import { parseAmount, parseProjectCode } from '@/lib/sales-utils';
+
 /**
  * منطق مدیریت پلن‌ها: اعتبارسنجی فیلدها و حذف/ادغام پلن.
  *
@@ -12,7 +14,7 @@ export function parsePlanInput(body, { partial = false } = {}) {
   const data = {};
   const errors = [];
   const has = (k) => body && Object.prototype.hasOwnProperty.call(body, k);
-  const blank = (v) => v === null || v === undefined || String(v).trim() === '';
+  const blank = (v) => v === null || v === undefined || (typeof v === 'string' && !v.trim());
 
   if (!partial || has('name')) {
     const name = typeof body?.name === 'string' ? body.name.trim() : '';
@@ -25,7 +27,7 @@ export function parsePlanInput(body, { partial = false } = {}) {
   if (has('durationDays')) {
     if (blank(body.durationDays)) data.durationDays = null;
     else {
-      const n = Number(body.durationDays);
+      const n = parseProjectCode(body.durationDays);
       if (!Number.isInteger(n) || n <= 0) errors.push('مدت پلن باید عدد صحیح مثبت باشد.');
       else data.durationDays = n;
     }
@@ -33,8 +35,8 @@ export function parsePlanInput(body, { partial = false } = {}) {
   if (has('price')) {
     if (blank(body.price)) data.price = null;
     else {
-      const n = Number(body.price);
-      if (!Number.isFinite(n) || n < 0) errors.push('مبلغ پلن معتبر نیست.');
+      const n = parseAmount(body.price);
+      if (n === undefined) errors.push('مبلغ پلن معتبر نیست.');
       else data.price = n;
     }
   }

@@ -1,12 +1,11 @@
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth';
+import { requireAccess, checkUserChange } from '@/lib/authorization';
 import { prisma } from '@/lib/prisma';
-import { successResponse, errorResponse, unauthorizedResponse, notFoundResponse } from '@/lib/api-response';
+import { successResponse, errorResponse, notFoundResponse } from '@/lib/api-response';
 import bcrypt from 'bcryptjs';
 
 export async function GET(request, { params }) {
-  const session = await getServerSession(authOptions);
-  if (!session) return unauthorizedResponse();
+  const auth = await requireAccess('users', 'read');
+  if (auth.error) return auth.error;
 
   try {
     const user = await prisma.adminUser.findUnique({
@@ -23,13 +22,19 @@ export async function GET(request, { params }) {
 }
 
 export async function PUT(request, { params }) {
-  const session = await getServerSession(authOptions);
-  if (!session) return unauthorizedResponse();
+  const auth = await requireAccess('users', 'write');
+  if (auth.error) return auth.error;
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('درخواست نامعتبر است.');
     const { fullName, email, roleId, password } = body;
 
+    if ([email, fullName, password].some((v) => v !== undefined && (typeof v !== 'string' || !v.trim())) || password?.length < 8) {
+      return errorResponse('اطلاعات کاربر معتبر نیست. رمز عبور باید حداقل ۸ کاراکتر باشد.');
+    }
+    const denied = await checkUserChange(auth.adminUser, { userId: params.id, roleId });
+    if (denied) return denied;
     const updateData = {};
     if (fullName) updateData.fullName = fullName;
     if (email) updateData.email = email;
@@ -44,6 +49,7 @@ export async function PUT(request, { params }) {
     const { password: _, ...safeUser } = user;
     return successResponse({ user: safeUser }, 'کاربر با موفقیت ویرایش شد');
   } catch (err) {
+    if (err?.code === 'P2002') return errorResponse('نام کاربری یا ایمیل تکراری است.', ['duplicate'], 409);
     console.error(err);
     return errorResponse('خطا در ویرایش کاربر', [], 500);
   }

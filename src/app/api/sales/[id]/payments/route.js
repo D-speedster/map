@@ -1,7 +1,7 @@
 import { prisma } from '@/lib/prisma';
 import { errorResponse, notFoundResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
-import { parseNullableDate, PAYMENT_STATUS_META, serializePayment } from '@/lib/sales-utils';
+import { parseAmount, parseNullableDate, PAYMENT_STATUS_META, serializePayment } from '@/lib/sales-utils';
 
 export async function POST(request, { params }) {
   const auth = await requireSalesAccess('write');
@@ -15,8 +15,8 @@ export async function POST(request, { params }) {
     }
 
     const body = await request.json();
-    const amount = Number(body?.amount);
-    if (!Number.isFinite(amount) || amount < 0) {
+    const amount = parseAmount(body?.amount);
+    if (amount === undefined) {
       return errorResponse('مبلغ پرداخت باید عدد غیرمنفی معتبر باشد.', ['invalid amount'], 400);
     }
 
@@ -48,6 +48,13 @@ export async function POST(request, { params }) {
         ? body.subscriptionId.trim()
         : null;
 
+    if (subscriptionId) {
+      const sub = await prisma.subscription.findFirst({
+        where: { id: subscriptionId, customerId }, select: { id: true },
+      });
+      if (!sub) return errorResponse('اشتراک انتخاب‌شده برای این مشتری معتبر نیست.');
+    }
+
     const payment = await prisma.$transaction(async (tx) => {
       const created = await tx.payment.create({
         data: {
@@ -70,7 +77,7 @@ export async function POST(request, { params }) {
         data: {
           customerId,
           action: 'payment_created',
-          description: `پرداخت به مبلغ ${new Intl.NumberFormat('fa-IR').format(amount)} تومان (${PAYMENT_STATUS_META[status].label}) ثبت شد.`,
+          description: `پرداخت به مبلغ ${new Intl.NumberFormat('fa-IR').format(BigInt(amount))} تومان (${PAYMENT_STATUS_META[status].label}) ثبت شد.`,
           metadata: {
             paymentId: created.id,
             amount,

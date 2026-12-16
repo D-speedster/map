@@ -3,16 +3,17 @@
  *
  * اصول:
  * - همه‌چیز بر اساس sourceId (شناسه‌ی رکورد در دیتابیس Map.ir) UPSERT می‌شود؛ ورود دوباره تکراری نمی‌سازد.
- * - هیچ رکوردی حذف نمی‌شود. نبودن یک رکورد در خروجی فقط گزارش می‌شود.
+ * - هیچ رکوردی حذف نمی‌شود. پلن‌های قبلی خارج از فهرست کامل، غیرفعال می‌شوند.
  * - مشتریان قدیمی CRM که sourceId ندارند، از روی کد پروژه به رکورد Map.ir وصل می‌شوند.
  * - اختلاف پلن فعلی (current_plans.csv) فقط گزارش می‌شود و چیزی را اصلاح نمی‌کند.
  */
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { parseCsv } from '@/lib/csv';
-import { computeDurationDays } from '@/lib/sales-utils';
+import { parseSourceDate } from '@/lib/dates';
+import { computeDurationDays, parseAmount } from '@/lib/sales-utils';
 
 export const IMPORT_SOURCE = 'mapir';
-export const TEHRAN_TZ = 'Asia/Tehran';
+export { TEHRAN_TZ, parseSourceDate } from '@/lib/dates';
 export const TIMEZONE_OPTIONS = ['tehran', 'utc'];
 export const SUBSCRIPTION_STATUSES = ['active', 'expired', 'superseded', 'cancelled'];
 
@@ -41,110 +42,6 @@ export const FILE_TYPES = {
 };
 
 /* ------------------------------------------------------------------ */
-/* تاریخ                                                               */
-/* ------------------------------------------------------------------ */
-
-const tzFormatters = new Map();
-function getTzFormatter(timeZone) {
-  if (!tzFormatters.has(timeZone)) {
-    tzFormatters.set(
-      timeZone,
-      new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        hourCycle: 'h23',
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-        second: '2-digit',
-      })
-    );
-  }
-  return tzFormatters.get(timeZone);
-}
-
-function tzOffsetMs(timestamp, timeZone) {
-  const base = Math.floor(timestamp / 1000) * 1000;
-  const parts = {};
-  for (const p of getTzFormatter(timeZone).formatToParts(new Date(base))) {
-    parts[p.type] = p.value;
-  }
-  const asUtc = Date.UTC(
-    Number(parts.year),
-    Number(parts.month) - 1,
-    Number(parts.day),
-    Number(parts.hour),
-    Number(parts.minute),
-    Number(parts.second)
-  );
-  return asUtc - base;
-}
-
-/** تبدیل زمان محلی (بدون offset) در یک منطقه‌ی زمانی به Date واقعی؛ ساعت تابستانی‌های قدیم ایران هم لحاظ می‌شود. */
-function zonedTimeToDate(fields, timeZone) {
-  const naiveUtc = Date.UTC(fields.y, fields.m - 1, fields.d, fields.h, fields.mi, fields.s, fields.ms);
-  let result = naiveUtc - tzOffsetMs(naiveUtc, timeZone);
-  const corrected = naiveUtc - tzOffsetMs(result, timeZone);
-  if (corrected !== result) result = corrected;
-  return new Date(result);
-}
-
-const DATE_RE =
-  /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d{1,9}))?)?)?\s*(Z|[+-]\d{2}(?::?\d{2})?)?$/i;
-
-/**
- * تاریخ خروجی PostgreSQL را می‌خواند.
- * - اگر offset داشته باشد (timestamptz) همان مبناست.
- * - اگر نداشته باشد، بر اساس timezone انتخابی (tehran | utc) تفسیر می‌شود.
- * خروجی: Date | null (خالی) | undefined (نامعتبر)
- */
-export function parseSourceDate(raw, timezone = 'tehran') {
-  const value = String(raw ?? '').trim();
-  if (!value) return null;
-
-  const m = DATE_RE.exec(value);
-  if (!m) return undefined;
-
-  const fields = {
-    y: Number(m[1]),
-    m: Number(m[2]),
-    d: Number(m[3]),
-    h: Number(m[4] || 0),
-    mi: Number(m[5] || 0),
-    s: Number(m[6] || 0),
-    ms: m[7] ? Number(m[7].slice(0, 3).padEnd(3, '0')) : 0,
-  };
-
-  if (fields.m < 1 || fields.m > 12 || fields.d < 1 || fields.d > 31 || fields.h > 23 || fields.mi > 59 || fields.s > 59) {
-    return undefined;
-  }
-
-  // بررسی وجود واقعی روز (مثلاً 2025-02-30 نامعتبر است)
-  const probe = new Date(Date.UTC(fields.y, fields.m - 1, fields.d));
-  if (probe.getUTCMonth() !== fields.m - 1 || probe.getUTCDate() !== fields.d) return undefined;
-
-  const offsetRaw = m[8];
-  if (offsetRaw) {
-    let offsetMs = 0;
-    if (offsetRaw.toUpperCase() !== 'Z') {
-      const sign = offsetRaw[0] === '-' ? -1 : 1;
-      const digits = offsetRaw.slice(1).replace(':', '');
-      const oh = Number(digits.slice(0, 2));
-      const om = Number(digits.slice(2, 4) || 0);
-      offsetMs = sign * (oh * 60 + om) * 60 * 1000;
-    }
-    const naiveUtc = Date.UTC(fields.y, fields.m - 1, fields.d, fields.h, fields.mi, fields.s, fields.ms);
-    return new Date(naiveUtc - offsetMs);
-  }
-
-  if (timezone === 'utc') {
-    return new Date(Date.UTC(fields.y, fields.m - 1, fields.d, fields.h, fields.mi, fields.s, fields.ms));
-  }
-  return zonedTimeToDate(fields, TEHRAN_TZ);
-}
-
-/* ------------------------------------------------------------------ */
 /* کمکی‌ها                                                             */
 /* ------------------------------------------------------------------ */
 
@@ -163,9 +60,7 @@ function parseInt32(raw) {
 function parseMoney(raw) {
   const v = String(raw ?? '').trim().replace(/,/g, '');
   if (!v) return null;
-  const n = Number(v);
-  if (!Number.isFinite(n) || n < 0) return undefined;
-  return Math.round(n);
+  return parseAmount(v.replace(/\.0+$/, ''));
 }
 
 function sameTime(a, b) {
@@ -175,9 +70,7 @@ function sameTime(a, b) {
 }
 
 function sameNumber(a, b) {
-  const na = a === null || a === undefined ? null : Number(a.toString());
-  const nb = b === null || b === undefined ? null : Number(b);
-  return na === nb;
+  return (a?.toString() ?? null) === (b?.toString() ?? null);
 }
 
 function createIssues() {
@@ -262,6 +155,15 @@ export function parseImportFiles(files) {
 /* وضعیت فعلی دیتابیس                                                  */
 /* ------------------------------------------------------------------ */
 
+// Hash the raw exports in any order. The scheduled filename also affects file detection.
+export function importFingerprint(files, timezone, supersedeLegacy) {
+  const digests = files.map(({ name, text }) => {
+    const scheduled = String(name).toLowerCase().includes('scheduled');
+    return createHash('sha256').update(scheduled ? 'scheduled:' : 'regular:').update(text).digest('hex');
+  }).sort();
+  return createHash('sha256').update(JSON.stringify([timezone, supersedeLegacy, digests])).digest('hex');
+}
+
 export async function loadDbSnapshot(db) {
   const [customers, plans, sourcedSubs, legacySubs, planAliases] = await Promise.all([
     db.customer.findMany({
@@ -314,7 +216,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   };
 
   const summary = {
-    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, createdFromSubscriptions: 0, removedInCrm: 0 },
+    plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, fileCount: 0, retired: 0, missingReferences: 0, removedInCrm: 0 },
     customers: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, archived: 0 },
     subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, scheduledIgnored: 0, activeConflictsResolved: 0 },
     legacySubscriptionsSuperseded: 0,
@@ -342,6 +244,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   }
 
   const planRows = parsed.plans?.records || [];
+  summary.plans.fileCount = planRows.length;
   const planNameCounts = new Map();
   for (const r of planRows) {
     const n = (r.plan_name || '').trim();
@@ -543,6 +446,16 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   });
 
   /* ---------------- اشتراک‌ها ---------------- */
+  // A complete export defines the current catalog. Preserve manual plans and merge targets.
+  const protectedPlans = new Set(planAliasBySource.values());
+  if (seenPlanSources.size && !summary.plans.skipped) {
+    for (const p of snapshot.plans) {
+      if (!p.sourceId || !p.isActive || seenPlanSources.has(p.sourceId) || protectedPlans.has(p.id)) continue;
+      ops.plansUpdate.push({ id: p.id, data: { isActive: false } });
+      summary.plans.retired += 1;
+    }
+  }
+
   const subBySource = new Map(snapshot.sourcedSubs.map((s) => [s.sourceId, s]));
   const seenSubSources = new Set();
   const customersWithImportedSubs = new Set();
@@ -593,19 +506,12 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     }
 
     const planSourceId = (r.source_plan_id || '').trim();
-    let planId = planSourceId ? planIdBySource.get(planSourceId) ?? null : null;
-    if (planSourceId && !planIdBySource.has(planSourceId)) {
-      // پلنی که در plans.csv نیامده: از روی نام همین ردیف ساخته می‌شود
-      const id = randomUUID();
-      const base = (r.plan_name || '').trim() || `پلن ${planSourceId}`;
-      const name = uniquePlanName(base, planSourceId, id);
-      planNameOwner.set(name, id);
-      planIdBySource.set(planSourceId, id);
-      ops.plansCreate.push({ id, sourceId: planSourceId, name, price: null, isActive: true, description: null });
-      summary.plans.createdFromSubscriptions += 1;
-      missingPlanRefs.set(planSourceId, name);
-      planId = id;
-    }
+    const unresolved = planSourceId && !planIdBySource.has(planSourceId);
+    // Keep an existing historical association, but never invent a catalog entry.
+    const planId = unresolved
+      ? subBySource.get(sourceId)?.planId ?? null
+      : planIdBySource.get(planSourceId) ?? null;
+    if (unresolved) missingPlanRefs.set(planSourceId, r.plan_name || 'بدون نام');
 
     if (startDate && endDate && endDate < startDate) {
       warning('subscriptions', rowNo, `در اشتراک ${sourceId} تاریخ پایان قبل از تاریخ شروع است؛ همان‌طور ثبت می‌شود.`);
@@ -615,8 +521,9 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     accepted.push({ rowNo, sourceId, customerId, customerSourceId, planId: planId || null, planSourceId, status, startDate, endDate, durationDays });
   });
 
+  summary.plans.missingReferences = missingPlanRefs.size;
   for (const [sid, name] of missingPlanRefs) {
-    warning('subscriptions', null, `پلن ${sid} در plans.csv نبود؛ با نام «${name}» ساخته می‌شود.`);
+    warning('subscriptions', null, `پلن ${sid} «${name}» در plans.csv نیست. اشتراک جدید بدون پلن ثبت و ارتباط قبلی حفظ می‌شود.`);
   }
 
   if (parsed.scheduled) {
@@ -702,14 +609,15 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     }
   }
 
-  // اشتراک‌هایی که قبلاً از Map.ir آمده‌اند ولی دیگر در خروجی نیستند و هنوز فعال‌اند،
+  // اشتراک‌هایی که قبلاً از Map.ir آمده‌اند ولی در ردیف‌های معتبر نیستند و هنوز فعال‌اند،
   // اگر مشتری حالا اشتراک فعال دیگری می‌گیرد باید غیرفعال شوند.
+  const acceptedSubSources = new Set(accepted.map((sub) => sub.sourceId));
   for (const sub of snapshot.sourcedSubs) {
-    if (seenSubSources.has(sub.sourceId) || sub.status !== 'active' || !customersWithActive.has(sub.customerId)) continue;
+    if (acceptedSubSources.has(sub.sourceId) || sub.status !== 'active' || !customersWithActive.has(sub.customerId)) continue;
     ops.subsUpdate.push({ id: sub.id, data: { status: 'superseded' } });
     logFor(sub.customerId).subsUpdated += 1;
     summary.subscriptions.updated += 1;
-    warning('subscriptions', null, `اشتراک ${sub.sourceId} دیگر در خروجی Map.ir نیست؛ «جایگزین‌شده» ثبت می‌شود.`);
+    warning('subscriptions', null, `اشتراک ${sub.sourceId} در ردیف‌های معتبر Map.ir نیست؛ «جایگزین‌شده» ثبت می‌شود.`);
   }
 
   /* ---------------- اشتراک‌های بدون شناسه‌ی Map.ir ---------------- */
@@ -760,7 +668,8 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     acceptedActivePlans,
   });
 
-  return { ops, summary, issues, checks, options: { timezone, supersedeLegacy } };
+  const hasChanges = Object.values(ops).some((rows) => rows.length > 0);
+  return { ops, hasChanges, summary, issues, checks, options: { timezone, supersedeLegacy } };
 }
 
 function buildChecks(parsed, snapshot, ctx) {
@@ -816,7 +725,7 @@ function buildChecks(parsed, snapshot, ctx) {
     const rows = [
       ['تعداد مشتریان', v.customers_count, customers.length],
       ['مشتریان بایگانی‌شده', v.archived_customers_count, customers.filter((r) => parseBool(r.is_archived)).length],
-      ['تعداد پلن‌ها', v.plans_count, parsed.plans?.records.length ?? null],
+      ['پلن‌های خروجی', v.exported_plans_count ?? v.plans_count, parsed.plans?.records.length ?? null],
       ['تعداد اشتراک‌ها', v.subscriptions_count, subs.length],
       ['اشتراک‌های آینده', v.scheduled_subscriptions_count, parsed.scheduled ? parsed.scheduled.records.length : null],
     ]
@@ -849,7 +758,8 @@ function chunk(arr, size) {
   return out;
 }
 
-export async function applyImportPlan(prisma, plan, { adminUserId, ipAddress, userAgent, files } = {}) {
+export async function applyImportPlan(prisma, plan, { adminUserId, ipAddress, userAgent, files, fingerprint } = {}) {
+  if (!plan.hasChanges) return;
   const { ops } = plan;
 
   await prisma.$transaction(
@@ -903,6 +813,7 @@ export async function applyImportPlan(prisma, plan, { adminUserId, ipAddress, us
           userAgent: userAgent || null,
           metadata: {
             files: files || [],
+            fingerprint: fingerprint || null,
             options: plan.options,
             summary: plan.summary,
             errorCount: plan.issues.errorCount,

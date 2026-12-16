@@ -1,20 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import Sidebar from './Sidebar';
 import Header from './Header';
 
-export default function AdminLayout({ children, title }) {
+export default function AdminLayout({ children, title, period }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-
+  const open = useCallback(() => setSidebarOpen(true), []);
+  const close = useCallback(() => setSidebarOpen(false), []);
   return (
-    <div className="flex h-screen bg-gray-50 overflow-hidden" dir="rtl">
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header title={title} onMenuClick={() => setSidebarOpen(true)} />
-        <main className="flex-1 overflow-y-auto p-6">
-          {children}
-        </main>
+    <div className="panel-shell flex h-dvh overflow-hidden" dir="rtl">
+      <Sidebar isOpen={sidebarOpen} onClose={close} onOpen={open} />
+      <div className="min-w-0 flex-1 overflow-y-auto px-4 sm:px-7 lg:px-8 pb-8">
+        <div className="max-w-[1550px] mx-auto">
+          <Header title={title} onMenuClick={open} period={period} />
+          <main>{children}</main>
+        </div>
       </div>
     </div>
   );

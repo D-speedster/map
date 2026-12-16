@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { errorResponse, notFoundResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
 import {
-  parseNullableDate,
+  parseAmount, parseNullableDate,
   PAYMENT_STATUS_META,
   serializeDecimal,
   serializePayment,
@@ -22,8 +22,8 @@ export async function PUT(request, { params }) {
     }
 
     const body = await request.json();
-    const amount = Number(body?.amount);
-    if (!Number.isFinite(amount) || amount < 0) {
+    const amount = parseAmount(body?.amount);
+    if (amount === undefined) {
       return errorResponse('مبلغ پرداخت باید عدد غیرمنفی معتبر باشد.', ['invalid amount'], 400);
     }
 

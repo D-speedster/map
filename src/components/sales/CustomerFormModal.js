@@ -33,7 +33,7 @@ export default function CustomerFormModal({ customer, plans = [], onClose, onSav
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim()) {
-      setError('نام پروژه / مشتری الزامی است.');
+      setError('نام پروژه / کاربر الزامی است.');
       return;
     }
 
@@ -49,7 +49,7 @@ export default function CustomerFormModal({ customer, plans = [], onClose, onSav
       });
       const json = await res.json();
       if (!json.success) {
-        throw new Error(json.message || 'خطا در ذخیره اطلاعات مشتری');
+        throw new Error(json.message || 'خطا در ذخیره اطلاعات کاربر');
       }
       onSaved();
       onClose();
@@ -65,7 +65,7 @@ export default function CustomerFormModal({ customer, plans = [], onClose, onSav
       <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5">
           <h3 className="text-lg font-bold text-gray-900">
-            {isEdit ? 'ویرایش اطلاعات پایه مشتری' : 'ثبت مشتری جدید'}
+            {isEdit ? 'ویرایش اطلاعات پایه کاربر' : 'ثبت کاربر جدید'}
           </h3>
           <button
             type="button"
@@ -80,12 +80,12 @@ export default function CustomerFormModal({ customer, plans = [], onClose, onSav
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
-            label="نام پروژه / مشتری"
+            label="نام پروژه / کاربر"
             name="name"
             value={form.name}
             onChange={handleChange}
             required
-            placeholder="نام شرکت یا مشتری"
+            placeholder="نام شرکت یا کاربر"
           />
 
           <Input
@@ -155,7 +155,7 @@ export default function CustomerFormModal({ customer, plans = [], onClose, onSav
 
           <div className="flex gap-3 pt-2">
             <Button type="submit" loading={loading} className="flex-1">
-              {isEdit ? 'ذخیره تغییرات' : 'ثبت مشتری'}
+              {isEdit ? 'ذخیره تغییرات' : 'ثبت کاربر'}
             </Button>
             <Button type="button" variant="secondary" onClick={onClose} className="flex-1">
               انصراف

@@ -22,8 +22,8 @@ function SubscriptionModal({
   const [form, setForm] = useState({
     planId: isEditMode
       ? activeSubscription?.planId || ''
-      : mode === 'renewal'
-      ? activeSubscription?.planId || ''
+      : mode === 'renewal' && plans.some((p) => p.id === activeSubscription?.planId)
+      ? activeSubscription.planId
       : '',
     startDate: isEditMode ? toDateInputValue(activeSubscription?.startDate) : '',
     endDate: isEditMode ? toDateInputValue(activeSubscription?.endDate) : '',
@@ -60,8 +60,15 @@ function SubscriptionModal({
         ? `/api/sales/${customerId}/subscriptions/${activeSubscription.id}`
         : `/api/sales/${customerId}/subscriptions`;
       const method = isEditMode ? 'PATCH' : 'POST';
-      const payload = isEditMode ? form : { ...form, actionType: mode };
+      const payload = isEditMode ? { ...form } : { ...form, actionType: mode };
 
+      if (isEditMode) {
+        for (const key of ['startDate', 'endDate']) {
+          if (form[key] === toDateInputValue(activeSubscription[key])) {
+            payload[key] = activeSubscription[key];
+          }
+        }
+      }
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
@@ -106,6 +113,9 @@ function SubscriptionModal({
               className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
             >
               <option value="">بدون پلن</option>
+              {isEditMode && activeSubscription?.planId && !plans.some((p) => p.id === activeSubscription.planId) && (
+                <option value={activeSubscription.planId}>{activeSubscription.plan?.name} (غیرفعال)</option>
+              )}
               {plans.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

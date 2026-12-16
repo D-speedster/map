@@ -46,7 +46,7 @@ export async function POST(request) {
       return errorResponse('پلنی با این نام قبلاً ثبت شده است.', ['duplicate plan'], 409);
     }
 
-    const plan = await prisma.plan.create({ data: { ...data, isActive: true } });
+    const plan = await prisma.plan.create({ data });
     return successResponse({ plan: serializePlan(plan) }, 'پلن جدید با موفقیت ایجاد شد.', 201);
   } catch (err) {
     console.error(err);

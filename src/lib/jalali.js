@@ -1,3 +1,5 @@
+import { parseSourceDate, TEHRAN_TZ } from './dates.js';
+
 /**
  * تبدیل دقیق تاریخ میلادی و شمسی (جلالی) بدون وابستگی خارجی
  */
@@ -169,17 +171,16 @@ export function toPersianDigits(val) {
   return String(val).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 
-const TEHRAN_OFFSET_MS = 3.5 * 60 * 60 * 1000;
+const tehranFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: TEHRAN_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+});
 
 export function getTehranGregorianDateString(date = new Date()) {
   const d = date instanceof Date ? date : new Date(date);
   if (Number.isNaN(d.getTime())) return null;
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Tehran',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).format(d);
+  const parts = {};
+  for (const { type, value } of tehranFormatter.formatToParts(d)) parts[type] = value;
+  return [parts.year, parts.month, parts.day].join('-');
 }
 
 export function getTehranTodayJalaali(now = new Date()) {
@@ -200,19 +201,10 @@ export function getTehranJalaaliFromDate(date) {
  */
 export function getJalaaliMonthUtcRange(jy, jm) {
   const daysInMonth = jalaaliMonthLength(jy, jm);
-  const startG = toGregorian(jy, jm, 1);
-  const endG = toGregorian(jy, jm, daysInMonth);
-
-  const startUtc = new Date(
-    Date.UTC(startG.gy, startG.gm - 1, startG.gd, 0, 0, 0, 0) - TEHRAN_OFFSET_MS
-  );
-  const endUtc = new Date(
-    Date.UTC(endG.gy, endG.gm - 1, endG.gd, 23, 59, 59, 999) - TEHRAN_OFFSET_MS
-  );
-
-  const startIso = `${String(startG.gy).padStart(4, '0')}-${String(startG.gm).padStart(2, '0')}-${String(startG.gd).padStart(2, '0')}`;
-  const endIso = `${String(endG.gy).padStart(4, '0')}-${String(endG.gm).padStart(2, '0')}-${String(endG.gd).padStart(2, '0')}`;
-
+  const startIso = jalaaliToIso(jy, jm, 1);
+  const endIso = jalaaliToIso(jy, jm, daysInMonth);
+  const startUtc = parseSourceDate(startIso);
+  const endUtc = parseSourceDate(endIso + 'T23:59:59.999');
   return { startUtc, endUtc, daysInMonth, startIso, endIso };
 }
 

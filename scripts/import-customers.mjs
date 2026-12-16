@@ -1,3 +1,4 @@
+import { parseSourceDate } from '../src/lib/dates.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { PrismaClient } from '@prisma/client';
@@ -9,7 +10,6 @@ import {
 
 const prisma = new PrismaClient();
 const MIGRATION_BATCH_ID = 'map_ir_csv_v1';
-const TEHRAN_OFFSET_MS = 3.5 * 60 * 60 * 1000;
 
 function parseJalaliDateTimeTehran(raw) {
   const match = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})$/.exec((raw || '').trim());
@@ -36,7 +36,9 @@ function parseJalaliDateTimeTehran(raw) {
   }
 
   const { gy, gm, gd } = toGregorian(jy, jm, jd);
-  const utcDate = new Date(Date.UTC(gy, gm - 1, gd, hh, mm, ss, 0) - TEHRAN_OFFSET_MS);
+  const iso = [gy, gm, gd].map((n) => String(n).padStart(2, '0')).join('-');
+  const utcDate = parseSourceDate(iso + 'T' + match.slice(4).join(':'));
+  if (!utcDate) return { valid: false, error: 'تاریخ نامعتبر' };
 
   // اعتبارسنجی معکوس در منطقه زمانی Asia/Tehran
   const roundTrip = getTehranJalaaliFromDate(utcDate);

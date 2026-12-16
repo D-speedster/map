@@ -17,6 +17,7 @@ async function main() {
     { name: 'users:read', description: 'View users', module: 'users' },
     { name: 'users:write', description: 'Create/edit users', module: 'users' },
     { name: 'users:delete', description: 'Delete users', module: 'users' },
+    { name: 'sales:write', description: 'Manage sales', module: 'sales' },
     { name: 'sales:read', description: 'View sales', module: 'sales' },
   ];
 
