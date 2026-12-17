@@ -105,7 +105,7 @@ function TokenForm({ project, today, onSave, onCancel }) {
   </form>;
 }
 
-function TokenCard({ token, expiry, state, onChange }) {
+export function TokenCard({ token, expiry, state, onChange }) {
   const [shown, setShown] = useState(false);
   const [notice, setNotice] = useState('');
   async function copy() {

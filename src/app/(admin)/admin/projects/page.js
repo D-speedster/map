@@ -1,13 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import AdminLayout from '@/components/layout/AdminLayout';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
 import { getTehranGregorianDateString, toPersianDigits } from '@/lib/jalali';
 import { formatJalaliDate } from '@/lib/sales-utils';
 import ProjectDialog, { StateBadge } from './ProjectDialog';
-import { filterProjects, filterTokens, invoices, plans, projectState, sampleProjects, states, tokenState, usable } from './model';
+import { filterProjects, filterTokens, invoices, plans, projectState, states, tokenState, usable } from './model';
+import { resetDemo, saveProject, useProjects } from './data';
 import './projects.css';
 
 const defaults = { search: '', status: '', plan: '', invoice: '', sort: 'newest' };
@@ -32,14 +35,14 @@ function Usage({ project }) {
   </div>;
 }
 
-function ProjectName({ project, onOpen }) {
-  return <button className="text-right group flex items-center gap-2" onClick={onOpen}>
+function ProjectName({ project }) {
+  return <Link href={'/admin/projects/' + project.code} className="text-right group flex items-center gap-2">
     <span className="w-9 h-9 rounded-xl grid place-items-center bg-indigo-50 text-indigo-600 font-bold print:hidden">{project.name[0]}</span>
     <span>
       <strong className="block text-blue-700 max-w-36 truncate group-hover:underline" title={project.name}>{project.name}</strong>
       <bdi className="block text-xs text-slate-500 mt-1">#{project.code}</bdi>
     </span>
-  </button>;
+  </Link>;
 }
 
 const columns = ['پروژه / کد', 'کاربر / موبایل', 'پلن / اعتبار', 'مصرف امروز', 'فاکتور', 'وضعیت', 'توکن‌ها'];
@@ -47,8 +50,8 @@ const tokenColumns = ['نام توکن', 'پروژه / کد', 'سرویس‌ها
 
 export default function ProjectsPage() {
   const [today, setToday] = useState(getTehranGregorianDateString);
-  const [projects, setProjects] = useState(() => sampleProjects(today));
-  const nextCode = useRef(Math.max(...projects.map(p => p.code)) + 1);
+  const router = useRouter();
+  const projects = useProjects(today);
   const [filters, setFilters] = useState(defaults);
   const [tokensView, setTokensView] = useState(false);
   const [modal, setModal] = useState(null);
@@ -59,7 +62,6 @@ export default function ProjectsPage() {
     return () => clearInterval(timer);
   }, []);
 
-  const selected = projects.find(p => p.code === modal?.code);
   const rows = tokensView ? filterTokens(projects, filters, today) : filterProjects(projects, filters, today);
   const counts = projects.map(p => projectState(p, today));
   const activeTokens = p => p.tokens.filter(t => usable(tokenState(p, t, today))).length;
@@ -79,16 +81,10 @@ export default function ProjectsPage() {
     setMessage('');
   }
 
-  function save(project, stay = false) {
-    const creating = !project.code;
-    const updated = creating ? { ...project, enabled: true, code: nextCode.current++, used: 0, tokens: [] } : project;
-    setProjects(prev => creating ? [updated, ...prev] : prev.map(p => p.code === updated.code ? updated : p));
-    if (stay) setMessage('');
-    if (!stay) {
-      change(defaults, false);
-      setMessage(creating ? 'پروژه ایجاد شد.' : 'تغییرات پروژه ثبت شد.');
-      setModal(creating ? { code: updated.code, view: 'details' } : null);
-    }
+  async function create(project) {
+    const created = await saveProject(project);
+    setModal(null);
+    router.push('/admin/projects/' + created.code);
   }
 
   function select(key, label, options) {
@@ -101,7 +97,10 @@ export default function ProjectsPage() {
     <div className="projects-page space-y-5">
       <div className="flex flex-wrap gap-3 justify-between items-center">
         <p className="text-xs leading-6 text-slate-500"><span className="font-semibold text-blue-700 bg-blue-50 rounded-md px-2 py-1 ml-2">نسخه نمایشی</span>
-          پروژه‌ها و توکن‌ها آزمایشی‌اند و با بارگذاری دوباره به حالت اولیه برمی‌گردند.
+          پروژه‌ها و توکن‌ها آزمایشی‌اند و تا بستن این تب مرورگر می‌مانند. بک‌اند بعداً از سمت Map.ir وصل می‌شود.
+          <button type="button" className="text-blue-700 hover:underline mr-2" onClick={() => {
+            if (window.confirm('همه‌ی تغییرهای آزمایشی پاک و داده‌ی نمونه دوباره بارگذاری شود؟')) resetDemo();
+          }}>بازنشانی داده‌ی نمونه</button>
         </p>
         <div className="flex gap-2 print:hidden">
           <Button variant="secondary" onClick={() => window.print()}>چاپ فهرست</Button>
@@ -150,18 +149,18 @@ export default function ProjectsPage() {
             <tbody className="divide-y divide-slate-100">
               {rows.map((row, i) => {
                 const p = tokensView ? row.project : row;
-                const open = () => setModal({ code: p.code, view: 'details' });
+                const href = '/admin/projects/' + p.code;
                 const outside = Math.floor(i / 10) + 1 !== currentPage;
                 return <tr key={tokensView ? row.token.value : p.code} className={outside ? 'hidden print:table-row' : ''}>
                   {tokensView ? <>
                     <td><strong className="block max-w-40 truncate">{row.token.name}</strong>
                       <bdi className="text-xs text-slate-500">••••{row.token.value.slice(-5)}</bdi></td>
-                    <td><ProjectName project={p} onOpen={open} /></td>
+                    <td><ProjectName project={p} /></td>
                     <td><span className="block max-w-60 truncate" title={row.token.services.join('، ')}>{row.token.services.join('، ')}</span></td>
                     <td>{formatJalaliDate(row.expiry)}</td>
                     <td><StateBadge state={row.state} /></td>
                   </> : <>
-                    <td><ProjectName project={p} onOpen={open} /></td>
+                    <td><ProjectName project={p} /></td>
                     <td><span className="block max-w-48 truncate">{p.owner}</span>
                       <span className="block max-w-48 truncate text-xs text-slate-500" title={p.email}><bdi>{p.email}</bdi></span>
                       <bdi className="text-xs text-slate-500">{p.mobile}</bdi></td>
@@ -169,9 +168,9 @@ export default function ProjectsPage() {
                     <td><Usage project={p} /></td>
                     <td><Badge variant={['success', 'warning', 'danger'][invoices.indexOf(p.invoice)]}>{p.invoice}</Badge></td>
                     <td><StateBadge state={projectState(p, today)} /></td>
-                    <td><button className="text-blue-700 text-xs" onClick={open}>{toPersianDigits(activeTokens(p))} از {toPersianDigits(p.tokens.length)}</button></td>
+                    <td><Link className="text-blue-700 text-xs" href={href + '#keys'}>{toPersianDigits(activeTokens(p))} از {toPersianDigits(p.tokens.length)}</Link></td>
                   </>}
-                  <td className="print:hidden"><button className="text-blue-700 text-xs font-medium hover:underline" onClick={open}>مدیریت ←</button></td>
+                  <td className="print:hidden"><Link className="text-blue-700 text-xs font-medium hover:underline" href={href}>جزئیات ←</Link></td>
                 </tr>;
               })}
             </tbody>
@@ -184,12 +183,8 @@ export default function ProjectsPage() {
           <Button variant="secondary" size="sm" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)}>بعدی</Button>
         </div>}
       </section>
-      {modal && <ProjectDialog key={modal.code || 'new'} project={selected} initialView={modal.view} today={today}
-        onSave={save} onClose={() => setModal(null)} onDelete={() => {
-          setProjects(prev => prev.filter(p => p.code !== selected.code));
-          setModal(null);
-          setMessage('پروژه آزمایشی حذف شد.');
-        }} />}
+      {modal && <ProjectDialog key="new" project={null} initialView="edit" today={today}
+        onSave={create} onClose={() => setModal(null)} onDelete={() => {}} />}
     </div>
   </AdminLayout>;
 }
