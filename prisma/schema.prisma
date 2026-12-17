@@ -8,22 +8,22 @@ datasource db {
 }
 
 model Role {
-  id          String       @id @default(uuid())
-  name        String       @unique
+  id          String           @id @default(uuid())
+  name        String           @unique
   description String?
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   adminUsers  AdminUser[]
   permissions RolePermission[]
 }
 
 model Permission {
-  id          String       @id @default(uuid())
-  name        String       @unique
+  id          String           @id @default(uuid())
+  name        String           @unique
   description String?
   module      String
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   roles       RolePermission[]
 }
 
@@ -32,6 +32,7 @@ model RolePermission {
   permissionId String
   role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
   permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
   @@id([roleId, permissionId])
 }
 
@@ -51,31 +52,34 @@ model AdminUser {
   createdPayments      Payment[]          @relation("PaymentCreatedBy")
   customerNotes        CustomerNote[]     @relation("NoteCreatedBy")
   customerActivities   CustomerActivity[] @relation("ActivityPerformedBy")
+  assignedTickets      Ticket[]           @relation("TicketAssignee")
+  createdTickets       Ticket[]           @relation("TicketCreatedBy")
+  ticketMessages       TicketMessage[]    @relation("TicketMessageAuthor")
 }
 
 model AuditLog {
-  id           String     @id @default(uuid())
-  action       String
-  entityType   String
-  entityId     String?
-  adminUserId  String?
-  adminUser    AdminUser? @relation(fields: [adminUserId], references: [id])
-  ipAddress    String?
-  userAgent    String?
-  metadata     Json?
-  createdAt    DateTime   @default(now())
+  id          String     @id @default(uuid())
+  action      String
+  entityType  String
+  entityId    String?
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id])
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime   @default(now())
 }
 
 model Plan {
-  id            String         @id @default(uuid())
-  sourceId      String?        @unique
-  name          String         @unique
+  id            String            @id @default(uuid())
+  sourceId      String?           @unique
+  name          String            @unique
   description   String?
   durationDays  Int?
-  price         Decimal?       @db.Decimal(18, 0)
-  isActive      Boolean        @default(true)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  price         Decimal?          @db.Decimal(18, 0)
+  isActive      Boolean           @default(true)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
   subscriptions Subscription[]
   sourceAliases PlanSourceAlias[]
 }
@@ -105,6 +109,7 @@ model Customer {
   payments      Payment[]
   notes         CustomerNote[]
   activities    CustomerActivity[]
+  tickets       Ticket[]
 
   @@index([name])
   @@index([projectCode])
@@ -176,4 +181,49 @@ model CustomerActivity {
   createdAt     DateTime   @default(now())
 
   @@index([customerId, createdAt])
+}
+
+/// تیکت پشتیبانی. شماره‌ی تیکت (number) برای نمایش و جستجوست.
+/// status: open | in_progress | waiting_customer | resolved | closed
+/// priority: low | normal | high | urgent
+model Ticket {
+  id               String          @id @default(uuid())
+  number           Int             @unique @default(autoincrement())
+  subject          String
+  category         String          @default("technical")
+  priority         String          @default("normal")
+  status           String          @default("open")
+  channel          String          @default("phone")
+  customerId       String?
+  customer         Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  requesterName    String?
+  requesterContact String?
+  assigneeId       String?
+  assignee         AdminUser?      @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdById      String?
+  createdBy        AdminUser?      @relation("TicketCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  firstResponseAt  DateTime?
+  resolvedAt       DateTime?
+  lastActivityAt   DateTime        @default(now())
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  messages         TicketMessage[]
+
+  @@index([status, lastActivityAt])
+  @@index([assigneeId, status])
+  @@index([customerId, createdAt])
+}
+
+/// kind: customer (پیام مشتری) | staff (پاسخ پشتیبانی) | note (یادداشت داخلی) | event (رویداد سیستمی)
+model TicketMessage {
+  id        String     @id @default(uuid())
+  ticketId  String
+  ticket    Ticket     @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  kind      String
+  body      String
+  authorId  String?
+  author    AdminUser? @relation("TicketMessageAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt DateTime   @default(now())
+
+  @@index([ticketId, createdAt])
 }

@@ -39,7 +39,7 @@ const sections = [
   ['سیستم', [
     ['مدیریت دسترسی‌ها', 'shield', '/admin/users', 'users'],
     ['گزارش فعالیت', 'list'],
-    ['پشتیبانی', 'support', '/admin/support'],
+    ['پشتیبانی و تیکت‌ها', 'support', '/admin/support', 'support'],
   ]],
 ];
 

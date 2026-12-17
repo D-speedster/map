@@ -10,6 +10,7 @@ import CustomerSubscriptionSection from '@/components/sales/CustomerSubscription
 import CustomerPaymentSection from '@/components/sales/CustomerPaymentSection';
 import CustomerNotesSection from '@/components/sales/CustomerNotesSection';
 import CustomerActivitySection from '@/components/sales/CustomerActivitySection';
+import CustomerTicketsSection from '@/components/sales/CustomerTicketsSection';
 
 export default function CustomerDetailPage() {
   const params = useParams();
@@ -86,6 +87,8 @@ export default function CustomerDetailPage() {
               paymentSummary={data.paymentSummary}
               onUpdated={fetchCustomer}
             />
+
+            <CustomerTicketsSection customerId={data.customer.id} />
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <CustomerNotesSection

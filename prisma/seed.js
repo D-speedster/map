@@ -19,6 +19,8 @@ async function main() {
     { name: 'users:delete', description: 'Delete users', module: 'users' },
     { name: 'sales:write', description: 'Manage sales', module: 'sales' },
     { name: 'sales:read', description: 'View sales', module: 'sales' },
+    { name: 'support:read', description: 'View support tickets', module: 'support' },
+    { name: 'support:write', description: 'Manage support tickets', module: 'support' },
   ];
 
   for (const perm of permissions) {

@@ -40,6 +40,7 @@ export const ACTIVITY_ACTION_META = {
   note_added: { label: 'ثبت یادداشت', variant: 'default' },
   bulk_imported: { label: 'ورود گروهی', variant: 'info' },
   mapir_sync: { label: 'همگام‌سازی با Map.ir', variant: 'info' },
+  ticket_created: { label: 'ثبت تیکت پشتیبانی', variant: 'warning' },
 };
 
 export function formatJalaliDate(value) {
