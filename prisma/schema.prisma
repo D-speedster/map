@@ -55,6 +55,7 @@ model AdminUser {
   assignedTickets      Ticket[]           @relation("TicketAssignee")
   createdTickets       Ticket[]           @relation("TicketCreatedBy")
   ticketMessages       TicketMessage[]    @relation("TicketMessageAuthor")
+  serviceChecks        ServiceCheck[]     @relation("ServiceCheckTriggeredBy")
 }
 
 model AuditLog {
@@ -226,4 +227,22 @@ model TicketMessage {
   createdAt DateTime   @default(now())
 
   @@index([ticketId, createdAt])
+}
+
+/// نتیجه‌ی بررسی سلامت یک سرویس Map.ir. توکن ذخیره نمی‌شود.
+/// outcome: up | slow | down | error | auth | limited
+model ServiceCheck {
+  id            String     @id @default(uuid())
+  runId         String
+  serviceId     String
+  outcome       String
+  statusCode    Int?
+  durationMs    Int?
+  message       String?
+  triggeredById String?
+  triggeredBy   AdminUser? @relation("ServiceCheckTriggeredBy", fields: [triggeredById], references: [id], onDelete: SetNull)
+  checkedAt     DateTime   @default(now())
+
+  @@index([serviceId, checkedAt])
+  @@index([checkedAt])
 }

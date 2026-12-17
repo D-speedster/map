@@ -30,7 +30,7 @@ const sections = [
   ]],
   ['سرویس‌ها', [
     ['تست سرویس‌ها', 'map', '/admin/service-tester'],
-    ['مصرف API', 'chart'], ['وضعیت سرویس‌ها', 'pulse'],
+    ['مصرف API', 'chart'], ['وضعیت سرویس‌ها', 'pulse', '/admin/service-status'],
   ]],
   ['مالی', [
     ['فاکتورها', 'document'],
