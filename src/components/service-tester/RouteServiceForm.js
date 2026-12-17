@@ -159,8 +159,8 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
                 onClick={() => handleSelectRouteType(mode.id)}
                 className={`px-3 py-2 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
-                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                    ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
                 }`}
               >
                 <div className="font-semibold">{mode.label}</div>
@@ -191,8 +191,8 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
             onClick={() => handleInputModeChange(ROUTE_INPUT_MODES.COORDINATES)}
             className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
               inputMode === ROUTE_INPUT_MODES.COORDINATES
-                ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
             }`}
           >
             نقاط مختصات (lon,lat)
@@ -202,8 +202,8 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
             onClick={() => handleInputModeChange(ROUTE_INPUT_MODES.POLYLINE)}
             className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
               inputMode === ROUTE_INPUT_MODES.POLYLINE
-                ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
             }`}
           >
             Polyline
@@ -221,7 +221,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
             <button
               type="button"
               onClick={handleAddPoint}
-              className="text-xs font-medium text-[#1e3a5f] hover:underline"
+              className="text-xs font-medium text-[#3455e7] hover:underline"
             >
               + افزودن نقطه
             </button>
@@ -281,7 +281,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
                         value={point.lon}
                         onChange={(e) => handlePointChange(index, 'lon', e.target.value)}
                         placeholder="Longitude (e.g. 51.421047)"
-                        className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                        className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                           lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                         }`}
                       />
@@ -295,7 +295,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
                         value={point.lat}
                         onChange={(e) => handlePointChange(index, 'lat', e.target.value)}
                         placeholder="Latitude (e.g. 35.732936)"
-                        className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                        className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                           latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                         }`}
                       />
@@ -323,7 +323,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               if (errors.polyline) setErrors((prev) => ({ ...prev, polyline: undefined }));
             }}
             placeholder="polyline(ofp_Ik_vpAilAyu@te@g\E)"
-            className={`w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+            className={`w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
               errors.polyline ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -346,7 +346,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={alternatives}
               onChange={(e) => setAlternatives(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -363,7 +363,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={steps}
               onChange={(e) => setSteps(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -380,7 +380,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={overview}
               onChange={(e) => setOverview(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {ROUTE_OVERVIEW_OPTIONS.map((opt) => (
@@ -400,7 +400,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={geometries}
               onChange={(e) => setGeometries(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {ROUTE_GEOMETRIES_OPTIONS.map((opt) => (

@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Button from '@/components/ui/Button';
+import FilePicker from '@/components/ui/FilePicker';
 import {
   GEOFENCE_MODES,
   getGeofenceModeConfig,
@@ -127,8 +128,8 @@ export default function GeofenceServiceForm({
                 onClick={() => handleSelectMode(mode.id)}
                 className={`px-3.5 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
-                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                    ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
                 }`}
               >
                 <div className="font-semibold">{mode.label}</div>
@@ -157,12 +158,10 @@ export default function GeofenceServiceForm({
               )
               <span className="text-red-500 mr-1">*</span>
             </label>
-            <input
+            <FilePicker
               id="geofence-file"
-              type="file"
               accept=".geojson,.json,application/geo+json,application/json"
               onChange={handleFileChange}
-              className="block w-full text-xs text-gray-700 file:ml-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#1e3a5f]/10 file:text-[#1e3a5f] hover:file:bg-[#1e3a5f]/20 border border-gray-300 rounded-lg p-1.5 bg-white"
             />
             {fileError && <p className="text-xs text-red-600">{fileError}</p>}
             <p className="text-[11px] text-gray-500">
@@ -210,7 +209,7 @@ export default function GeofenceServiceForm({
                   if (errors.lat) setErrors((prev) => ({ ...prev, lat: undefined }));
                 }}
                 placeholder="35.6892"
-                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                   errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />
@@ -233,7 +232,7 @@ export default function GeofenceServiceForm({
                   if (errors.lon) setErrors((prev) => ({ ...prev, lon: undefined }));
                 }}
                 placeholder="51.3890"
-                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                   errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />

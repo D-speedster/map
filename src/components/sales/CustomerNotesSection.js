@@ -53,7 +53,7 @@ export default function CustomerNotesSection({ customerId, notes = [], onUpdated
           }}
           rows={3}
           placeholder="متن یادداشت یا پیگیری جدید را بنویسید..."
-          className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] resize-y"
+          className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef] resize-y"
         />
         {error && <p className="text-xs text-red-600">{error}</p>}
         <div>

@@ -62,7 +62,7 @@ function UserModal({ user, roles, onClose, onSaved }) {
               name="roleId"
               value={form.roleId}
               onChange={handleChange}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
               required
             >
               {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
@@ -203,7 +203,7 @@ export default function UsersPage() {
                       <td className="px-6 py-4">
                         {roles.some((role) => role.id === u.roleId) && <div className="flex gap-2">
                           <Button size="sm" variant="ghost" onClick={() => setModal({ type: 'edit', user: u })}>ویرایش دسترسی</Button>
-                          <Button size="sm" variant={u.isActive ? 'danger' : 'success'} onClick={() => toggleStatus(u)}>
+                          <Button size="sm" variant={u.isActive ? 'danger-subtle' : 'success-subtle'} onClick={() => toggleStatus(u)}>
                             {u.isActive ? 'قطع دسترسی' : 'فعال‌سازی دسترسی'}
                           </Button>
                         </div>}

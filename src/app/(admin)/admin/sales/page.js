@@ -150,7 +150,7 @@ export default function SalesPage({ searchParams }) {
               aria-label="نوع کاربر"
               value={userType}
               onChange={(e) => setUserType(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">همه کاربران</option>
               <option value="legal">کاربران حقوقی</option>
@@ -164,7 +164,7 @@ export default function SalesPage({ searchParams }) {
                 setPlanFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">همه پلن‌ها</option>
               <option value="none">بدون پلن فعال</option>
@@ -182,7 +182,7 @@ export default function SalesPage({ searchParams }) {
                 setSortOrder(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">جدیدترین</option>
               <option value="asc">نزدیک‌ترین انقضا</option>
@@ -254,7 +254,7 @@ export default function SalesPage({ searchParams }) {
                       <button
                         type="button"
                         onClick={toggleEndDateSort}
-                        className="inline-flex items-center gap-1 hover:text-[#1e3a5f]"
+                        className="inline-flex items-center gap-1 hover:text-[#3455e7]"
                       >
                         پایان دوره
                         <span className="text-xs">
@@ -299,12 +299,12 @@ export default function SalesPage({ searchParams }) {
                           <div className="flex flex-wrap items-center gap-2">
                             <Link
                               href={`/admin/sales/${customer.id}`}
-                              className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-[#1e3a5f] text-white hover:bg-[#152b47] transition-colors"
+                              className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#edf1ff] text-[#3455e7] hover:bg-[#dfe6ff] transition-colors"
                             >
                               مدیریت کاربر
                             </Link>
                             <Button
-                              variant="secondary"
+                              variant="ghost"
                               size="sm"
                               onClick={() => setCustomerModal(customer)}
                             >

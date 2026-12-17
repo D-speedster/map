@@ -156,7 +156,7 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                 { type_id: `type_${prev.length + 1}`, capacity: '10' },
               ])
             }
-            className="text-xs font-medium text-[#1e3a5f] hover:underline"
+            className="text-xs font-medium text-[#3455e7] hover:underline"
           >
             + افزودن نوع خودرو
           </button>
@@ -247,7 +247,7 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                 },
               ])
             }
-            className="text-xs font-medium text-[#1e3a5f] hover:underline"
+            className="text-xs font-medium text-[#3455e7] hover:underline"
           >
             + افزودن خودرو
           </button>
@@ -443,7 +443,7 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                 },
               ])
             }
-            className="text-xs font-medium text-[#1e3a5f] hover:underline"
+            className="text-xs font-medium text-[#3455e7] hover:underline"
           >
             + افزودن سفارش
           </button>

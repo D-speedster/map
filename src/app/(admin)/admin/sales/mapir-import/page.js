@@ -5,6 +5,7 @@ import Link from 'next/link';
 import AdminLayout from '@/components/layout/AdminLayout';
 import Button from '@/components/ui/Button';
 import Badge from '@/components/ui/Badge';
+import FilePicker from '@/components/ui/FilePicker';
 
 const fa = (n) => (n === null || n === undefined ? '—' : new Intl.NumberFormat('fa-IR').format(n));
 
@@ -42,7 +43,7 @@ function IssueTable({ title, rows, total, variant }) {
       <div className="flex items-center gap-2 mb-3">
         <h3 className="text-sm font-bold text-gray-800">{title}</h3>
         <Badge variant={variant}>{fa(total)}</Badge>
-        {total > rows.length && <span className="text-xs text-gray-400">({fa(rows.length)} مورد اول نمایش داده شده)</span>}
+        {total > rows.length && <span className="text-xs text-gray-500">({fa(rows.length)} مورد اول نمایش داده شده)</span>}
       </div>
       <div className="max-h-72 overflow-y-auto">
         <table className="w-full text-xs">
@@ -150,7 +151,7 @@ export default function MapirImportPage() {
                 ساخته نمی‌شود و چیزی حذف نمی‌شود. فقط plans.csv پلن می‌سازد. پلن‌های قبلی Map.ir خارج از فایل کامل غیرفعال می‌شوند و سابقهٔ اشتراک‌ها باقی می‌ماند.
               </p>
             </div>
-            <Link href="/admin/sales" className="text-sm text-[#1e3a5f] hover:underline whitespace-nowrap">
+            <Link href="/admin/sales" className="text-sm text-[#3455e7] hover:underline whitespace-nowrap">
               بازگشت به مدیریت کاربران
             </Link>
           </div>
@@ -186,17 +187,20 @@ export default function MapirImportPage() {
         {/* انتخاب فایل و تنظیمات */}
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">فایل‌های CSV</label>
-            <input
-              ref={inputRef}
-              type="file" disabled={!!loading}
+            <label htmlFor="mapir-csv" className="block text-sm font-medium text-gray-700 mb-2">فایل‌های CSV</label>
+            <FilePicker
+              id="mapir-csv"
+              large
+              inputRef={inputRef}
+              disabled={!!loading}
               accept=".csv,text/csv"
               multiple
+              fileNames={files.map((f) => f.name)}
+              hint="می‌توانید چند فایل را با هم انتخاب کنید یا روی این کادر بکشید."
               onChange={(e) => {
                 setFiles(Array.from(e.target.files || []));
                 resetResult();
               }}
-              className="block w-full p-5 bg-blue-50/40 rounded-xl border border-dashed border-blue-300 text-sm text-gray-700 file:ml-3 file:rounded-lg file:border-0 file:bg-[#4361ef] file:px-4 file:py-2 file:text-sm file:text-white hover:file:bg-[#152b47]"
             />
             {files.length > 0 && (
               <p className="mt-2 text-xs text-gray-500">
@@ -214,7 +218,7 @@ export default function MapirImportPage() {
                   setTimezone(e.target.value);
                   resetResult();
                 }}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
               >
                 <option value="tehran">به وقت تهران</option>
                 <option value="utc">UTC</option>
@@ -496,7 +500,7 @@ export default function MapirImportPage() {
                           <Link href={`/admin/sales/${c.id}`} className="hover:underline">
                             {c.name}
                           </Link>
-                          {c.projectCode ? <span className="text-gray-400"> — کد {fa(c.projectCode)}</span> : null}
+                          {c.projectCode ? <span className="text-gray-500"> — کد {fa(c.projectCode)}</span> : null}
                         </li>
                       ))}
                     </ul>

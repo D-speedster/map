@@ -69,7 +69,7 @@ function PointListSection({
                     value={point.id}
                     onChange={(e) => onChangePoint(index, 'id', e.target.value)}
                     placeholder="a"
-                    className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                    className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                       idErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                     }`}
                   />
@@ -88,7 +88,7 @@ function PointListSection({
                     value={point.lat}
                     onChange={(e) => onChangePoint(index, 'lat', e.target.value)}
                     placeholder="35.706826"
-                    className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                    className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                       latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                     }`}
                   />
@@ -107,7 +107,7 @@ function PointListSection({
                     value={point.lon}
                     onChange={(e) => onChangePoint(index, 'lon', e.target.value)}
                     placeholder="51.347341"
-                    className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                    className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                       lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                     }`}
                   />
@@ -122,7 +122,7 @@ function PointListSection({
       <button
         type="button"
         onClick={onAddPoint}
-        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-[#1e3a5f]/40 text-xs font-medium text-[#1e3a5f] hover:bg-[#1e3a5f]/5 transition-colors"
+        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-[#4361ef]/40 text-xs font-medium text-[#3455e7] hover:bg-[#4361ef]/5 transition-colors"
       >
         <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -255,8 +255,8 @@ export default function DistanceMatrixServiceForm({ loading, hasToken, onSubmit 
                 onClick={() => setFilterType(opt.id)}
                 className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   filterType === opt.id
-                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                    ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
                 }`}
               >
                 {opt.label}
@@ -275,7 +275,7 @@ export default function DistanceMatrixServiceForm({ loading, hasToken, onSubmit 
             dir="ltr"
             value={String(sorted)}
             onChange={(e) => setSorted(e.target.value === 'true')}
-            className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+            className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
           >
             <option value="true">true</option>
             <option value="false">false</option>

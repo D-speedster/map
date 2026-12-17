@@ -109,7 +109,7 @@ export default function CustomerFormModal({ customer, plans = [], onClose, onSav
                   name="planId"
                   value={form.planId}
                   onChange={handleChange}
-                  className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+                  className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
                 >
                   <option value="">بدون پلن (ثبت‌نشده)</option>
                   {plans.map((p) => (
@@ -145,7 +145,7 @@ export default function CustomerFormModal({ customer, plans = [], onClose, onSav
               onChange={handleChange}
               rows={3}
               placeholder="توضیحات یا یادداشت اولیه (اختیاری)"
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] resize-none"
+              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef] resize-none"
             />
           </div>
 

@@ -22,8 +22,8 @@ body {
 
 :root {
   --primary: #4361ef;
-  --primary-light: #2d5a8f;
-  --primary-dark: #152b47;
+  --primary-light: #edf1ff;
+  --primary-dark: #334ed1;
 }
 
 .panel-shell {
@@ -136,3 +136,6 @@ body {
     font-size: 12px;
   }
 }
+
+/* Code fields (token, coordinates) use a monospace font for their value, but a Persian placeholder in that font is spaced letter by letter. */
+.font-mono::placeholder { font-family: 'Vazirmatn', Tahoma, sans-serif; }

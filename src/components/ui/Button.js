@@ -8,6 +8,9 @@ export default function Button({ children, variant = 'primary', size = 'md', dis
     danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
     ghost: 'text-gray-600 hover:bg-gray-100 focus:ring-gray-400',
     success: 'bg-green-600 text-white hover:bg-green-700 focus:ring-green-500',
+    // Quiet versions for repeated row actions: one solid button per row makes a table too heavy
+    'danger-subtle': 'text-red-700 hover:bg-red-50 focus:ring-red-400',
+    'success-subtle': 'text-green-700 hover:bg-green-50 focus:ring-green-400',
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-sm',

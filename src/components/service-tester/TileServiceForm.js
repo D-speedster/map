@@ -85,8 +85,8 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   onClick={() => handleSelectMethod(m.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     methodId === m.id
-                      ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                      ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
                   }`}
                 >
                   {m.shortLabel}
@@ -106,8 +106,8 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   onClick={() => handleSelectMethod(m.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     methodId === m.id
-                      ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                      ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                      : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
                   }`}
                 >
                   {m.shortLabel}
@@ -133,7 +133,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
               value={wmsFields.bbox}
               onChange={(e) => handleWmsChange('bbox', e.target.value)}
               placeholder="مقدار bbox را مطابق قرارداد سرویس وارد کنید"
-              className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+              className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                 errors.bbox ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
               }`}
             />
@@ -164,7 +164,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   dir="ltr"
                   value={wmsFields[field.key]}
                   onChange={(e) => handleWmsChange(field.key, e.target.value)}
-                  className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                  className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                     errors[field.key] ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                   }`}
                 />
@@ -198,7 +198,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   }
                 }}
                 placeholder="0 - 20"
-                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                   errors.z ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />
@@ -222,7 +222,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   if (errors.x) setErrors((prev) => ({ ...prev, x: undefined }));
                 }}
                 placeholder={maxTileIndex ? `0 - ${maxTileIndex - 1}` : '0+'}
-                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                   errors.x ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />
@@ -246,7 +246,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   if (errors.y) setErrors((prev) => ({ ...prev, y: undefined }));
                 }}
                 placeholder={maxTileIndex ? `0 - ${maxTileIndex - 1}` : '0+'}
-                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                   errors.y ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />

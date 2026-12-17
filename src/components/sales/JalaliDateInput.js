@@ -108,11 +108,11 @@ export default function JalaliDateInput({
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className={`flex-1 flex items-center justify-between px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+          className={`flex-1 flex items-center justify-between px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
             error ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
           }`}
         >
-          <span className={displayText ? 'text-gray-900 font-medium' : 'text-gray-400'}>
+          <span className={displayText ? 'text-gray-900 font-medium' : 'text-gray-500'}>
             {displayText || placeholder}
           </span>
           <svg
@@ -135,7 +135,7 @@ export default function JalaliDateInput({
           <button
             type="button"
             onClick={() => emitChange('')}
-            className="px-2 py-2 rounded-lg text-xs text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+            className="px-2 py-2 rounded-lg text-xs text-gray-500 hover:text-red-600 hover:bg-red-50 transition-colors"
             title="پاک کردن تاریخ"
           >
             حذف
@@ -202,7 +202,7 @@ export default function JalaliDateInput({
           {/* Weekday headers */}
           <div className="grid grid-cols-7 gap-1 mb-1.5 text-center">
             {JALALI_WEEKDAYS_SHORT.map((wd) => (
-              <span key={wd} className="text-[11px] font-semibold text-gray-400 py-1">
+              <span key={wd} className="text-[11px] font-semibold text-gray-500 py-1">
                 {wd}
               </span>
             ))}
@@ -231,9 +231,9 @@ export default function JalaliDateInput({
                   onClick={() => handleSelectDay(day)}
                   className={`h-8 rounded-lg text-xs font-medium transition-colors ${
                     isSelected
-                      ? 'bg-[#1e3a5f] text-white font-bold'
+                      ? 'bg-[#4361ef] text-white font-bold'
                       : isToday
-                      ? 'bg-[#1e3a5f]/10 text-[#1e3a5f] font-bold border border-[#1e3a5f]/30'
+                      ? 'bg-[#4361ef]/10 text-[#3455e7] font-bold border border-[#4361ef]/30'
                       : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
@@ -248,7 +248,7 @@ export default function JalaliDateInput({
             <button
               type="button"
               onClick={handleSelectToday}
-              className="text-xs font-medium text-[#1e3a5f] hover:underline"
+              className="text-xs font-medium text-[#3455e7] hover:underline"
             >
               انتخاب امروز
             </button>

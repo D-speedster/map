@@ -55,7 +55,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="جست‌وجو نام فارسی، انگلیسی..."
-                className="w-full sm:w-64 pr-9 pl-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] focus:border-transparent"
+                className="w-full sm:w-64 pr-9 pl-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef] focus:border-transparent"
               />
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -71,7 +71,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
               aria-label="فیلتر دسته‌بندی"
             >
               {SERVICE_CATEGORIES.map((category) => (
@@ -84,7 +84,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
             <select
               value={availabilityFilter}
               onChange={(e) => setAvailabilityFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
               aria-label="فیلتر وضعیت"
             >
               <option value="all">همه وضعیت‌ها</option>
@@ -105,7 +105,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
                 setSelectedCategory('همه دسته‌ها');
                 setAvailabilityFilter('all');
               }}
-              className="mt-2 text-xs text-[#1e3a5f] hover:underline font-medium"
+              className="mt-2 text-xs text-[#3455e7] hover:underline font-medium"
             >
               پاک کردن فیلترها
             </button>
@@ -124,8 +124,8 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
                     !service.enabled
                       ? 'bg-gray-50/80 border-gray-200 opacity-75'
                       : isSelected
-                      ? 'bg-[#1e3a5f]/[0.03] border-[#1e3a5f] ring-2 ring-[#1e3a5f]/20 shadow-sm'
-                      : 'bg-white border-gray-200 hover:border-[#1e3a5f]/40 hover:shadow-sm'
+                      ? 'bg-[#4361ef]/[0.03] border-[#4361ef] ring-2 ring-[#4361ef]/20 shadow-sm'
+                      : 'bg-white border-gray-200 hover:border-[#4361ef]/40 hover:shadow-sm'
                   }`}
                 >
                   <div>
@@ -152,7 +152,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
                   </div>
 
                   <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-gray-400">{service.category}</span>
+                    <span className="text-[11px] text-gray-500">{service.category}</span>
                     <Button
                       size="sm"
                       variant={isSelected ? 'primary' : 'secondary'}

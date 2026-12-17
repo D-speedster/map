@@ -110,7 +110,7 @@ function SubscriptionModal({
               name="planId"
               value={form.planId}
               onChange={handleChange}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="">بدون پلن</option>
               {isEditMode && activeSubscription?.planId && !plans.some((p) => p.id === activeSubscription.planId) && (
@@ -147,7 +147,7 @@ function SubscriptionModal({
               onChange={handleChange}
               rows={2}
               placeholder="توضیحات اختیاری..."
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] resize-none"
+              className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef] resize-none"
             />
           </div>
 
@@ -245,7 +245,7 @@ export default function CustomerSubscriptionSection({
                 const statusMeta =
                   SUBSCRIPTION_STATUS_META[sub.status] || { label: sub.status, variant: 'default' };
                 return (
-                  <tr key={sub.id} className={sub.status === 'active' ? 'bg-[#1e3a5f]/[0.02]' : ''}>
+                  <tr key={sub.id} className={sub.status === 'active' ? 'bg-[#4361ef]/[0.02]' : ''}>
                     <td className="px-4 py-3 font-medium text-gray-900">
                       {sub.plan?.name || 'بدون پلن'}
                     </td>

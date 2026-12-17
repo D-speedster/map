@@ -85,9 +85,9 @@ export default function JalaliMonthCalendar({
               onClick={() => onSelectDay(isSelected ? null : day)}
               className={`min-h-[60px] sm:min-h-[82px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col justify-between text-right transition-all ${
                 isSelected
-                  ? 'bg-[#1e3a5f] text-white border-[#1e3a5f] shadow-sm ring-2 ring-[#1e3a5f]/25'
+                  ? 'bg-[#4361ef] text-white border-[#4361ef] shadow-sm ring-2 ring-[#4361ef]/25'
                   : count > 0
-                  ? 'bg-amber-50/60 border-amber-200 hover:border-[#1e3a5f]/50 hover:bg-amber-50'
+                  ? 'bg-amber-50/60 border-amber-200 hover:border-[#4361ef]/50 hover:bg-amber-50'
                   : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/70'
               }`}
             >
@@ -97,7 +97,7 @@ export default function JalaliMonthCalendar({
                     isSelected
                       ? 'text-white'
                       : isToday
-                      ? 'text-[#1e3a5f] underline decoration-2 underline-offset-4'
+                      ? 'text-[#3455e7] underline decoration-2 underline-offset-4'
                       : 'text-gray-800'
                   }`}
                 >
@@ -107,7 +107,7 @@ export default function JalaliMonthCalendar({
                 {isToday && (
                   <span
                     className={`hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
-                      isSelected ? 'bg-white/20 text-white' : 'bg-[#1e3a5f]/10 text-[#1e3a5f]'
+                      isSelected ? 'bg-white/20 text-white' : 'bg-[#4361ef]/10 text-[#3455e7]'
                     }`}
                   >
                     امروز

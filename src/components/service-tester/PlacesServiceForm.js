@@ -112,8 +112,8 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
                 onClick={() => handleSelectMode(mode.id)}
                 className={`px-3 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
-                    ? 'bg-[#1e3a5f] text-white border-[#1e3a5f]'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#1e3a5f]/50'
+                    ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
                 }`}
               >
                 <div className="font-semibold" dir="ltr">
@@ -151,7 +151,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
               if (errors.lat) setErrors((prev) => ({ ...prev, lat: undefined }));
             }}
             placeholder="35.599566"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
               errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -174,7 +174,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
               if (errors.lon) setErrors((prev) => ({ ...prev, lon: undefined }));
             }}
             placeholder="51.435220"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
               errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -193,7 +193,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
           value={subcategorySearch}
           onChange={(e) => setSubcategorySearch(e.target.value)}
           placeholder="جست‌وجو در دسته‌ها (مثلاً مدرسه یا school)..."
-          className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+          className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
         />
         <select
           id="places-subcategory"
@@ -204,7 +204,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
               setErrors((prev) => ({ ...prev, subcategory: undefined }));
             }
           }}
-          className={`w-full px-3 py-2 rounded-lg border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+          className={`w-full px-3 py-2 rounded-lg border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
             errors.subcategory ? 'border-red-400 bg-red-50' : 'border-gray-300'
           }`}
         >
@@ -239,7 +239,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
               if (errors.buffer) setErrors((prev) => ({ ...prev, buffer: undefined }));
             }}
             placeholder={`حداکثر ${MAX_PLACES_BUFFER}`}
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
               errors.buffer ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -262,7 +262,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
                 setSort(e.target.value);
                 if (errors.sort) setErrors((prev) => ({ ...prev, sort: undefined }));
               }}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f]"
+              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
             >
               <option value="true">true</option>
               <option value="false">false</option>
@@ -285,7 +285,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
                 if (errors.top) setErrors((prev) => ({ ...prev, top: undefined }));
               }}
               placeholder={`1 تا ${MAX_PLACES_TOP}`}
-              className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+              className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                 errors.top ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
               }`}
             />
@@ -307,7 +307,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
                 if (errors.skip) setErrors((prev) => ({ ...prev, skip: undefined }));
               }}
               placeholder="0"
-              className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#1e3a5f] ${
+              className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
                 errors.skip ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
               }`}
             />

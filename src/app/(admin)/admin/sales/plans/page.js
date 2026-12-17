@@ -379,7 +379,7 @@ export default function PlansPage() {
                   type="button"
                   onClick={() => { setSelected(new Set()); setFilter(f.key); }}
                   className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    filter === f.key ? 'bg-[#1e3a5f] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    filter === f.key ? 'bg-[#4361ef] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   {f.label}
@@ -428,13 +428,13 @@ export default function PlansPage() {
               <tbody className="divide-y divide-gray-50">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-gray-400">
+                    <td colSpan={8} className="p-6 text-center text-gray-500">
                       در حال بارگذاری…
                     </td>
                   </tr>
                 ) : visible.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-gray-400">
+                    <td colSpan={8} className="p-6 text-center text-gray-500">
                       پلنی پیدا نشد.
                     </td>
                   </tr>
