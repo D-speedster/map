@@ -36,6 +36,7 @@ body {
   background: #101935;
   color: #d3dbef;
 }
+.panel-sidebar-nav { scrollbar-width: thin; scrollbar-color: #2a3a66 transparent; }
 .panel-sidebar nav section + section {
   border-top: 1px solid #ffffff14;
   margin-top: 5px;

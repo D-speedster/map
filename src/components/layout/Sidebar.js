@@ -81,7 +81,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }) {
           aria-label="جست‌وجو در منو" placeholder="جست‌وجو در منو..." />
         <kbd dir="ltr" className="text-[11px] text-slate-400">Ctrl K</kbd>
       </label>
-      <nav className="min-h-0" aria-label="منوی مدیریت">
+      <nav className="panel-sidebar-nav min-h-0 flex-1 overflow-y-auto" aria-label="منوی مدیریت">
         {!groups.length && <p className="text-xs p-2">گزینه‌ای پیدا نشد</p>}
         {groups.map(([title, items]) => <section key={title} aria-label={title || undefined}>
           {items.map(([label, icon, href, module, mode]) => {
