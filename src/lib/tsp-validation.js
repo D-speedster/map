@@ -55,6 +55,18 @@ export function validateAndBuildTspRequest(input = {}) {
     }
   });
 
+  // پارامترهای اختیاری طبق مستندات Map.ir؛ اگر فرستاده نشوند مقدار پیش‌فرض سرویس در نظر گرفته می‌شود
+  input = {
+    ...input,
+    roundtrip: input.roundtrip ?? true,
+    source: input.source ?? 'any',
+    destination: input.destination ?? 'any',
+    steps: input.steps ?? false,
+    annotations: input.annotations ?? 'false',
+    geometries: input.geometries ?? 'polyline',
+    overview: input.overview ?? 'simplified',
+  };
+
   if (typeof input.roundtrip !== 'boolean') {
     errors.roundtrip = 'مقدار roundtrip باید از نوع boolean (true یا false) باشد.';
   }

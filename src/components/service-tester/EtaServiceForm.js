@@ -18,18 +18,18 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
   const endpointPreview = useMemo(() => {
     if (mode === ETA_INPUT_MODES.COORDINATES) {
       const hasAnyValue = points.some((p) => p.lon.trim() || p.lat.trim());
-      if (!hasAnyValue) return '/eta/route/v1/driving/{lon1},{lat1};{lon2},{lat2}';
+      if (!hasAnyValue) return '/eta/driving/{lon1},{lat1};{lon2},{lat2}';
       const joined = points
         .map((p) => `${p.lon.trim() || '{lon}'},${p.lat.trim() || '{lat}'}`)
         .join(';');
-      return `/eta/route/v1/driving/${joined}`;
+      return `/eta/driving/${joined}`;
     }
 
     const trimmed = polyline.trim();
-    if (!trimmed) return '/eta/route/v1/driving/polyline(...)';
+    if (!trimmed) return '/eta/driving/polyline(...)';
     const match = trimmed.match(/^polyline\((.*)\)$/s);
     const formatted = match ? `polyline(${match[1].trim()})` : `polyline(${trimmed})`;
-    return `/eta/route/v1/driving/${formatted}`;
+    return `/eta/driving/${formatted}`;
   }, [mode, points, polyline]);
 
   const handleModeChange = (nextMode) => {

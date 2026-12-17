@@ -229,7 +229,7 @@ export const MAP_SERVICES = [
     comingSoon: false,
     isImplemented: true,
     method: 'GET',
-    endpoint: '/eta/route/v1/driving/{coordinates}',
+    endpoint: '/eta/driving/{coordinates}',
     paramsSchema: [],
   },
   {

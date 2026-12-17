@@ -1,6 +1,7 @@
 /**
  * قوانین و اعتبارسنجی مشترک سرویس ETA (کلاینت و سرور)
- * فرمت رسمی: GET /eta/route/v1/driving/{coordinates}
+ * مسیر فعال روی map.ir: GET /eta/driving/{coordinates}
+ * (مسیر /eta/route/v1/driving/ در مستندات، با کلید معتبر خطای ۴۰۰ می‌دهد؛ مسیر درست از Postman رسمی Map.ir است)
  * ترتیب مختصات در این سرویس: Longitude,Latitude
  */
 
@@ -89,7 +90,7 @@ export function validateAndBuildEtaRequest(input = {}) {
     }
 
     const coordinates = formattedPoints.join(';');
-    const resolvedPath = `/eta/route/v1/driving/${coordinates}`;
+    const resolvedPath = `/eta/driving/${coordinates}`;
 
     return {
       isValid: true,
@@ -133,7 +134,7 @@ export function validateAndBuildEtaRequest(input = {}) {
   return {
     isValid: true,
     errors: {},
-    resolvedPath: `/eta/route/v1/driving/${encodedCoordinates}`,
-    displayPath: `/eta/route/v1/driving/${displayCoordinates}`,
+    resolvedPath: `/eta/driving/${encodedCoordinates}`,
+    displayPath: `/eta/driving/${displayCoordinates}`,
   };
 }

@@ -151,3 +151,24 @@ test('عدم افشای API Key در مسیر ساخته‌شده TSP', () => {
   assert.equal(res.resolvedPath.includes(secretToken), false);
   assert.equal(res.resolvedPath.includes('x-api-key'), false);
 });
+
+test('TSP: پارامترهای اختیاری مطابق مستندات Map.ir پیش‌فرض می‌گیرند (نمونه‌ی مستندات)', async () => {
+  const { validateAndBuildTspRequest } = await import('../src/lib/tsp-validation.js');
+  const v = validateAndBuildTspRequest({
+    points: [
+      { lon: 51.389, lat: 35.6892 },
+      { lon: 51.42, lat: 35.7 },
+      { lon: 51.45, lat: 35.72 },
+    ],
+    roundtrip: true,
+    source: 'first',
+    geometries: 'geojson',
+  });
+  assert.equal(v.isValid, true, JSON.stringify(v.errors));
+  assert.equal(
+    v.resolvedPath,
+    '/vrp/tsp/v1/driving/51.389,35.6892;51.42,35.7;51.45,35.72?roundtrip=true&source=first&destination=any&steps=false&annotations=false&geometries=geojson&overview=simplified'
+  );
+  // ترکیب ناممکن طبق جدول مستندات
+  assert.equal(validateAndBuildTspRequest({ points: [{ lon: 51, lat: 35 }, { lon: 51.1, lat: 35.1 }], roundtrip: false }).isValid, false);
+});
