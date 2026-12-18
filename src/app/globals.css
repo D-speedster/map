@@ -24,6 +24,7 @@ body {
   --primary: #4361ef;
   --primary-light: #edf1ff;
   --primary-dark: #334ed1;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* strong ease-out for UI entrances */
 }
 
 .panel-shell {
@@ -74,25 +75,30 @@ body {
   border-radius: 14px;
   box-shadow: 0 1px 3px rgb(22 39 82 / 5%), 0 6px 20px rgb(22 39 82 / 5%);
 }
+/*
+ * Card entrance. The dashboard is opened dozens of times a day, so the motion stays
+ * small and short: just enough that cards don't pop in all at once. The cards fill in
+ * reading order with a 40ms stagger, and the last one has settled by about 450ms.
+ * Cards don't move on hover, since moving numbers are harder to read; clickable ones only get a deeper shadow.
+ */
 @keyframes report-enter {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .report-card {
-    animation: report-enter 300ms ease-out backwards;
-    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
-  }
-  .report-grid > :nth-child(2) { animation-delay: 35ms; }
-  .report-grid > :nth-child(3) { animation-delay: 70ms; }
-  .report-grid > :nth-child(4) { animation-delay: 105ms; }
-  .report-grid > :nth-child(n+5) { animation-delay: 140ms; }
-  @media (hover: hover) {
-    .report-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 2px 5px rgb(22 39 82 / 5%), 0 10px 26px rgb(22 39 82 / 9%);
-    }
-  }
+@keyframes report-fade {
+  from { opacity: 0; }
+}
+.report-card { animation: report-enter 260ms var(--ease-out) backwards; }
+.report-grid > :nth-child(2) { animation-delay: 40ms; }
+.report-grid > :nth-child(3) { animation-delay: 80ms; }
+.report-grid > :nth-child(4) { animation-delay: 120ms; }
+.report-grid > :nth-child(5) { animation-delay: 160ms; }
+.report-grid > :nth-child(n+6) { animation-delay: 190ms; }
+/* Reduced motion: no movement, only a short fade, so content still doesn't jump into view */
+@media (prefers-reduced-motion: reduce) {
+  .report-card { animation: report-fade 160ms ease-out backwards; animation-delay: 0ms !important; }
+}
+@media (hover: hover) and (pointer: fine) {
+  button.report-card:hover { box-shadow: 0 2px 5px rgb(22 39 82 / 8%), 0 10px 26px rgb(22 39 82 / 10%); }
 }
 .report-card h2 { font-size: 15px; font-weight: 750; }
 .report-card a { color: #3658e8; font-size: 12px; }
