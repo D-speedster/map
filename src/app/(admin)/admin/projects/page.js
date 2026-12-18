@@ -166,7 +166,7 @@ export default function ProjectsPage() {
                       <bdi className="text-xs text-slate-500">{p.mobile}</bdi></td>
                     <td>{p.plan}<span className="block text-xs text-slate-500 mt-1">{formatJalaliDate(p.expiry)}</span></td>
                     <td><Usage project={p} /></td>
-                    <td><Badge variant={['success', 'warning', 'danger'][invoices.indexOf(p.invoice)]}>{p.invoice}</Badge></td>
+                    <td><Link href={href + '#invoices'} title="سابقه فاکتورها"><Badge variant={['success', 'warning', 'danger'][invoices.indexOf(p.invoice)]}>{p.invoice}</Badge></Link></td>
                     <td><StateBadge state={projectState(p, today)} /></td>
                     <td><Link className="text-blue-700 text-xs" href={href + '#keys'}>{toPersianDigits(activeTokens(p))} از {toPersianDigits(p.tokens.length)}</Link></td>
                   </>}

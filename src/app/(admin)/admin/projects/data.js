@@ -13,19 +13,28 @@
  *   POST   ساخت / ویرایش / توقف / حذف پروژه                                   ← saveProject, removeProject
  *   POST   تمدید یا ارتقاء طرح (فوری یا رزرو)، لغو طرح رزرو                   ← changePlan, cancelReserve
  *   POST   ساخت، تازه کردن و لغو کلید دسترسی                                  ← saveProject (tokens)
+ *   GET    سابقه‌ی فاکتورهای پروژه (دوره، مبلغ، نوع، وضعیت پرداخت)              ← useProject (invoices)
+ *   POST   صدور دستی فاکتور (باید در پنل کاربر هم دیده و قابل پرداخت شود)      ← issueInvoice
+ *   POST   ثبت پرداخت دستی، لغو فاکتور پرداخت‌نشده                              ← payInvoice, cancelInvoice
  *   GET    مصرف روزانه در بازه‌ی تاریخ و سهم هر سرویس                         ← getUsage
  *   POST   ریست محدودیت روزانه (صفر کردن شمارنده‌ی مصرف امروز)                 ← resetDailyLimit
  */
 import { useSyncExternalStore } from 'react';
 import { applyPlanChange, sampleProjects, serviceBreakdown, usageSeries, withReserve } from './model';
+import * as billing from './invoices';
 
-const KEY = 'mapir-demo-projects-v2';
+const KEY = 'mapir-demo-projects-v3';
 const listeners = new Set();
 let cache = null;
 let serverCache = null;
 
 function today() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date());
+}
+
+function samples() {
+  const day = today();
+  return sampleProjects(day).map((p) => billing.withSampleInvoices(p, day));
 }
 
 function read() {
@@ -36,7 +45,7 @@ function read() {
   } catch {
     cache = null;
   }
-  if (!Array.isArray(cache)) cache = sampleProjects(today());
+  if (!Array.isArray(cache)) cache = samples();
   return cache;
 }
 
@@ -56,7 +65,7 @@ function subscribe(listener) {
 }
 
 function serverSnapshot() {
-  if (!serverCache) serverCache = sampleProjects(today());
+  if (!serverCache) serverCache = samples();
   return serverCache;
 }
 
@@ -88,6 +97,7 @@ export async function saveProject(project) {
     used: 0,
     tokens: [],
     reserved: null,
+    invoices: [],
   };
   write([created, ...list]);
   return created;
@@ -99,12 +109,36 @@ export async function removeProject(code) {
 
 export async function changePlan(code, change, day) {
   let result = null;
-  update(code, (p) => (result = applyPlanChange(withReserve(p, day), change, day)));
+  update(code, (p) => {
+    const current = withReserve(p, day);
+    const next = applyPlanChange(current, change, day);
+    result = { ...next, invoices: billing.invoicesAfterPlanChange(current, next, change, day) };
+    return result;
+  });
   return result;
 }
 
 export async function cancelReserve(code) {
-  update(code, (p) => ({ ...p, reserved: null }));
+  update(code, (p) => ({ ...p, invoices: billing.cancelReserveInvoice(p), reserved: null }));
+}
+
+/** صدور دستی فاکتور. خروجی: فاکتور تازه. */
+export async function issueInvoice(code, draft, day) {
+  let invoice = null;
+  update(code, (p) => {
+    const next = billing.issueInvoice(withReserve(p, day), draft, day);
+    [invoice] = next.invoices;
+    return next;
+  });
+  return invoice;
+}
+
+export async function payInvoice(code, id, payment, day) {
+  update(code, (p) => billing.payInvoice(withReserve(p, day), id, payment, day));
+}
+
+export async function cancelInvoice(code, id) {
+  update(code, (p) => billing.cancelInvoice(p, id));
 }
 
 /** صفر کردن شمارنده‌ی مصرف امروز؛ پروژه دوباره تا سقف روزانه‌ی پلن درخواست می‌گیرد. */
@@ -121,5 +155,5 @@ export async function getUsage(project, from, to, day) {
 
 /** برگرداندن داده‌ی نمایشی به حالت اول. */
 export function resetDemo() {
-  write(sampleProjects(today()));
+  write(samples());
 }

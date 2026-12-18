@@ -46,7 +46,7 @@ export function sampleProjects(today) {
     code, name, owner, email: alias + '@example.com', mobile: '09000000' + code,
     org: ['شرکت نمونه ' + name, '', 'استارتاپ ' + name][code % 3],
     plan, invoice: invoices[invoice], used, enabled: invoice !== 2, expiry: dayOffset(today, days),
-    reserved: code === 812 ? { plan: 'سازمانی', start: dayOffset(today, days + 1), expiry: dayOffset(today, days + 366) } : null,
+    reserved: code === 812 ? { plan: 'سازمانی', start: dayOffset(today, days + 1), expiry: dayOffset(today, days + 365) } : null,
     tokens: Array.from({ length: count }, (_, i) => ({
       name: ['وب‌سایت', 'اپلیکیشن', 'سرور'][i],
       value: 'DEMO_' + alias + '_' + code + '_' + (i + 1),

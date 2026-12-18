@@ -10,6 +10,8 @@ import { formatJalaliDate } from '@/lib/sales-utils';
 import ProjectDialog, { StateBadge, TokenCard } from '../ProjectDialog';
 import PlanDialog from '../PlanDialog';
 import UsageReports from '../UsageReports';
+import InvoiceHistory from '../InvoiceHistory';
+import { IssueInvoiceDialog } from '../InvoiceDialogs';
 import { daysLeft, plans, projectState, tokenExpiry, tokenState, upgradeOptions, usable } from '../model';
 import { cancelReserve, changePlan, removeProject, saveProject, useProject } from '../data';
 import '../projects.css';
@@ -115,7 +117,7 @@ export default function ProjectDetailsPage() {
   async function submitPlan(kind, change) {
     await changePlan(project.code, change, today);
     const verb = kind === 'upgrade' ? 'ارتقاء' : 'تمدید';
-    announce(change.timing === 'reserve' ? `${verb} به‌صورت طرح رزرو ثبت شد.` : `${verb} طرح از امروز اعمال شد.`);
+    announce(change.timing === 'reserve' ? `${verb} به‌صورت طرح رزرو ثبت و فاکتور آن صادر شد.` : `${verb} طرح از امروز اعمال و فاکتور آن صادر شد.`);
   }
 
   return (
@@ -239,6 +241,18 @@ export default function ProjectDetailsPage() {
           </Section>
         </div>
 
+        <Section
+          id="invoices"
+          title={`سابقه فاکتورها (${fa(project.invoices?.length || 0)})`}
+          action={
+            <Button size="sm" onClick={() => setDialog({ type: 'invoice' })}>
+              + صدور فاکتور
+            </Button>
+          }
+        >
+          <InvoiceHistory project={project} today={today} onNotice={setNotice} />
+        </Section>
+
         {/* کلیدها */}
         <Section
           id="keys"
@@ -289,6 +303,11 @@ export default function ProjectDetailsPage() {
 
       {dialog?.type === 'plan' && (
         <PlanDialog kind={dialog.kind} project={project} today={today} onClose={() => setDialog(null)} onSubmit={(change) => submitPlan(dialog.kind, change)} />
+      )}
+      {dialog?.type === 'invoice' && (
+        <div className="projects-page">
+          <IssueInvoiceDialog projects={[project]} today={today} onClose={() => setDialog(null)} onDone={announce} />
+        </div>
       )}
       {(dialog?.type === 'edit' || dialog?.type === 'token') && (
         <ProjectDialog

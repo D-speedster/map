@@ -33,7 +33,7 @@ const sections = [
     ['مصرف API', 'chart'], ['وضعیت سرویس‌ها', 'pulse', '/admin/service-status'],
   ]],
   ['مالی', [
-    ['فاکتورها', 'document'],
+    ['فاکتورها', 'document', '/admin/invoices'],
     ['کد تخفیف', 'tag', '/admin/discounts', 'sales'],
   ]],
   ['سیستم', [
