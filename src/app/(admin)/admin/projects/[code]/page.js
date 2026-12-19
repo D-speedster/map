@@ -20,7 +20,7 @@ const fa = (n) => Number(n).toLocaleString('fa-IR');
 
 function Section({ id, title, action, children }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-4 rounded-2xl border border-[#e3e8f2] bg-white">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-4 rounded-2xl border border-line bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
         <h2 id={`${id}-title`} className="text-sm font-bold text-slate-900">
           {title}
@@ -97,9 +97,9 @@ export default function ProjectDetailsPage() {
   if (!project) {
     return (
       <AdminLayout title="جزئیات پروژه">
-        <div className="rounded-2xl border border-[#e3e8f2] bg-white p-10 text-center">
+        <div className="rounded-2xl border border-line bg-white p-10 text-center">
           <p className="text-sm text-slate-700">پروژه‌ای با کد <bdi>#{code}</bdi> پیدا نشد.</p>
-          <Link href="/admin/projects" className="mt-4 inline-block text-sm text-[#3048c9] hover:underline">
+          <Link href="/admin/projects" className="mt-4 inline-block text-sm text-brand-700 hover:underline">
             بازگشت به فهرست پروژه‌ها
           </Link>
         </div>
@@ -127,7 +127,7 @@ export default function ProjectDetailsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <nav aria-label="مسیر" className="text-xs text-slate-600">
-              <Link href="/admin/projects" className="hover:text-[#3048c9] hover:underline">
+              <Link href="/admin/projects" className="hover:text-brand-700 hover:underline">
                 پروژه‌ها
               </Link>
               <span aria-hidden="true"> / </span>
@@ -159,7 +159,7 @@ export default function ProjectDetailsPage() {
         </div>
 
         <p className="text-xs leading-6 text-slate-600">
-          <span className="ml-2 rounded-md bg-blue-50 px-2 py-1 font-semibold text-blue-700">نسخه نمایشی</span>
+          <span className="inline-block ml-2 rounded-md bg-brand-50 px-2 py-1 font-semibold text-brand-700">نسخه نمایشی</span>
           داده‌ها آزمایشی‌اند و بعداً از بک‌اند Map.ir خوانده می‌شوند. کلیدها در Map.ir معتبر نیستند.
         </p>
 
@@ -175,14 +175,14 @@ export default function ProjectDetailsPage() {
               <Field label="سازمان">{project.org}</Field>
               <Field label="ایمیل" ltr>
                 {project.email && (
-                  <a href={`mailto:${project.email}`} className="text-[#3048c9] hover:underline">
+                  <a href={`mailto:${project.email}`} className="text-brand-700 hover:underline">
                     {project.email}
                   </a>
                 )}
               </Field>
               <Field label="شماره موبایل" ltr>
                 {project.mobile && (
-                  <a href={`tel:${project.mobile}`} className="text-[#3048c9] hover:underline">
+                  <a href={`tel:${project.mobile}`} className="text-brand-700 hover:underline">
                     {project.mobile}
                   </a>
                 )}
@@ -212,7 +212,7 @@ export default function ProjectDetailsPage() {
                 plan={project.plan}
                 expiry={project.expiry}
                 today={today}
-                tone={daysLeft(project, today) < 0 ? 'border-red-200 bg-red-50/40' : 'border-[#dfe5ff] bg-[#f7f8ff]'}
+                tone={daysLeft(project, today) < 0 ? 'border-red-200 bg-red-50/40' : 'border-brand-200 bg-brand-50'}
               />
               <PlanCard
                 label="طرح رزرو"

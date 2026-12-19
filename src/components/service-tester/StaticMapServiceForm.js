@@ -127,7 +127,7 @@ export default function StaticMapServiceForm({
               notifyChange();
             }}
             placeholder="700"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.width ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -151,7 +151,7 @@ export default function StaticMapServiceForm({
               notifyChange();
             }}
             placeholder="500"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.height ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -172,7 +172,7 @@ export default function StaticMapServiceForm({
               if (errors.zoom_level) setErrors((prev) => ({ ...prev, zoom_level: undefined }));
               notifyChange();
             }}
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.zoom_level ? 'border-red-400 bg-red-50' : 'border-gray-300'
             }`}
           >
@@ -233,7 +233,7 @@ export default function StaticMapServiceForm({
                       dir="ltr"
                       value={marker.color}
                       onChange={(e) => handleMarkerChange(index, 'color', e.target.value)}
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono bg-white focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         colorErr ? 'border-red-400 bg-red-50' : 'border-gray-300'
                       }`}
                     >
@@ -257,7 +257,7 @@ export default function StaticMapServiceForm({
                       value={marker.label}
                       onChange={(e) => handleMarkerChange(index, 'label', e.target.value)}
                       placeholder="a"
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         labelErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                       }`}
                     />
@@ -276,7 +276,7 @@ export default function StaticMapServiceForm({
                       value={marker.lon}
                       onChange={(e) => handleMarkerChange(index, 'lon', e.target.value)}
                       placeholder="51.394912"
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                       }`}
                     />
@@ -295,7 +295,7 @@ export default function StaticMapServiceForm({
                       value={marker.lat}
                       onChange={(e) => handleMarkerChange(index, 'lat', e.target.value)}
                       placeholder="35.72164"
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                       }`}
                     />
@@ -310,7 +310,7 @@ export default function StaticMapServiceForm({
         <button
           type="button"
           onClick={handleAddMarker}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-[#4361ef]/40 text-xs font-medium text-[#3455e7] hover:bg-[#4361ef]/5 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-brand-600/40 text-xs font-medium text-brand-700 hover:bg-brand-600/5 transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -347,7 +347,7 @@ export default function StaticMapServiceForm({
                   notifyChange();
                 }}
                 placeholder="51.394912"
-                className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                   errors.center_lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />
@@ -370,7 +370,7 @@ export default function StaticMapServiceForm({
                   notifyChange();
                 }}
                 placeholder="35.72164"
-                className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                   errors.center_lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />

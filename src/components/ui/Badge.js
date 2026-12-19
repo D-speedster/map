@@ -4,8 +4,8 @@ export default function Badge({ children, variant = 'default' }) {
     success: 'bg-green-100 text-green-700',
     danger: 'bg-red-100 text-red-700',
     warning: 'bg-yellow-100 text-yellow-700',
-    info: 'bg-blue-100 text-blue-700',
-    primary: 'bg-[#4361ef]/10 text-[#3455e7]',
+    info: 'bg-sky-100 text-sky-800',
+    primary: 'bg-plum-400/15 text-plum-600',
   };
   return (
     <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${variants[variant]}`}>

@@ -15,8 +15,8 @@ function ActivityChart({ bars }) {
       <div className="flex items-center justify-between flex-wrap gap-2">
         <h2>کاربران و اشتراک‌های ثبت‌شده</h2>
         <div className="flex gap-3 text-xs text-slate-500">
-          <span><i className="inline-block w-2.5 h-2.5 rounded-sm ml-1 bg-[#4361ef]" />کاربر</span>
-          <span><i className="inline-block w-2.5 h-2.5 rounded-sm ml-1 bg-[#f58b36]" />اشتراک</span>
+          <span><i className="inline-block w-2.5 h-2.5 rounded-sm ml-1 bg-brand-500" />کاربر</span>
+          <span><i className="inline-block w-2.5 h-2.5 rounded-sm ml-1 bg-plum-600" />اشتراک</span>
         </div>
       </div>
       <div className="report-plot mt-6" dir="ltr">

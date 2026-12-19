@@ -4,6 +4,11 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer base {
+  :root { accent-color: theme('colors.brand.600'); }
+  :focus-visible { outline: 2px solid theme('colors.plum.400'); outline-offset: 2px; }
+}
+
 * {
   font-family: 'Vazirmatn', Tahoma, sans-serif;
   box-sizing: border-box;
@@ -16,30 +21,28 @@ html {
 body {
   direction: rtl;
   text-align: right;
-  background-color: #f8fafc;
-  color: #1e293b;
+  background-color: #f8f8f9;
+  color: #1a1a2e;
 }
 
 :root {
-  --primary: #4361ef;
-  --primary-light: #edf1ff;
-  --primary-dark: #334ed1;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1); /* strong ease-out for UI entrances */
 }
 
 .panel-shell {
-  background: #f5f7fb;
-  color: #141d35;
+  background: #f8f8f9;
+  color: #1a1a2e;
 }
 .panel-sidebar {
   width: clamp(210px, 16vw, 244px);
   padding: 14px 12px;
-  background: #101935;
-  color: #d3dbef;
+  background: white;
+  color: #3f3f52;
+  border-left: 1px solid theme('colors.line');
 }
-.panel-sidebar-nav { scrollbar-width: thin; scrollbar-color: #2a3a66 transparent; }
+.panel-sidebar-nav { scrollbar-width: thin; scrollbar-color: theme('colors.brand.200') transparent; }
 .panel-sidebar nav section + section {
-  border-top: 1px solid #ffffff14;
+  border-top: 1px solid theme('colors.line');
   margin-top: 5px;
   padding-top: 5px;
 }
@@ -54,26 +57,28 @@ body {
   font-size: 13px;
   line-height: 20px;
 }
-.panel-sidebar nav a:hover { background: #202e56; color: white; }
-.panel-sidebar nav a[aria-current] { background: var(--primary); color: white; }
-.panel-sidebar button:disabled { color: #8995b4; cursor: not-allowed; }
-.panel-sidebar label:focus-within { outline: 2px solid #7690ff; }
+.panel-sidebar nav a:hover { background: #f4f4f6; color: #1a1a2e; }
+/* گزینه‌ی فعال: زمینه‌ی صورتی ملایم و نوار صورتی لوگو */
+.panel-sidebar nav a[aria-current] { background: theme('colors.brand.100'); color: theme('colors.brand.700'); font-weight: 600; box-shadow: inset -3px 0 theme('colors.brand.500'); }
+.panel-sidebar nav a[aria-current] svg { color: theme('colors.brand.600'); }
+.panel-sidebar button:disabled { color: #8a8a99; cursor: not-allowed; }
+.panel-sidebar label:focus-within { outline: 2px solid theme('colors.plum.400'); }
 .panel-shell main .bg-white.rounded-2xl {
-  border: 1px solid #e3e8f2;
+  border: 1px solid theme('colors.line');
   border-radius: 13px;
   box-shadow: none;
 }
-.panel-shell main :is(input,textarea,select):focus { --tw-ring-color: #90a4ff; border-color: #8ca3ff; }
+.panel-shell main :is(input,textarea,select):focus { --tw-ring-color: theme('colors.plum.400'); border-color: theme('colors.plum.400'); }
 .panel-shell main table { font-size: 13px; }
 .panel-shell main thead { color: #64748b; }
-.panel-shell main tbody tr:hover { background: #f7f9ff; }
+.panel-shell main tbody tr:hover { background: theme('colors.brand.50'); }
 .report-grid { display:grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 18px; }
 .report-card {
   min-width: 0;
   padding: 20px;
   background: #fff;
   border-radius: 14px;
-  box-shadow: 0 1px 3px rgb(22 39 82 / 5%), 0 6px 20px rgb(22 39 82 / 5%);
+  box-shadow: 0 1px 3px rgb(26 26 46 / 5%), 0 6px 20px rgb(26 26 46 / 5%);
 }
 /*
  * Card entrance. The dashboard is opened dozens of times a day, so the motion stays
@@ -98,27 +103,27 @@ body {
   .report-card { animation: report-fade 160ms ease-out backwards; animation-delay: 0ms !important; }
 }
 @media (hover: hover) and (pointer: fine) {
-  button.report-card:hover { box-shadow: 0 2px 5px rgb(22 39 82 / 8%), 0 10px 26px rgb(22 39 82 / 10%); }
+  button.report-card:hover { box-shadow: 0 2px 5px rgb(26 26 46 / 8%), 0 10px 26px rgb(26 26 46 / 10%); }
 }
 .report-card h2 { font-size: 15px; font-weight: 750; }
-.report-card a { color: #3658e8; font-size: 12px; }
+.report-card a { color: theme('colors.brand.700'); font-size: 12px; }
 .report-card a:hover { text-decoration: underline; }
 .report-card small { font-size: 12px; color: #64748b; }
 .report-plot {
   display:flex;
   align-items:end;
   height: 190px;
-  border-bottom: 1px solid #e4e9f4;
-  background: repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#f0f3f9 calc(25% - 1px),#f0f3f9 25%);
+  border-bottom: 1px solid theme('colors.line');
+  background: repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#f1f1f4 calc(25% - 1px),#f1f1f4 25%);
   gap: clamp(2px, .55vw, 10px);
 }
 .report-plot > div { flex: 1; position: relative; height: 100%; display: flex; flex-direction: column-reverse; }
-.report-plot > div:hover { background: #f4f6ff; }
-.report-plot span { background: #4361ef; border-radius: 4px 4px 0 0; }
-.report-plot span + span { background: #f58b36; }
+.report-plot > div:hover { background: theme('colors.brand.50'); }
+.report-plot span { background: theme('colors.brand.500'); border-radius: 4px 4px 0 0; }
+.report-plot span + span { background: theme('colors.plum.600'); }
 .report-plot span:has(+ span) { border-radius: 0; }
 .report-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 13px 0; font-size:13px; }
-.report-row + .report-row { border-top: 1px solid #edf0f6; }
+.report-row + .report-row { border-top: 1px solid theme('colors.line'); }
 @media (max-width: 1150px) {
   .report-grid { gap: 12px; }
   .report-card { padding: 15px; }

@@ -111,7 +111,7 @@ export default function SalesPage({ searchParams }) {
             </div>
           </div>
 
-          <div role="search" className="flex items-center rounded-xl border border-slate-300 bg-white focus-within:border-blue-500 focus-within:ring-2 focus-within:ring-blue-100">
+          <div role="search" className="flex items-center rounded-xl border border-slate-300 bg-white focus-within:border-plum-400 focus-within:ring-2 focus-within:ring-plum-400">
             <select
               aria-label="جست‌وجو بر اساس"
               value={searchBy}
@@ -119,7 +119,7 @@ export default function SalesPage({ searchParams }) {
                 setSearchBy(e.target.value);
                 setPage(1);
               }}
-              className="w-28 sm:w-44 shrink-0 rounded-r-xl bg-slate-50 px-2 sm:px-4 py-3 text-sm text-slate-700 outline-none focus:bg-blue-50"
+              className="w-28 sm:w-44 shrink-0 rounded-r-xl bg-slate-50 px-2 sm:px-4 py-3 text-sm text-slate-700 outline-none focus:bg-brand-50"
             >
               {Object.entries(searchFields).map(([key, field]) => (
                 <option key={key} value={key} disabled={field.disabled}>{field.label}</option>
@@ -150,7 +150,7 @@ export default function SalesPage({ searchParams }) {
               aria-label="نوع کاربر"
               value={userType}
               onChange={(e) => setUserType(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">همه کاربران</option>
               <option value="legal">کاربران حقوقی</option>
@@ -164,7 +164,7 @@ export default function SalesPage({ searchParams }) {
                 setPlanFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">همه پلن‌ها</option>
               <option value="none">بدون پلن فعال</option>
@@ -182,7 +182,7 @@ export default function SalesPage({ searchParams }) {
                 setSortOrder(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">جدیدترین</option>
               <option value="asc">نزدیک‌ترین انقضا</option>
@@ -254,7 +254,7 @@ export default function SalesPage({ searchParams }) {
                       <button
                         type="button"
                         onClick={toggleEndDateSort}
-                        className="inline-flex items-center gap-1 hover:text-[#3455e7]"
+                        className="inline-flex items-center gap-1 hover:text-brand-700"
                       >
                         پایان دوره
                         <span className="text-xs">
@@ -299,7 +299,7 @@ export default function SalesPage({ searchParams }) {
                           <div className="flex flex-wrap items-center gap-2">
                             <Link
                               href={`/admin/sales/${customer.id}`}
-                              className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#edf1ff] text-[#3455e7] hover:bg-[#dfe6ff] transition-colors"
+                              className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-100 text-brand-700 hover:bg-brand-200 transition-colors"
                             >
                               مدیریت کاربر
                             </Link>

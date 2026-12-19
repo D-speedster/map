@@ -176,7 +176,7 @@ function PlanDeleteModal({ plans, allPlans, onClose, onDone }) {
         )}
 
         {fromMapir > 0 && (
-          <p className="text-xs bg-blue-50 text-blue-800 border border-blue-200 rounded-lg p-2.5 leading-6">
+          <p className="text-xs bg-brand-50 text-brand-800 border border-brand-200 rounded-lg p-2.5 leading-6">
             {fa(fromMapir)} پلن از Map.ir آمده است. در ورودهای بعدی این پلن‌ها دوباره ساخته نمی‌شوند و
             اشتراک‌هایشان {targetPlanId ? 'به پلن مقصد' : 'بدون پلن'} ثبت می‌شوند.
           </p>
@@ -379,7 +379,7 @@ export default function PlansPage() {
                   type="button"
                   onClick={() => { setSelected(new Set()); setFilter(f.key); }}
                   className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    filter === f.key ? 'bg-[#4361ef] text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                    filter === f.key ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
                   }`}
                 >
                   {f.label}

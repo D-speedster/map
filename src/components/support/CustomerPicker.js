@@ -52,7 +52,7 @@ export default function CustomerPicker({ value, onChange, label = 'مشتری', 
     return (
       <div>
         <span className="mb-1.5 block text-sm font-medium text-slate-700">{label}</span>
-        <div className="flex items-center justify-between gap-2 rounded-lg border border-[#c7d2fe] bg-[#f3f5ff] px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-lg border border-brand-200 bg-brand-50 px-3 py-2">
           <span className="min-w-0 text-sm">
             <strong className="block truncate text-slate-800">{value.name}</strong>
             {value.projectCode != null && (
@@ -66,7 +66,7 @@ export default function CustomerPicker({ value, onChange, label = 'مشتری', 
                 onChange(null);
                 setTimeout(() => inputRef.current?.focus(), 0);
               }}
-              className={`shrink-0 rounded-md px-2 py-1 text-xs text-[#3048c9] hover:bg-white ${focusRing}`}
+              className={`shrink-0 rounded-md px-2 py-1 text-xs text-brand-700 hover:bg-white ${focusRing}`}
             >
               تغییر
             </button>
@@ -137,7 +137,7 @@ export default function CustomerPicker({ value, onChange, label = 'مشتری', 
               onClick={() => choose(c)}
               onMouseEnter={() => setActive(i)}
               className={`flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm ${
-                i === active ? 'bg-[#eef1ff]' : ''
+                i === active ? 'bg-brand-100' : ''
               }`}
             >
               <span className="truncate">{c.name}</span>

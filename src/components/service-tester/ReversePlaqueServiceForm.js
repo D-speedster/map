@@ -39,8 +39,8 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      <div className="rounded-xl border border-[#4361ef]/20 bg-[#4361ef]/[0.03] px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#3455e7]">
+      <div className="rounded-xl border border-brand-600/20 bg-brand-600/[0.03] px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-brand-700">
           Reverse Geocoding with Plaque (آدرسیابی پلاکدار)
         </span>
         <span className="text-[11px] font-mono text-gray-600" dir="ltr">
@@ -66,7 +66,7 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
               if (errors.lat) setErrors((prev) => ({ ...prev, lat: undefined }));
             }}
             placeholder="35.6892"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -89,7 +89,7 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
               if (errors.lon) setErrors((prev) => ({ ...prev, lon: undefined }));
             }}
             placeholder="51.3890"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />

@@ -110,7 +110,7 @@ export default function SalesSchedulePage() {
                   id="schedule-month"
                   value={month}
                   onChange={(e) => handleMonthChange(Number(e.target.value))}
-                  className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+                  className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
                 >
                   {JALALI_MONTHS.map((mName, idx) => (
                     <option key={mName} value={idx + 1}>
@@ -128,7 +128,7 @@ export default function SalesSchedulePage() {
                   id="schedule-year"
                   value={year}
                   onChange={(e) => handleYearChange(Number(e.target.value))}
-                  className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+                  className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
                 >
                   {yearOptions.map((y) => (
                     <option key={y} value={y}>

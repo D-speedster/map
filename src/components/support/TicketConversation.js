@@ -83,7 +83,7 @@ function Message({ message, ticket }) {
       <p
         dir="auto"
         className={`max-w-[88%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-7 ${
-          staff ? 'rounded-tl-md bg-[#4361ef] text-white' : 'rounded-tr-md border border-slate-200 bg-white text-slate-800'
+          staff ? 'rounded-tl-md bg-brand-600 text-white' : 'rounded-tr-md border border-slate-200 bg-white text-slate-800'
         }`}
       >
         {message.body}
@@ -147,10 +147,10 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
 
   const mode_ = MODES[mode];
   return (
-    <section aria-labelledby={`${id}-title`} className="flex min-h-[70dvh] min-w-0 flex-col rounded-2xl border border-[#e3e8f2] bg-white xl:h-[calc(100dvh-235px)] xl:min-h-0">
+    <section aria-labelledby={`${id}-title`} className="flex min-h-[70dvh] min-w-0 flex-col rounded-2xl border border-line bg-white xl:h-[calc(100dvh-235px)] xl:min-h-0">
       <header className="border-b border-slate-100 px-5 py-4">
         <div className="mb-2 flex items-center gap-2 xl:hidden">
-          <button onClick={onBack} className={`rounded-md px-1.5 py-1 text-sm text-[#3048c9] hover:bg-[#eef1ff] ${focusRing}`}>
+          <button onClick={onBack} className={`rounded-md px-1.5 py-1 text-sm text-brand-700 hover:bg-brand-100 ${focusRing}`}>
             → بازگشت به فهرست
           </button>
         </div>
@@ -196,7 +196,7 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
         </div>
       </header>
 
-      <div ref={logRef} className="min-h-0 flex-1 overflow-y-auto bg-[#f8f9fc] px-4 py-5 sm:px-6">
+      <div ref={logRef} className="min-h-0 flex-1 overflow-y-auto bg-brand-50 px-4 py-5 sm:px-6">
         <ol role="log" aria-label="گفت‌وگوی تیکت" className="space-y-4">
           {groups.map((g) => (
             <li key={g.key}>
@@ -229,7 +229,7 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
                   mode === key
                     ? key === 'note'
                       ? 'bg-amber-200 font-semibold text-amber-900'
-                      : 'bg-[#eef1ff] font-semibold text-[#3048c9]'
+                      : 'bg-brand-100 font-semibold text-brand-700'
                     : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -253,7 +253,7 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
               if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') send();
             }}
             aria-describedby={`${id}-hint`}
-            className="w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-7 placeholder:text-slate-400 focus:border-[#8ca3ff] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90a4ff]"
+            className="w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-7 placeholder:text-slate-400 focus:border-plum-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <label className="flex items-center gap-2 text-xs text-slate-600">
@@ -261,7 +261,7 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
               <select
                 value={nextStatus}
                 onChange={(e) => setNextStatus(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90a4ff]"
+                className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
               >
                 <option value="">خودکار ({mode_.auto})</option>
                 {Object.entries(TICKET_STATUSES).map(([k, v]) => (

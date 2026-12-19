@@ -29,7 +29,7 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
     <div className="max-w-xl mx-auto py-8 sm:py-12">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
         <div className="flex items-center gap-4 mb-6">
-          <div className="w-12 h-12 rounded-2xl bg-[#4361ef]/10 text-[#3455e7] flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-brand-600/10 text-brand-700 flex items-center justify-center shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
             </svg>
@@ -61,7 +61,7 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
                 autoComplete="off"
                 spellCheck={false}
                 dir="ltr"
-                className={`w-full pl-20 pr-3 py-2.5 rounded-lg border text-sm font-mono transition-colors focus:outline-none focus:ring-2 focus:ring-[#4361ef] focus:border-transparent ${
+                className={`w-full pl-20 pr-3 py-2.5 rounded-lg border text-sm font-mono transition-colors focus:outline-none focus:ring-2 focus:ring-plum-400 focus:border-transparent ${
                   error ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
                 }`}
               />

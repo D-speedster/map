@@ -75,13 +75,13 @@ export default function ExpiringSubscriptionsTable({
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="جستجو نام مشتری یا کد پروژه..."
-            className="px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
           />
 
           <select
             value={planId}
             onChange={(e) => onPlanChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="">همه پلن‌ها</option>
             <option value="none">بدون پلن</option>
@@ -95,7 +95,7 @@ export default function ExpiringSubscriptionsTable({
           <select
             value={sortOrder}
             onChange={(e) => onSortOrderChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="asc">تاریخ انقضا (نزدیک‌ترین)</option>
             <option value="desc">تاریخ انقضا (دورترین)</option>
@@ -169,7 +169,7 @@ export default function ExpiringSubscriptionsTable({
                     <td className="px-4 py-3.5">
                       <Link
                         href={`/admin/sales/${item.customerId}`}
-                        className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-[#4361ef] text-white hover:bg-[#334ed1] transition-colors"
+                        className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium bg-brand-600 text-white hover:bg-brand-700 transition-colors"
                       >
                         مدیریت مشتری
                       </Link>

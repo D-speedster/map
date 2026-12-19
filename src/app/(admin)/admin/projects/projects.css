@@ -1,6 +1,6 @@
 .projects-page :is(th, td) { padding: 12px; }
 .projects-page td { font-size: 13px; }
-.projects-page tbody tr:hover { background: #f8faff; }
+.projects-page tbody tr:hover { background: theme('colors.brand.50'); }
 .projects-page dialog .absolute.top-full { position: static; max-width: 100%; }
 
 .project-filters {
@@ -16,7 +16,7 @@
   border-radius: 9px;
   padding: 9px 10px;
   font-size: 12px;
-  outline-color: #4361ef;
+  outline-color: theme('colors.brand.600');
 }
 .project-filters input { flex: 1 1 225px; }
 @media (max-width: 700px) {

@@ -159,7 +159,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
           <button
             type="button"
             onClick={handleAddPoint}
-            className="text-xs font-medium text-[#3455e7] hover:underline"
+            className="text-xs font-medium text-brand-700 hover:underline"
           >
             + افزودن نقطه
           </button>
@@ -219,7 +219,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                       value={point.lon}
                       onChange={(e) => handlePointChange(index, 'lon', e.target.value)}
                       placeholder="Longitude (e.g. 51.422681)"
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                       }`}
                     />
@@ -233,7 +233,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                       value={point.lat}
                       onChange={(e) => handlePointChange(index, 'lat', e.target.value)}
                       placeholder="Latitude (e.g. 35.732485)"
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                       }`}
                     />
@@ -262,7 +262,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={steps}
               onChange={(e) => setSteps(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -279,7 +279,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={geometries}
               onChange={(e) => setGeometries(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {MATCH_GEOMETRIES_OPTIONS.map((opt) => (
@@ -299,7 +299,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={gaps}
               onChange={(e) => setGaps(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {MATCH_GAPS_OPTIONS.map((opt) => (
@@ -319,7 +319,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={tidy}
               onChange={(e) => setTidy(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -341,7 +341,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               setAnnotationsMode(e.target.value);
               if (errors.annotations) setErrors((prev) => ({ ...prev, annotations: undefined }));
             }}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="">-- پیش‌فرض (ارسال نشود) --</option>
             <option value="true">true</option>
@@ -358,7 +358,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                     key={part}
                     className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-mono cursor-pointer ${
                       checked
-                        ? 'bg-[#4361ef] text-white border-[#4361ef]'
+                        ? 'bg-brand-600 text-white border-brand-600'
                         : 'bg-white text-gray-700 border-gray-300'
                     }`}
                   >
@@ -393,7 +393,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                 if (errors.timestamps) setErrors((prev) => ({ ...prev, timestamps: undefined }));
               }}
               placeholder="1700000000;1700000010"
-              className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+              className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                 errors.timestamps ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
               }`}
             />
@@ -414,7 +414,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                 if (errors.radiuses) setErrors((prev) => ({ ...prev, radiuses: undefined }));
               }}
               placeholder="5;10"
-              className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+              className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                 errors.radiuses ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
               }`}
             />
@@ -435,7 +435,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                 if (errors.waypoints) setErrors((prev) => ({ ...prev, waypoints: undefined }));
               }}
               placeholder="0;1"
-              className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+              className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                 errors.waypoints ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
               }`}
             />

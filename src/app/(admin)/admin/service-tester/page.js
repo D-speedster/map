@@ -61,7 +61,7 @@ export default function ServiceTesterPage() {
               <button
                 type="button"
                 onClick={() => setIsEditingToken(false)}
-                className="text-xs font-medium text-[#3455e7] hover:underline"
+                className="text-xs font-medium text-brand-700 hover:underline"
               >
                 بازگشت به فهرست سرویس‌ها
               </button>

@@ -120,8 +120,8 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
             onClick={() => handleModeChange(ETA_INPUT_MODES.COORDINATES)}
             className={`px-3.5 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
               mode === ETA_INPUT_MODES.COORDINATES
-                ? 'bg-[#4361ef] text-white border-[#4361ef]'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
+                ? 'bg-brand-600 text-white border-brand-600'
+                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
             }`}
           >
             <div className="font-semibold">حالت A: ورود مختصات</div>
@@ -140,8 +140,8 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
             onClick={() => handleModeChange(ETA_INPUT_MODES.POLYLINE)}
             className={`px-3.5 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
               mode === ETA_INPUT_MODES.POLYLINE
-                ? 'bg-[#4361ef] text-white border-[#4361ef]'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
+                ? 'bg-brand-600 text-white border-brand-600'
+                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
             }`}
           >
             <div className="font-semibold">حالت B: ورود Polyline</div>
@@ -249,7 +249,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                         value={point.lon}
                         onChange={(e) => handlePointChange(index, 'lon', e.target.value)}
                         placeholder="51.3890"
-                        className={`w-full px-3 py-1.5 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                        className={`w-full px-3 py-1.5 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                           lonError ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                         }`}
                       />
@@ -272,7 +272,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                         value={point.lat}
                         onChange={(e) => handlePointChange(index, 'lat', e.target.value)}
                         placeholder="35.6892"
-                        className={`w-full px-3 py-1.5 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                        className={`w-full px-3 py-1.5 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                           latError ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                         }`}
                       />
@@ -287,7 +287,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
           <button
             type="button"
             onClick={handleAddPoint}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-[#4361ef]/40 text-xs font-medium text-[#3455e7] hover:bg-[#4361ef]/5 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-brand-600/40 text-xs font-medium text-brand-700 hover:bg-brand-600/5 transition-colors"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -313,7 +313,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
               }
             }}
             placeholder="ofp_Ik_vpAilAyu@te@g`E"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] resize-y ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 resize-y ${
               errors.polyline ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />

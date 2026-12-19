@@ -238,7 +238,7 @@ function SupportInbox() {
                 setMobileView('list');
               }}
               className={`rounded-2xl border px-3 py-2.5 text-right transition-colors sm:px-4 sm:py-3 ${focusRing} ${
-                pressed ? 'border-[#4361ef] bg-[#eef1ff]' : 'border-[#e3e8f2] bg-white hover:border-[#c7d2fe]'
+                pressed ? 'border-brand-600 bg-brand-100' : 'border-line bg-white hover:border-brand-200'
               }`}
             >
               <span className="block text-[11px] leading-5 text-slate-600 sm:text-xs">{kpi.label}</span>
@@ -288,7 +288,7 @@ function SupportInbox() {
               <TicketDetails ticket={ticket} meta={meta} canWrite={canWrite} onPatch={patch} saving={saving} open={detailsOpen} />
             </>
           ) : (
-            <div className="grid min-h-[50dvh] place-items-center rounded-2xl border border-dashed border-[#cfd8ea] bg-white p-8 text-center xl:h-[calc(100dvh-235px)] 2xl:col-span-2">
+            <div className="grid min-h-[50dvh] place-items-center rounded-2xl border border-dashed border-brand-200 bg-white p-8 text-center xl:h-[calc(100dvh-235px)] 2xl:col-span-2">
               <div className="max-w-sm space-y-3">
                 {ticketError ? (
                   <p role="alert" className="text-sm text-red-700">

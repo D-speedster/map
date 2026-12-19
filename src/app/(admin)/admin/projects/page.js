@@ -30,16 +30,16 @@ function Usage({ project }) {
       <span>{fa(percent)}٪</span><span className="text-slate-500">{fa(project.used)} / {fa(max)}</span>
     </div>
     <div className="h-1.5 mt-2 rounded-full bg-slate-100 overflow-hidden">
-      <div className={percent >= 90 ? 'bg-orange-400 h-full' : 'bg-[#4361ef] h-full'} style={{ width: Math.min(percent, 100) + '%' }} />
+      <div className={percent >= 90 ? 'bg-orange-400 h-full' : 'bg-brand-600 h-full'} style={{ width: Math.min(percent, 100) + '%' }} />
     </div>
   </div>;
 }
 
 function ProjectName({ project }) {
   return <Link href={'/admin/projects/' + project.code} className="text-right group flex items-center gap-2">
-    <span className="w-9 h-9 rounded-xl grid place-items-center bg-indigo-50 text-indigo-600 font-bold print:hidden">{project.name[0]}</span>
+    <span className="w-9 h-9 rounded-xl grid place-items-center bg-brand-50 text-brand-700 font-bold print:hidden">{project.name[0]}</span>
     <span>
-      <strong className="block text-blue-700 max-w-36 truncate group-hover:underline" title={project.name}>{project.name}</strong>
+      <strong className="block text-brand-700 max-w-36 truncate group-hover:underline" title={project.name}>{project.name}</strong>
       <bdi className="block text-xs text-slate-500 mt-1">#{project.code}</bdi>
     </span>
   </Link>;
@@ -66,10 +66,10 @@ export default function ProjectsPage() {
   const counts = projects.map(p => projectState(p, today));
   const activeTokens = p => p.tokens.filter(t => usable(tokenState(p, t, today))).length;
   const cards = [
-    ['همه پروژه‌ها', projects.length, 'text-blue-600 bg-blue-50', ''],
+    ['همه پروژه‌ها', projects.length, 'text-brand-700 bg-brand-50', ''],
     ['پروژه‌های فعال', counts.filter(usable).length, 'text-emerald-600 bg-emerald-50', 'usable'],
     ['انقضا در ۷ روز آینده', counts.filter(s => s === 'soon').length, 'text-orange-600 bg-orange-50', 'soon'],
-    ['توکن‌های فعال', projects.reduce((n, p) => n + activeTokens(p), 0), 'text-violet-600 bg-violet-50', 'usable'],
+    ['توکن‌های فعال', projects.reduce((n, p) => n + activeTokens(p), 0), 'text-brand-700 bg-brand-50', 'usable'],
   ];
   const totalPages = Math.max(1, Math.ceil(rows.length / 10));
   const currentPage = Math.min(page, totalPages);
@@ -96,9 +96,9 @@ export default function ProjectsPage() {
   return <AdminLayout title="پروژه‌ها و توکن‌ها">
     <div className="projects-page space-y-5">
       <div className="flex flex-wrap gap-3 justify-between items-center">
-        <p className="text-xs leading-6 text-slate-500"><span className="font-semibold text-blue-700 bg-blue-50 rounded-md px-2 py-1 ml-2">نسخه نمایشی</span>
+        <p className="text-xs leading-6 text-slate-500"><span className="inline-block font-semibold text-brand-700 bg-brand-50 rounded-md px-2 py-1 ml-2">نسخه نمایشی</span>
           پروژه‌ها و توکن‌ها آزمایشی‌اند و تا بستن این تب مرورگر می‌مانند. بک‌اند بعداً از سمت Map.ir وصل می‌شود.
-          <button type="button" className="text-blue-700 hover:underline mr-2" onClick={() => {
+          <button type="button" className="text-brand-700 hover:underline mr-2" onClick={() => {
             if (window.confirm('همه‌ی تغییرهای آزمایشی پاک و داده‌ی نمونه دوباره بارگذاری شود؟')) resetDemo();
           }}>بازنشانی داده‌ی نمونه</button>
         </p>
@@ -123,7 +123,7 @@ export default function ProjectsPage() {
           <div className="flex gap-6 text-sm font-semibold">
             {['پروژه‌ها', 'توکن‌ها'].map((label, index) => <button key={label} aria-pressed={tokensView === !!index}
               onClick={() => change(defaults, !!index)}
-              className={'py-4 border-b-2 ' + (tokensView === !!index ? 'text-blue-700 border-blue-600' : 'text-slate-500 border-transparent print:hidden')}>
+              className={'py-4 border-b-2 ' + (tokensView === !!index ? 'text-brand-700 border-brand-600' : 'text-slate-500 border-transparent print:hidden')}>
               {label}
             </button>)}
           </div>
@@ -137,7 +137,7 @@ export default function ProjectsPage() {
           {select('plan', 'پلن', [['', 'همه پلن‌ها'], ...Object.keys(plans).map(name => [name, name])])}
           {!tokensView && select('invoice', 'فاکتور', [['', 'همه فاکتورها'], ...invoices.map(name => [name, name])])}
           {select('sort', 'مرتب‌سازی', [['newest', 'کد پروژه نزولی'], ['expiry', 'نزدیک‌ترین انقضا'], ['name', 'نام پروژه'], ['usage', 'بیشترین مصرف']])}
-          <button type="button" className="text-blue-700 text-xs p-2 disabled:text-slate-400" onClick={() => change(defaults)}
+          <button type="button" className="text-brand-700 text-xs p-2 disabled:text-slate-400" onClick={() => change(defaults)}
             disabled={Object.keys(defaults).every(k => filters[k] === defaults[k])}>پاک کردن</button>
         </div>
         {message && <p role="status" className="text-sm text-emerald-700 px-5 pb-3">{message}</p>}
@@ -168,9 +168,9 @@ export default function ProjectsPage() {
                     <td><Usage project={p} /></td>
                     <td><Link href={href + '#invoices'} title="سابقه فاکتورها"><Badge variant={['success', 'warning', 'danger'][invoices.indexOf(p.invoice)]}>{p.invoice}</Badge></Link></td>
                     <td><StateBadge state={projectState(p, today)} /></td>
-                    <td><Link className="text-blue-700 text-xs" href={href + '#keys'}>{toPersianDigits(activeTokens(p))} از {toPersianDigits(p.tokens.length)}</Link></td>
+                    <td><Link className="text-brand-700 text-xs" href={href + '#keys'}>{toPersianDigits(activeTokens(p))} از {toPersianDigits(p.tokens.length)}</Link></td>
                   </>}
-                  <td className="print:hidden"><Link className="text-blue-700 text-xs font-medium hover:underline" href={href}>جزئیات ←</Link></td>
+                  <td className="print:hidden"><Link className="text-brand-700 text-xs font-medium hover:underline" href={href}>جزئیات ←</Link></td>
                 </tr>;
               })}
             </tbody>

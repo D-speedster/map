@@ -3,14 +3,15 @@
 export default function Button({ children, variant = 'primary', size = 'md', disabled, loading, onClick, type = 'button', className = '' }) {
   const base = 'inline-flex items-center justify-center rounded-lg font-medium transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed';
   const variants = {
-    primary: 'bg-[#4361ef] text-white hover:bg-[#334ed1] focus:ring-[#4361ef]',
-    secondary: 'bg-gray-100 text-gray-700 hover:bg-gray-200 focus:ring-gray-400',
-    danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
-    ghost: 'text-gray-600 hover:bg-gray-100 focus:ring-gray-400',
-    success: 'bg-green-600 text-white hover:bg-green-700 focus:ring-green-500',
+    primary: 'border border-transparent bg-brand-600 text-white hover:bg-brand-700 focus:ring-plum-400',
+    secondary: 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 focus:ring-gray-400',
+    // Outlined, so a delete button is never mistaken for the pink primary button
+    danger: 'border border-red-300 bg-white text-red-700 hover:bg-red-50 focus:ring-red-500',
+    ghost: 'border border-transparent text-gray-600 hover:bg-gray-100 focus:ring-gray-400',
+    success: 'border border-transparent bg-green-600 text-white hover:bg-green-700 focus:ring-green-500',
     // Quiet versions for repeated row actions: one solid button per row makes a table too heavy
-    'danger-subtle': 'text-red-700 hover:bg-red-50 focus:ring-red-400',
-    'success-subtle': 'text-green-700 hover:bg-green-50 focus:ring-green-400',
+    'danger-subtle': 'border border-transparent text-red-700 hover:bg-red-50 focus:ring-red-400',
+    'success-subtle': 'border border-transparent text-green-700 hover:bg-green-50 focus:ring-green-400',
   };
   const sizes = {
     sm: 'px-3 py-1.5 text-sm',

@@ -12,7 +12,7 @@ import { formatJalaliDate, parseAmount } from '@/lib/sales-utils';
 import { discountLabel, normalizeCode, prepareDiscount } from '@/lib/discounts';
 
 const empty = { code: '', type: 'percent', amount: '', expiry: '' };
-const input = 'w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-200';
+const input = 'w-full min-w-0 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400';
 
 export default function DiscountsPage() {
   const { data: session } = useSession();
@@ -124,7 +124,7 @@ function Discounts({ storageKey, writable }) {
                         update('amount', '');
                       }
                     }}
-                    className={'flex-1 rounded-md py-1 text-sm transition-colors ' + (form.type === type ? 'bg-white shadow-sm text-blue-700 font-semibold' : 'text-slate-600')}>
+                    className={'flex-1 rounded-md py-1 text-sm transition-colors ' + (form.type === type ? 'bg-white shadow-sm text-brand-700 font-semibold' : 'text-slate-600')}>
                     {label}
                   </button>
                 ))}
@@ -141,11 +141,11 @@ function Discounts({ storageKey, writable }) {
           <Button type="submit" disabled={!items}>ایجاد کد</Button>
         </form>
         <div className="flex flex-col justify-center gap-3">
-          <div className="rounded-2xl bg-gradient-to-bl from-[#4361ef] to-[#263990] text-white text-center overflow-hidden">
+          <div className="rounded-2xl bg-plum-900 text-white text-center overflow-hidden">
             <div className="px-4 pt-5 pb-4">
-              <p className="text-xs text-blue-100">پیش‌نمایش تخفیف</p>
+              <p className="text-xs text-brand-100">پیش‌نمایش تخفیف</p>
               <p className="text-2xl font-bold my-2 break-words">{discountLabel(form.type, parseAmount(form.amount))}</p>
-              <p className="text-xs text-blue-100">{expiryLabel(form.expiry)}</p>
+              <p className="text-xs text-brand-100">{expiryLabel(form.expiry)}</p>
             </div>
             <div className="relative border-t border-dashed border-white/40 py-4">
               <i className="absolute -left-2 -top-2 h-4 w-4 bg-white rounded-full" />
@@ -160,7 +160,7 @@ function Discounts({ storageKey, writable }) {
       <section className="report-card">
         <div className="flex flex-wrap gap-3 items-center justify-between">
           <h2>کدهای تخفیف <span className="text-xs text-slate-500 mr-1">{items?.length.toLocaleString('fa-IR')}</span></h2>
-          <span role="status" className="text-sm text-blue-700">{notice}</span>
+          <span role="status" className="text-sm text-brand-700">{notice}</span>
           <input type="search" className={input + ' sm:max-w-60'} placeholder="جست‌وجوی کد..." aria-label="جست‌وجوی کد"
             value={query} onChange={(e) => setQuery(e.target.value)} />
         </div>

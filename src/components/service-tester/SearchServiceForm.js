@@ -100,7 +100,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
             if (errors.text) setErrors((prev) => ({ ...prev, text: undefined }));
           }}
           placeholder="میدان آزادی تهران"
-          className={`w-full px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#4361ef] focus:border-transparent resize-y ${
+          className={`w-full px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-plum-400 focus:border-transparent resize-y ${
             errors.text ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
           }`}
         />
@@ -134,8 +134,8 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
                 dir="ltr"
                 className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition-colors ${
                   active
-                    ? 'bg-[#4361ef] text-white border-[#4361ef]'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
+                    ? 'bg-brand-600 text-white border-brand-600'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
                 }`}
               >
                 {option}
@@ -161,7 +161,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
             id="search-filter-type"
             value={filterType}
             onChange={handleFilterTypeChange}
-            className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="">بدون فیلتر</option>
             {SEARCH_FILTER_OPTIONS.map((opt) => (
@@ -187,7 +187,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
                 if (errors.filter$) setErrors((prev) => ({ ...prev, filter$: undefined }));
               }}
               placeholder={`مقدار دقیق filter$ برای ${filterType}`}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             />
           </div>
         )}
@@ -217,7 +217,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
               if (errors.lat) setErrors((prev) => ({ ...prev, lat: undefined }));
             }}
             placeholder="35.6997"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -240,7 +240,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
               if (errors.lon) setErrors((prev) => ({ ...prev, lon: undefined }));
             }}
             placeholder="51.3380"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -265,7 +265,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
               if (errors.polygon) setErrors((prev) => ({ ...prev, polygon: undefined }));
             }}
             placeholder='{"type":"Polygon","coordinates":[[[51.3,35.6],[51.4,35.6],[51.4,35.7],[51.3,35.7],[51.3,35.6]]]}'
-            className={`w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.polygon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />

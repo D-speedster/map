@@ -6,9 +6,9 @@ export const fa = (n) => new Intl.NumberFormat('fa-IR').format(n ?? 0);
 
 export const fieldClass =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 ' +
-  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90a4ff] focus:border-[#8ca3ff] disabled:bg-slate-50 disabled:text-slate-500';
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus:border-plum-400 disabled:bg-slate-50 disabled:text-slate-500';
 
-export const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#4361ef] focus-visible:ring-offset-1';
+export const focusRing = 'focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 focus-visible:ring-offset-1';
 
 /** درخواست به API با قالب یکسان پاسخ؛ در صورت خطا Error با message و details پرتاب می‌کند. */
 export async function api(url, { method = 'GET', body, signal } = {}) {
@@ -112,7 +112,7 @@ export function Avatar({ name, size = 'sm' }) {
     .join('‌');
   const dims = size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs';
   return (
-    <span aria-hidden="true" className={`inline-grid shrink-0 place-items-center rounded-full bg-[#e6ebff] font-bold text-[#3048c9] ${dims}`}>
+    <span aria-hidden="true" className={`inline-grid shrink-0 place-items-center rounded-full bg-brand-100 font-bold text-brand-700 ${dims}`}>
       {initials}
     </span>
   );

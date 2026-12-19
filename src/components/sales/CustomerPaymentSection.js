@@ -128,7 +128,7 @@ function PaymentModal({ customerId, payment, onClose, onSaved }) {
                 name="method"
                 value={form.method}
                 onChange={handleChange}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+                className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
               >
                 {PAYMENT_METHODS.map((m) => (
                   <option key={m} value={m}>
@@ -144,7 +144,7 @@ function PaymentModal({ customerId, payment, onClose, onSaved }) {
                 name="status"
                 value={form.status}
                 onChange={handleChange}
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+                className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
               >
                 {Object.entries(PAYMENT_STATUS_META).map(([key, meta]) => (
                   <option key={key} value={key}>
@@ -171,7 +171,7 @@ function PaymentModal({ customerId, payment, onClose, onSaved }) {
               onChange={handleChange}
               rows={2}
               placeholder="توضیحات پرداخت..."
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef] resize-none"
+              className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400 resize-none"
             />
           </div>
 

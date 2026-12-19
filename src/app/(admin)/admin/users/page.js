@@ -62,7 +62,7 @@ function UserModal({ user, roles, onClose, onSaved }) {
               name="roleId"
               value={form.roleId}
               onChange={handleChange}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
               required
             >
               {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}

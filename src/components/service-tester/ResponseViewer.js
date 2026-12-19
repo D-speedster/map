@@ -157,7 +157,7 @@ export default function ResponseViewer({
       </div>
 
       {responseData?.gridsetFallback && (
-        <p className="text-xs text-blue-700">
+        <p className="text-xs text-brand-700">
           سرویس <bdi>EPSG:3857</bdi> را نپذیرفت. نتیجهٔ تلاش دوم با <bdi>EPSG:900913</bdi> نمایش داده می‌شود.
         </p>
       )}
@@ -209,7 +209,7 @@ export default function ResponseViewer({
               onClick={() => setActiveTab('body')}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                 activeTab === 'body'
-                  ? 'bg-[#4361ef] text-white'
+                  ? 'bg-brand-600 text-white'
                   : 'text-gray-300 hover:bg-gray-700'
               }`}
             >
@@ -220,7 +220,7 @@ export default function ResponseViewer({
               onClick={() => setActiveTab('headers')}
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                 activeTab === 'headers'
-                  ? 'bg-[#4361ef] text-white'
+                  ? 'bg-brand-600 text-white'
                   : 'text-gray-300 hover:bg-gray-700'
               }`}
             >
@@ -253,7 +253,7 @@ export default function ResponseViewer({
                 href={imageBlobUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-[#4361ef] hover:bg-[#334ed1] text-white transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-brand-600 hover:bg-brand-700 text-white transition-colors"
               >
                 باز کردن تصویر در اندازه اصلی
               </a>

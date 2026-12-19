@@ -43,14 +43,14 @@ export default function CustomerTicketsSection({ customerId }) {
         </div>
         <div className="flex gap-2">
           {counts?.all > 10 && (
-            <Link href="/admin/support" className={`rounded-lg px-3 py-1.5 text-sm text-[#3048c9] hover:bg-[#eef1ff] ${focusRing}`}>
+            <Link href="/admin/support" className={`rounded-lg px-3 py-1.5 text-sm text-brand-700 hover:bg-brand-100 ${focusRing}`}>
               همه‌ی تیکت‌ها
             </Link>
           )}
           {canWrite && (
             <Link
               href={`/admin/support?newFor=${encodeURIComponent(customerId)}`}
-              className={`rounded-lg bg-[#4361ef] px-3 py-1.5 text-sm font-medium text-white hover:bg-[#334ed1] ${focusRing}`}
+              className={`rounded-lg bg-brand-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-700 ${focusRing}`}
             >
               + ثبت تیکت
             </Link>

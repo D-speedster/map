@@ -13,12 +13,11 @@ const PRESETS = [
   [30, '۳۰ روز'],
   [90, '۹۰ روز'],
 ];
-const BLUE = '#4361ef';
 
 function Card({ title, children, action, className = '' }) {
   const id = useId();
   return (
-    <section aria-labelledby={id} className={`rounded-2xl border border-[#e3e8f2] bg-white p-4 sm:p-5 ${className}`}>
+    <section aria-labelledby={id} className={`rounded-2xl border border-line bg-white p-4 sm:p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 id={id} className="text-sm font-bold text-slate-800">
           {title}
@@ -37,7 +36,7 @@ function TodayUsage({ project, onReset }) {
   const quota = plans[project.plan];
   const used = project.used;
   const ratio = Math.min(used / quota, 1);
-  const tone = ratio >= 0.9 ? 'bg-orange-500' : 'bg-[#4361ef]';
+  const tone = ratio >= 0.9 ? 'bg-orange-500' : 'bg-brand-600';
   return (
     <Card
       title="درخواست‌های امروز"
@@ -57,7 +56,7 @@ function TodayUsage({ project, onReset }) {
               setBusy(false);
             }
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-700 hover:border-[#8ca3ff] hover:text-[#3048c9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90a4ff] disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-700 hover:border-brand-400 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
@@ -123,7 +122,7 @@ function DailyChart({ series, quota }) {
   return (
     <>
       <div className="mb-2 flex justify-end">
-        <button type="button" className="text-xs text-[#3048c9] hover:underline" aria-pressed={table} onClick={() => setTable(!table)}>
+        <button type="button" className="text-xs text-brand-700 hover:underline" aria-pressed={table} onClick={() => setTable(!table)}>
           {table ? 'نمایش نمودار' : 'نمایش جدول'}
         </button>
       </div>
@@ -176,11 +175,10 @@ function DailyChart({ series, quota }) {
                     onMouseEnter={() => setHover(i)}
                   >
                     <div
-                      className="w-full rounded-t-[4px] transition-opacity"
+                      className="w-full rounded-t-[4px] bg-brand-600 transition-opacity"
                       style={{
                         height: `${(r.value / max) * 100}%`,
                         minHeight: r.value ? 2 : 0,
-                        background: BLUE,
                         opacity: hover === null || hover === i ? 1 : 0.45,
                       }}
                     />
@@ -245,7 +243,7 @@ function ServiceBreakdown({ services, total }) {
             </span>
           </div>
           <div className="h-2.5 rounded-full bg-slate-100" aria-hidden="true">
-            <div className="h-full rounded-full" style={{ width: `${(s.value / max) * 100}%`, background: BLUE }} />
+            <div className="h-full rounded-full bg-brand-600" style={{ width: `${(s.value / max) * 100}%` }} />
           </div>
         </li>
       ))}
@@ -291,7 +289,7 @@ export default function UsageReports({ project, today, onNotice }) {
                 type="button"
                 aria-pressed={preset === d}
                 onClick={() => setRange({ from: dayOffset(today, -(d - 1)), to: today })}
-                className={`rounded-md px-3 py-1.5 text-xs ${preset === d ? 'bg-[#4361ef] text-white' : 'text-slate-700 hover:bg-slate-50'}`}
+                className={`rounded-md px-3 py-1.5 text-xs ${preset === d ? 'bg-brand-600 text-white' : 'text-slate-700 hover:bg-slate-50'}`}
               >
                 {label}
               </button>

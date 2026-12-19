@@ -128,8 +128,8 @@ export default function GeofenceServiceForm({
                 onClick={() => handleSelectMode(mode.id)}
                 className={`px-3.5 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
-                    ? 'bg-[#4361ef] text-white border-[#4361ef]'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
+                    ? 'bg-brand-600 text-white border-brand-600'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
                 }`}
               >
                 <div className="font-semibold">{mode.label}</div>
@@ -209,7 +209,7 @@ export default function GeofenceServiceForm({
                   if (errors.lat) setErrors((prev) => ({ ...prev, lat: undefined }));
                 }}
                 placeholder="35.6892"
-                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                   errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />
@@ -232,7 +232,7 @@ export default function GeofenceServiceForm({
                   if (errors.lon) setErrors((prev) => ({ ...prev, lon: undefined }));
                 }}
                 placeholder="51.3890"
-                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                   errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                 }`}
               />

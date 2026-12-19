@@ -11,7 +11,7 @@ import { invoiceStates, invoiceTypes, parseAmount } from './invoices';
 import { PLAN_DURATIONS, upgradeOptions } from './model';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR');
-const field = 'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90a4ff]';
+const field = 'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400';
 
 export const durationLabel = (days) => (days === 365 ? 'یک سال' : `${fa(days)} روز`);
 
@@ -123,7 +123,7 @@ export function PayInvoiceDialog({ project, invoice, today, onClose, onDone }) {
           <input className={field} dir="auto" maxLength={100} value={reference} onChange={(e) => setReference(e.target.value)} />
         </label>
         {invoice.applyOnPay && (
-          <p className="rounded-xl bg-[#f7f8ff] p-3 text-xs leading-6 text-slate-800">
+          <p className="rounded-xl bg-brand-50 p-3 text-xs leading-6 text-slate-800">
             {invoice.applyOnPay === 'reserve' && project.expiry >= today
               ? 'با ثبت پرداخت، طرح این فاکتور بعد از پایان طرح فعلی رزرو می‌شود.'
               : 'با ثبت پرداخت، طرح این فاکتور از امروز جایگزین طرح فعلی پروژه می‌شود.'}
@@ -227,9 +227,9 @@ export function IssueInvoiceDialog({ projects, today, onClose, onDone }) {
             ].map(([value, label, hint]) => (
               <label
                 key={label}
-                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${payNow === value ? 'border-[#4361ef] bg-[#f3f5ff]' : 'border-slate-200'}`}
+                className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${payNow === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200'}`}
               >
-                <input type="radio" name="payer" checked={payNow === value} onChange={() => setPayNow(value)} className="mt-1 accent-[#4361ef]" />
+                <input type="radio" name="payer" checked={payNow === value} onChange={() => setPayNow(value)} className="mt-1 accent-brand-600" />
                 <span>
                   <span className="block font-medium">{label}</span>
                   <span className="block text-xs text-slate-600">{hint}</span>
@@ -254,7 +254,7 @@ export function InvoiceDetailsDialog({ project, invoice, onClose, onPay, onDone 
     onDone(`فاکتور ${invoice.id} لغو شد.`);
   });
   const rows = [
-    ['پروژه', <Link key="project" href={`/admin/projects/${project.code}`} className="text-[#3048c9] hover:underline"><bdi>{project.name} (#{project.code})</bdi></Link>],
+    ['پروژه', <Link key="project" href={`/admin/projects/${project.code}`} className="text-brand-700 hover:underline"><bdi>{project.name} (#{project.code})</bdi></Link>],
     ['مشتری', project.org || project.owner],
     ['طرح', `${invoice.plan} (${invoiceTypes[invoice.type]})`],
     ['مدت', durationLabel(invoice.days)],

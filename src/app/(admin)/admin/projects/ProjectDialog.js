@@ -92,7 +92,7 @@ function TokenForm({ project, today, onSave, onCancel }) {
       <legend className="mb-2">سرویس‌های مجاز</legend>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-50 rounded-xl max-h-52 overflow-auto">
         {services.map(service => <label key={service.id} className="flex gap-2 items-center text-xs">
-          <input className="accent-blue-600" type="checkbox" name="services" value={service.faName} />
+          <input className="accent-brand-600" type="checkbox" name="services" value={service.faName} />
           {service.faName}
         </label>)}
       </div>
@@ -126,12 +126,12 @@ export function TokenCard({ token, expiry, state, onChange }) {
     {!token.revoked && <>
       <div className="bg-slate-50 rounded-lg flex flex-wrap items-center gap-2 p-2 text-xs">
         <code dir="ltr" className="flex-1 break-all select-all text-left">{shown ? token.value : 'DEMO_••••••' + token.value.slice(-5)}</code>
-        <button className="text-blue-700 p-1" onClick={() => setShown(!shown)}>{shown ? 'مخفی کردن' : 'نمایش'}</button>
-        <button className="text-blue-700 p-1" onClick={copy}>کپی</button>
+        <button className="text-brand-700 p-1" onClick={() => setShown(!shown)}>{shown ? 'مخفی کردن' : 'نمایش'}</button>
+        <button className="text-brand-700 p-1" onClick={copy}>کپی</button>
       </div>
       {notice && <p role="status" className="text-xs text-slate-600">{notice}</p>}
       <div className="flex gap-4 text-xs">
-        {usable(state) && <button className="text-blue-700" onClick={() => {
+        {usable(state) && <button className="text-brand-700" onClick={() => {
           if (window.confirm('مقدار قبلی توکن با یک مقدار آزمایشی جدید جایگزین شود؟')) onChange({ ...token, value: demoValue() });
         }}>تولید مجدد</button>}
         <button className="text-red-600" onClick={() => {

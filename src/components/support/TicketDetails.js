@@ -60,7 +60,7 @@ export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving,
   return (
     <aside
       aria-label="جزئیات تیکت"
-      className={`min-w-0 overflow-y-auto rounded-2xl border border-[#e3e8f2] bg-white 2xl:block 2xl:h-[calc(100dvh-235px)] ${open ? 'block' : 'hidden'}`}
+      className={`min-w-0 overflow-y-auto rounded-2xl border border-line bg-white 2xl:block 2xl:h-[calc(100dvh-235px)] ${open ? 'block' : 'hidden'}`}
     >
       <Section title="مدیریت تیکت">
         <div className="space-y-2.5">
@@ -111,7 +111,7 @@ export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving,
                   type="button"
                   disabled={saving}
                   onClick={() => onPatch({ assigneeId: meta.me.id })}
-                  className={`shrink-0 rounded-lg px-2 text-xs text-[#3048c9] hover:bg-[#eef1ff] ${focusRing}`}
+                  className={`shrink-0 rounded-lg px-2 text-xs text-brand-700 hover:bg-brand-100 ${focusRing}`}
                 >
                   به من
                 </button>
@@ -146,7 +146,7 @@ export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving,
           <div className="space-y-3">
             <div>
               {ctx?.canViewSales ? (
-                <Link href={`/admin/sales/${ticket.customer.id}`} className={`font-semibold text-[#3048c9] hover:underline ${focusRing} rounded`}>
+                <Link href={`/admin/sales/${ticket.customer.id}`} className={`font-semibold text-brand-700 hover:underline ${focusRing} rounded`}>
                   {ticket.customer.name}
                 </Link>
               ) : (
@@ -218,7 +218,7 @@ export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving,
               ) : (
                 <button
                   onClick={() => setLinking(true)}
-                  className={`rounded-lg border border-dashed border-[#a5b4fc] px-3 py-1.5 text-xs text-[#3048c9] hover:bg-[#eef1ff] ${focusRing}`}
+                  className={`rounded-lg border border-dashed border-brand-300 px-3 py-1.5 text-xs text-brand-700 hover:bg-brand-100 ${focusRing}`}
                 >
                   + اتصال به مشتری CRM
                 </button>

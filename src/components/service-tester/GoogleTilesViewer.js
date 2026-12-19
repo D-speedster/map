@@ -62,7 +62,7 @@ export default function GoogleTilesViewer({ loading, result, errorMessage }) {
                 href={result.objectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-2.5 py-1 rounded-md text-xs bg-[#4361ef] hover:bg-[#334ed1] text-white transition-colors"
+                className="px-2.5 py-1 rounded-md text-xs bg-brand-600 hover:bg-brand-700 text-white transition-colors"
               >
                 باز کردن تصویر
               </a>

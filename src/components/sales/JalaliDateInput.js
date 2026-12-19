@@ -108,7 +108,7 @@ export default function JalaliDateInput({
         <button
           type="button"
           onClick={() => setOpen((prev) => !prev)}
-          className={`flex-1 flex items-center justify-between px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+          className={`flex-1 flex items-center justify-between px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-plum-400 ${
             error ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
           }`}
         >
@@ -231,9 +231,9 @@ export default function JalaliDateInput({
                   onClick={() => handleSelectDay(day)}
                   className={`h-8 rounded-lg text-xs font-medium transition-colors ${
                     isSelected
-                      ? 'bg-[#4361ef] text-white font-bold'
+                      ? 'bg-brand-600 text-white font-bold'
                       : isToday
-                      ? 'bg-[#4361ef]/10 text-[#3455e7] font-bold border border-[#4361ef]/30'
+                      ? 'bg-brand-600/10 text-brand-700 font-bold border border-brand-600/30'
                       : 'text-gray-700 hover:bg-gray-100'
                   }`}
                 >
@@ -248,7 +248,7 @@ export default function JalaliDateInput({
             <button
               type="button"
               onClick={handleSelectToday}
-              className="text-xs font-medium text-[#3455e7] hover:underline"
+              className="text-xs font-medium text-brand-700 hover:underline"
             >
               انتخاب امروز
             </button>

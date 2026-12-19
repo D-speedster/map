@@ -55,7 +55,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="جست‌وجو نام فارسی، انگلیسی..."
-                className="w-full sm:w-64 pr-9 pl-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef] focus:border-transparent"
+                className="w-full sm:w-64 pr-9 pl-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400 focus:border-transparent"
               />
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -71,7 +71,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
               aria-label="فیلتر دسته‌بندی"
             >
               {SERVICE_CATEGORIES.map((category) => (
@@ -84,7 +84,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
             <select
               value={availabilityFilter}
               onChange={(e) => setAvailabilityFilter(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
               aria-label="فیلتر وضعیت"
             >
               <option value="all">همه وضعیت‌ها</option>
@@ -105,7 +105,7 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
                 setSelectedCategory('همه دسته‌ها');
                 setAvailabilityFilter('all');
               }}
-              className="mt-2 text-xs text-[#3455e7] hover:underline font-medium"
+              className="mt-2 text-xs text-brand-700 hover:underline font-medium"
             >
               پاک کردن فیلترها
             </button>
@@ -124,8 +124,8 @@ export default function ServiceList({ selectedServiceId, serviceStatuses, onSele
                     !service.enabled
                       ? 'bg-gray-50/80 border-gray-200 opacity-75'
                       : isSelected
-                      ? 'bg-[#4361ef]/[0.03] border-[#4361ef] ring-2 ring-[#4361ef]/20 shadow-sm'
-                      : 'bg-white border-gray-200 hover:border-[#4361ef]/40 hover:shadow-sm'
+                      ? 'bg-brand-600/[0.03] border-brand-600 ring-2 ring-brand-600/20 shadow-sm'
+                      : 'bg-white border-gray-200 hover:border-brand-600/40 hover:shadow-sm'
                   }`}
                 >
                   <div>

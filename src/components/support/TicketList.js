@@ -36,7 +36,7 @@ export default function TicketList({
   return (
     <section
       aria-label="فهرست تیکت‌ها"
-      className={`min-w-0 flex-col rounded-2xl border border-[#e3e8f2] bg-white ${hidden ? 'hidden xl:flex' : 'flex'} xl:max-h-[calc(100dvh-235px)]`}
+      className={`min-w-0 flex-col rounded-2xl border border-line bg-white ${hidden ? 'hidden xl:flex' : 'flex'} xl:max-h-[calc(100dvh-235px)]`}
     >
       <div className="space-y-3 border-b border-slate-100 p-4">
         <label className="relative block">
@@ -63,7 +63,7 @@ export default function TicketList({
                 aria-pressed={selected}
                 onClick={() => setFilters((f) => ({ ...f, view: key }))}
                 className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${focusRing} ${
-                  selected ? 'bg-[#4361ef] font-semibold text-white' : 'text-slate-600 hover:bg-slate-100'
+                  selected ? 'bg-brand-600 font-semibold text-white' : 'text-slate-600 hover:bg-slate-100'
                 }`}
               >
                 {label}
@@ -127,7 +127,7 @@ export default function TicketList({
             {anyFilter && (
               <button
                 onClick={() => setFilters((f) => ({ ...f, q: '', assignee: '', priority: '', category: '', view: 'active' }))}
-                className={`mt-3 rounded-md px-2 py-1 text-[#3048c9] hover:underline ${focusRing}`}
+                className={`mt-3 rounded-md px-2 py-1 text-brand-700 hover:underline ${focusRing}`}
               >
                 پاک کردن فیلترها
               </button>
@@ -143,8 +143,8 @@ export default function TicketList({
                 <button
                   onClick={() => onSelect(t.number)}
                   aria-current={active ? 'true' : undefined}
-                  className={`block w-full px-4 py-3.5 text-right transition-colors focus:outline-none focus-visible:bg-[#eef1ff] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#4361ef] ${
-                    active ? 'bg-[#eef1ff]' : 'hover:bg-slate-50'
+                  className={`block w-full px-4 py-3.5 text-right transition-colors focus:outline-none focus-visible:bg-brand-100 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-plum-400 ${
+                    active ? 'bg-brand-100' : 'hover:bg-slate-50'
                   }`}
                 >
                   <span className="flex items-start justify-between gap-2">
@@ -187,7 +187,7 @@ export default function TicketList({
         {loading && <p className="px-4 py-6 text-center text-sm text-slate-500">در حال بارگذاری…</p>}
         {hasMore && !loading && (
           <div className="p-3">
-            <button onClick={onLoadMore} className={`w-full rounded-lg py-2 text-sm text-[#3048c9] hover:bg-[#eef1ff] ${focusRing}`}>
+            <button onClick={onLoadMore} className={`w-full rounded-lg py-2 text-sm text-brand-700 hover:bg-brand-100 ${focusRing}`}>
               نمایش تیکت‌های بیشتر
             </button>
           </div>

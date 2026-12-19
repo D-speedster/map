@@ -151,13 +151,13 @@ export default function MapirImportPage() {
                 ساخته نمی‌شود و چیزی حذف نمی‌شود. فقط plans.csv پلن می‌سازد. پلن‌های قبلی Map.ir خارج از فایل کامل غیرفعال می‌شوند و سابقهٔ اشتراک‌ها باقی می‌ماند.
               </p>
             </div>
-            <Link href="/admin/sales" className="text-sm text-[#3455e7] hover:underline whitespace-nowrap">
+            <Link href="/admin/sales" className="text-sm text-brand-700 hover:underline whitespace-nowrap">
               بازگشت به مدیریت کاربران
             </Link>
           </div>
 
           <details>
-          <summary className="cursor-pointer text-sm text-blue-700 mb-2">راهنمای استخراج و نام فایل‌ها</summary>
+          <summary className="cursor-pointer text-sm text-brand-700 mb-2">راهنمای استخراج و نام فایل‌ها</summary>
           <ol className="list-decimal pr-5 space-y-1 text-sm text-gray-700">
             <li>در pgAdmin، Query Tool را باز کنید و هر فایل SQL بسته‌ی استخراج را اجرا کنید.</li>
             <li>
@@ -218,7 +218,7 @@ export default function MapirImportPage() {
                   setTimezone(e.target.value);
                   resetResult();
                 }}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
               >
                 <option value="tehran">به وقت تهران</option>
                 <option value="utc">UTC</option>
@@ -321,7 +321,7 @@ export default function MapirImportPage() {
         </div>
 
         {duplicate && (
-          <div className="flex flex-wrap gap-3 items-center justify-between bg-blue-50 text-blue-900 p-4 text-sm rounded-xl">
+          <div className="flex flex-wrap gap-3 items-center justify-between bg-brand-50 text-brand-900 p-4 text-sm rounded-xl">
             <span>{duplicate}</span>
             <Button size="sm" onClick={() => send('preview', true)}>بررسی مجدد با داده‌های فعلی CRM</Button>
           </div>
@@ -343,7 +343,7 @@ export default function MapirImportPage() {
           <div className="space-y-4">
             <div
               className={`rounded-2xl p-4 text-sm border ${
-                applied ? 'bg-green-50 border-green-200 text-green-800' : 'bg-blue-50 border-blue-200 text-blue-800'
+                applied ? 'bg-green-50 border-green-200 text-green-800' : 'bg-brand-50 border-brand-200 text-brand-800'
               }`}
             >
               <p className="font-medium">{result.message}</p>
@@ -368,8 +368,8 @@ export default function MapirImportPage() {
                 title="مشتریان"
                 items={[
                   { label: 'جدید', value: s.customers.created, className: 'text-green-700' },
-                  { label: 'به‌روزرسانی', value: s.customers.updated, className: 'text-blue-700' },
-                  { label: 'مشتری قدیمی وصل‌شده', value: s.customers.linked, className: 'text-blue-700' },
+                  { label: 'به‌روزرسانی', value: s.customers.updated, className: 'text-brand-700' },
+                  { label: 'مشتری قدیمی وصل‌شده', value: s.customers.linked, className: 'text-brand-700' },
                   { label: 'بدون تغییر', value: s.customers.unchanged },
                   { label: 'رد شده', value: s.customers.skipped, className: 'text-red-700', hideZero: true },
                   { label: 'بایگانی‌شده در Map.ir', value: s.customers.archived },
@@ -379,7 +379,7 @@ export default function MapirImportPage() {
                 title="اشتراک‌ها"
                 items={[
                   { label: 'جدید', value: s.subscriptions.created, className: 'text-green-700' },
-                  { label: 'به‌روزرسانی', value: s.subscriptions.updated, className: 'text-blue-700' },
+                  { label: 'به‌روزرسانی', value: s.subscriptions.updated, className: 'text-brand-700' },
                   { label: 'بدون تغییر', value: s.subscriptions.unchanged },
                   { label: 'رد شده', value: s.subscriptions.skipped, className: 'text-red-700', hideZero: true },
                   { label: 'اشتراک آینده (وارد نمی‌شود)', value: s.subscriptions.scheduledIgnored, hideZero: true },
@@ -398,8 +398,8 @@ export default function MapirImportPage() {
                   { label: 'غیرفعال‌سازی پلن‌های قبلی خارج از فایل', value: s.plans.retired, hideZero: true },
                   { label: 'پلن فعال خارج از فایل (دست نخورد)', value: s.plans.retired ? 0 : s.plans.missingFromFile || 0, hideZero: true },
                   { label: 'شناسه‌های ناشناخته در اشتراک‌ها', value: s.plans.missingReferences, hideZero: true },
-                  { label: 'به‌روزرسانی', value: s.plans.updated, className: 'text-blue-700' },
-                  { label: 'پلن قدیمی وصل‌شده', value: s.plans.linked, className: 'text-blue-700' },
+                  { label: 'به‌روزرسانی', value: s.plans.updated, className: 'text-brand-700' },
+                  { label: 'پلن قدیمی وصل‌شده', value: s.plans.linked, className: 'text-brand-700' },
                   { label: 'بدون تغییر', value: s.plans.unchanged },
                   { label: 'بدون اشتراک (ساخته نشد)', value: s.plans.unusedSkipped || 0, hideZero: true },
                   { label: 'حذف‌شده در CRM (نادیده گرفته شد)', value: s.plans.removedInCrm || 0, hideZero: true },

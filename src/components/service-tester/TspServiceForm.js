@@ -153,7 +153,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
                       value={point.lon}
                       onChange={(e) => handlePointChange(index, 'lon', e.target.value)}
                       placeholder="51.3890"
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                       }`}
                     />
@@ -172,7 +172,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
                       value={point.lat}
                       onChange={(e) => handlePointChange(index, 'lat', e.target.value)}
                       placeholder="35.6892"
-                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+                      className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
                         latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
                       }`}
                     />
@@ -187,7 +187,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
         <button
           type="button"
           onClick={handleAddPoint}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-[#4361ef]/40 text-xs font-medium text-[#3455e7] hover:bg-[#4361ef]/5 transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-dashed border-brand-600/40 text-xs font-medium text-brand-700 hover:bg-brand-600/5 transition-colors"
         >
           <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -210,7 +210,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
               setRoundtrip(e.target.value === 'true');
               setErrors((prev) => ({ ...prev, roundtrip: undefined, combination: undefined }));
             }}
-            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="true">true</option>
             <option value="false">false</option>
@@ -229,7 +229,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
               setSource(e.target.value);
               setErrors((prev) => ({ ...prev, source: undefined, combination: undefined }));
             }}
-            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             {TSP_SOURCE_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -251,7 +251,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
               setDestination(e.target.value);
               setErrors((prev) => ({ ...prev, destination: undefined, combination: undefined }));
             }}
-            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             {TSP_DESTINATION_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -280,7 +280,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
             dir="ltr"
             value={String(steps)}
             onChange={(e) => setSteps(e.target.value === 'true')}
-            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="false">false</option>
             <option value="true">true</option>
@@ -296,7 +296,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
             dir="ltr"
             value={annotations}
             onChange={(e) => setAnnotations(e.target.value)}
-            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             {TSP_ANNOTATION_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -315,7 +315,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
             dir="ltr"
             value={geometries}
             onChange={(e) => setGeometries(e.target.value)}
-            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             {TSP_GEOMETRY_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>
@@ -334,7 +334,7 @@ export default function TspServiceForm({ loading, hasToken, onSubmit }) {
             dir="ltr"
             value={overview}
             onChange={(e) => setOverview(e.target.value)}
-            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef]"
+            className="w-full px-2.5 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             {TSP_OVERVIEW_OPTIONS.map((opt) => (
               <option key={opt} value={opt}>

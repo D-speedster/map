@@ -40,7 +40,7 @@ export default function InvoicesPage() {
       <div className="projects-page space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs leading-6 text-slate-600">
-            <span className="ml-2 rounded-md bg-blue-50 px-2 py-1 font-semibold text-blue-700">نسخه نمایشی</span>
+            <span className="inline-block ml-2 rounded-md bg-brand-50 px-2 py-1 font-semibold text-brand-700">نسخه نمایشی</span>
             فاکتورها آزمایشی‌اند؛ هنوز چیزی در Map.ir یا پنل کاربر ثبت نمی‌شود.
           </p>
           <Button onClick={() => setIssuing(true)}>+ صدور فاکتور</Button>
@@ -61,7 +61,7 @@ export default function InvoicesPage() {
                   setStatus(key);
                   setPage(1);
                 }}
-                className={`border-b-2 py-4 ${status === key ? 'border-blue-600 text-blue-700' : 'border-transparent text-slate-600'}`}
+                className={`border-b-2 py-4 ${status === key ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-600'}`}
               >
                 {label} ({fa(inStatus(key).length)})
               </button>

@@ -32,7 +32,7 @@ export default function Header({ title, onMenuClick, period }) {
         {period && <nav aria-label="بازه گزارش" className="bg-white border border-slate-200 rounded-lg p-1 flex text-xs">
           {[[1, 'امروز'], [7, '۷ روز'], [30, '۳۰ روز']].map(([days, label]) =>
             <Link key={days} href={'/admin?days=' + days} aria-current={period === days ? 'true' : undefined}
-              className={'px-3 py-1.5 rounded-md ' + (period === days ? 'bg-[#edf1ff] text-[#3455e7] font-bold' : 'text-slate-500 hover:bg-slate-50')}>{label}</Link>
+              className={'px-3 py-1.5 rounded-md ' + (period === days ? 'bg-brand-100 text-brand-700 font-bold' : 'text-slate-500 hover:bg-slate-50')}>{label}</Link>
           )}
         </nav>}
       <div className="relative">
@@ -41,7 +41,7 @@ export default function Header({ title, onMenuClick, period }) {
           onClick={() => setDropdownOpen(!dropdownOpen)}
           className="flex items-center gap-2 px-2 py-1 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors"
         >
-          <div className="w-8 h-8 bg-[#4361ef] rounded-lg flex items-center justify-center">
+          <div className="w-8 h-8 bg-brand-600 rounded-lg flex items-center justify-center">
             <span className="text-white text-sm font-bold">
               {session?.user?.fullName?.[0] || 'A'}
             </span>

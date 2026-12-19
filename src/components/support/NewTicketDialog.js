@@ -123,7 +123,7 @@ export default function NewTicketDialog({ open, onClose, onCreated, meta, initia
                 type="checkbox"
                 checked={noCustomer}
                 onChange={(e) => setNoCustomer(e.target.checked)}
-                className="h-4 w-4 accent-[#4361ef]"
+                className="h-4 w-4 accent-brand-600"
               />
               درخواست‌دهنده در CRM ثبت نشده است
             </label>

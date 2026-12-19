@@ -71,15 +71,15 @@ export default function Sidebar({ isOpen, onClose, onOpen }) {
     {isOpen && <button aria-label="بستن منو" className="fixed inset-0 bg-slate-950/40 z-30 lg:hidden" onClick={onClose} />}
     <aside className={'panel-sidebar fixed lg:static inset-y-0 right-0 z-40 lg:flex flex-col shrink-0 ' + (isOpen ? 'flex' : 'hidden')}>
       <div className="flex items-center justify-between px-2 mb-3">
-        <Link href="/admin" dir="ltr" className="text-white font-black text-xl tracking-tight">map<span className="text-blue-400">.</span>ir</Link>
-        <span className="hidden lg:block text-[11px] text-slate-400">ادمین</span>
+        <Link href="/admin" className="rounded-md"><img src="/map-logo.svg" alt="مپ، صفحه‌ی داشبورد" width="102" height="36" /></Link>
+        <span className="hidden lg:block text-[11px] text-slate-500">ادمین</span>
         <button type="button" onClick={onClose} aria-label="بستن منو" className="lg:hidden w-7 h-7 text-xl">×</button>
       </div>
-      <label className="flex items-center px-3 rounded-lg bg-[#1c294d] mb-3">
+      <label className="flex items-center px-3 rounded-lg bg-slate-100 mb-3">
         <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)}
-          className="min-w-0 flex-1 bg-transparent py-2 text-xs text-white placeholder:text-slate-400 outline-none"
+          className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-900 placeholder:text-slate-500 outline-none"
           aria-label="جست‌وجو در منو" placeholder="جست‌وجو در منو..." />
-        <kbd dir="ltr" className="text-[11px] text-slate-400">Ctrl K</kbd>
+        <kbd dir="ltr" className="text-[11px] text-slate-500">Ctrl K</kbd>
       </label>
       <nav className="panel-sidebar-nav min-h-0 flex-1 overflow-y-auto" aria-label="منوی مدیریت">
         {!groups.length && <p className="text-xs p-2">گزینه‌ای پیدا نشد</p>}

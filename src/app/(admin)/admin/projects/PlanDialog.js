@@ -6,7 +6,7 @@ import { formatJalaliDate } from '@/lib/sales-utils';
 import { PLAN_DURATIONS, applyPlanChange, plans, upgradeOptions } from './model';
 
 const fa = (n) => Number(n).toLocaleString('fa-IR');
-const field = 'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90a4ff]';
+const field = 'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400';
 
 /**
  * تمدید (همان پلن) یا ارتقاء (پلن بالاتر) طرح، فوری یا به‌صورت رزرو بعد از پایان طرح فعلی.
@@ -113,7 +113,7 @@ export default function PlanDialog({ kind, project, today, onSubmit, onClose }) 
                 <label
                   key={value}
                   className={`flex cursor-pointer items-start gap-3 rounded-xl border p-3 ${
-                    timing === value ? 'border-[#4361ef] bg-[#f3f5ff]' : 'border-slate-200'
+                    timing === value ? 'border-brand-600 bg-brand-50' : 'border-slate-200'
                   } ${value === 'reserve' && !active ? 'cursor-not-allowed opacity-50' : ''}`}
                 >
                   <input
@@ -123,7 +123,7 @@ export default function PlanDialog({ kind, project, today, onSubmit, onClose }) 
                     checked={timing === value}
                     disabled={value === 'reserve' && !active}
                     onChange={() => setTiming(value)}
-                    className="mt-1 accent-[#4361ef]"
+                    className="mt-1 accent-brand-600"
                   />
                   <span>
                     <span className="block font-medium">{label}</span>
@@ -141,7 +141,7 @@ export default function PlanDialog({ kind, project, today, onSubmit, onClose }) 
           )}
 
           {result && (
-            <p className="rounded-xl border border-[#dfe5ff] bg-[#f7f8ff] p-3 text-xs leading-6 text-slate-800" aria-live="polite">
+            <p className="rounded-xl border border-brand-200 bg-brand-50 p-3 text-xs leading-6 text-slate-800" aria-live="polite">
               نتیجه: طرح <strong>{result.plan}</strong> از {formatJalaliDate(result.start)} تا {formatJalaliDate(result.expiry)}
               {timing === 'reserve' ? ' به‌صورت رزرو' : ''}.
             </p>

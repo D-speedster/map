@@ -23,9 +23,9 @@ export default function FilePicker({ id, inputRef, accept, multiple, disabled, o
 
   return (
     <label
-      className={`relative flex items-center gap-3 rounded-xl border border-dashed transition-colors focus-within:ring-2 focus-within:ring-[#90a4ff]
-        ${large ? 'p-5 border-[#b9c6ff] bg-[#f7f9ff]' : 'p-1.5 border-gray-300 bg-white'}
-        ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:border-[#4361ef]'}`}
+      className={`relative flex items-center gap-3 rounded-xl border border-dashed transition-colors focus-within:ring-2 focus-within:ring-plum-400
+        ${large ? 'p-5 border-brand-300 bg-brand-50' : 'p-1.5 border-gray-300 bg-white'}
+        ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:border-brand-600'}`}
     >
       <input
         id={id}
@@ -40,7 +40,7 @@ export default function FilePicker({ id, inputRef, accept, multiple, disabled, o
           onChange?.(e);
         }}
       />
-      <span className={`shrink-0 rounded-lg font-semibold ${large ? 'bg-[#4361ef] text-white px-4 py-2 text-sm' : 'bg-[#edf1ff] text-[#3455e7] px-3 py-1.5 text-xs'}`}>
+      <span className={`shrink-0 rounded-lg font-semibold ${large ? 'bg-brand-600 text-white px-4 py-2 text-sm' : 'bg-brand-100 text-brand-700 px-3 py-1.5 text-xs'}`}>
         {multiple ? 'انتخاب فایل‌ها' : 'انتخاب فایل'}
       </span>
       <span className="min-w-0">

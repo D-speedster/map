@@ -82,8 +82,8 @@ export default function GoogleTilesServiceForm({
                 onClick={() => handleSelectLayer(layer.id)}
                 className={`px-3 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
-                    ? 'bg-[#4361ef] text-white border-[#4361ef]'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-[#4361ef]/50'
+                    ? 'bg-brand-600 text-white border-brand-600'
+                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
                 }`}
               >
                 <div className="font-semibold">{layer.faLabel}</div>
@@ -122,7 +122,7 @@ export default function GoogleTilesServiceForm({
               }
             }}
             placeholder="0 - 20"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.z ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -145,7 +145,7 @@ export default function GoogleTilesServiceForm({
               if (errors.x) setErrors((prev) => ({ ...prev, x: undefined }));
             }}
             placeholder="2632"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.x ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />
@@ -168,7 +168,7 @@ export default function GoogleTilesServiceForm({
               if (errors.y) setErrors((prev) => ({ ...prev, y: undefined }));
             }}
             placeholder="1613"
-            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#4361ef] ${
+            className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
               errors.y ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
             }`}
           />

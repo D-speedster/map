@@ -400,10 +400,10 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
   return (
     <section
       id="service-test-panel"
-      className="bg-white rounded-2xl shadow-sm border border-[#4361ef]/20 overflow-hidden"
+      className="bg-white rounded-2xl shadow-sm border border-brand-600/20 overflow-hidden"
     >
       {/* Panel Header */}
-      <div className="bg-[#101935] text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-plum-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -455,7 +455,7 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
               <span
                 className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono ${
                   service.method
-                    ? 'bg-[#4361ef] text-white font-semibold'
+                    ? 'bg-brand-600 text-white font-semibold'
                     : 'bg-gray-200/80 text-gray-600'
                 }`}
                 dir="ltr"
@@ -591,7 +591,7 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
             <>
               <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/60 p-5">
                 <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-lg bg-[#4361ef]/10 text-[#3455e7] flex items-center justify-center shrink-0">
+                  <div className="w-9 h-9 rounded-lg bg-brand-600/10 text-brand-700 flex items-center justify-center shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
                     </svg>

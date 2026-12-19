@@ -193,7 +193,7 @@ export default function ServiceStatusPage() {
       ) : (
         <div className="space-y-5">
           {/* وضعیت کلی */}
-          <section aria-labelledby="overall-title" className="rounded-2xl border border-[#e3e8f2] bg-white p-5">
+          <section aria-labelledby="overall-title" className="rounded-2xl border border-line bg-white p-5">
             <div className="flex flex-wrap items-center gap-4">
               <span aria-hidden="true" className={`grid h-12 w-12 shrink-0 place-items-center rounded-full text-white ${tone.dot}`}>
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
@@ -224,7 +224,7 @@ export default function ServiceStatusPage() {
                       aria-checked={auto}
                       checked={auto}
                       onChange={(e) => toggleAuto(e.target.checked)}
-                      className="h-4 w-4 accent-[#4361ef]"
+                      className="h-4 w-4 accent-brand-600"
                     />
                     بررسی خودکار هر ۵ دقیقه
                   </label>
@@ -262,7 +262,7 @@ export default function ServiceStatusPage() {
             </div>
           )}
           {needsToken && config.baseUrl && (
-            <div className="rounded-2xl border border-[#e3e8f2] bg-white p-4">
+            <div className="rounded-2xl border border-line bg-white p-4">
               <label htmlFor="status-token" className="block text-sm font-medium text-slate-800">
                 توکن API برای بررسی
               </label>
@@ -275,7 +275,7 @@ export default function ServiceStatusPage() {
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
                   aria-describedby="status-token-help"
-                  className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[#8ca3ff] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#90a4ff]"
+                  className="min-w-0 flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-plum-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
                 />
               </div>
               <p id="status-token-help" className="mt-2 text-xs leading-6 text-slate-600">
@@ -298,7 +298,7 @@ export default function ServiceStatusPage() {
 
           {/* سرویس‌ها به تفکیک دسته */}
           {groups.map(([category, services]) => (
-            <section key={category} aria-labelledby={`cat-${category}`} className="overflow-hidden rounded-2xl border border-[#e3e8f2] bg-white">
+            <section key={category} aria-labelledby={`cat-${category}`} className="overflow-hidden rounded-2xl border border-line bg-white">
               <h2 id={`cat-${category}`} className="border-b border-slate-100 px-5 py-3 text-sm font-bold text-slate-800">
                 {category}
               </h2>
@@ -395,7 +395,7 @@ export default function ServiceStatusPage() {
 
           <p className="text-xs leading-6 text-slate-600">
             هر بررسی یک درخواست نمونه‌ی ثابت (مختصات تهران) به هر سرویس می‌فرستد؛ همان درخواستی که در{' '}
-            <Link href="/admin/service-tester" className="text-[#3048c9] underline-offset-2 hover:underline">
+            <Link href="/admin/service-tester" className="text-brand-700 underline-offset-2 hover:underline">
               تست سرویس‌ها
             </Link>{' '}
             ساخته می‌شود. پاسخ کندتر از {fa(SLOW_MS / 1000)} ثانیه «کند» حساب می‌شود. خطای توکن و محدودیت درخواست در درصد
