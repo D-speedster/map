@@ -25,7 +25,7 @@ export const TILE_METHODS = [
     label: 'Raster XYZ',
     shortLabel: 'XYZ',
     type: 'xyz',
-    template: '/shiveh/xyz/1.0.0/Shiveh:Shiveh@EPSG:3857@jpeg/{z}/{x}/{y}.jpeg/',
+    template: '/shiveh/xyz/1.0.0/Shiveh:Shiveh@EPSG:3857@png/{z}/{x}/{y}.png',
   },
   {
     id: 'vector-tms',
@@ -52,6 +52,11 @@ export const TILE_METHODS = [
     template: '/vector/mobile/1.0.0/Shiveh:Vector@EPSG:900913@pbf/{z}/{x}/{y}.pbf',
   },
 ];
+
+export function tehranSample(methodId) {
+  // TMS counts rows from the south, XYZ from the north.
+  return { z: '12', x: '2632', y: methodId.endsWith('-tms') ? '2483' : '1612' };
+}
 
 export const WMS_DEFAULTS = {
   srs: 'EPSG:3857',

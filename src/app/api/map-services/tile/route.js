@@ -3,6 +3,8 @@ import { errorResponse } from '@/lib/api-response';
 import { MAP_IR_TIMEOUT_MS } from '@/config/mapApi';
 import { extractSafeResponseHeaders, prepareMapIrProxyRequest } from '@/lib/map-proxy';
 import { validateAndBuildTileRequest } from '@/lib/tile-validation';
+import { getTileImagePayload } from '@/lib/tile-image';
+import { gridsetFallback, tileServiceError, vectorPreview } from '@/lib/tile-preview';
 
 const MAX_TILE_RESPONSE_BYTES = 5 * 1024 * 1024; // 5 MB
 const HEX_PREVIEW_BYTES = 256;
@@ -35,42 +37,39 @@ export async function POST(request) {
     );
   }
 
-  const targetUrl = `${baseUrl}${validation.resolvedPath}`;
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), MAP_IR_TIMEOUT_MS);
   const startedAt = Date.now();
 
   try {
-    const upstreamRes = await fetch(targetUrl, {
-      method: 'GET',
-      headers: {
-        'x-api-key': token,
-      },
-      signal: controller.signal,
-      cache: 'no-store',
-    });
+    const requestTile = async path => {
+      const response = await fetch(baseUrl + path, {
+        method: 'GET',
+        headers: { 'x-api-key': token },
+        signal: controller.signal,
+        cache: 'no-store',
+      });
+      if (Number(response.headers.get('content-length')) > MAX_TILE_RESPONSE_BYTES) {
+        await response.body?.cancel();
+        return null;
+      }
+      const buffer = Buffer.from(await response.arrayBuffer());
+      return buffer.length > MAX_TILE_RESPONSE_BYTES ? null : { response, buffer };
+    };
 
+    let result = await requestTile(validation.resolvedPath);
+    const alternate = result && gridsetFallback(validation.resolvedPath, result.buffer);
+    if (alternate) result = await requestTile(alternate);
+    if (!result) {
+      return errorResponse(
+        'حجم پاسخ دریافتی از سرویس بیش از حد مجاز (۵ مگابایت) است.',
+        ['response_too_large'],
+        413
+      );
+    }
+    const { response: upstreamRes, buffer } = result;
     const durationMs = Date.now() - startedAt;
-    const contentLengthHeader = Number(upstreamRes.headers.get('content-length') || 0);
-    if (contentLengthHeader > MAX_TILE_RESPONSE_BYTES) {
-      return errorResponse(
-        'حجم پاسخ دریافتی از سرویس بیش از حد مجاز (۵ مگابایت) است.',
-        ['response_too_large'],
-        413
-      );
-    }
-
-    const arrayBuffer = await upstreamRes.arrayBuffer();
-    const byteLength = arrayBuffer.byteLength;
-    if (byteLength > MAX_TILE_RESPONSE_BYTES) {
-      return errorResponse(
-        'حجم پاسخ دریافتی از سرویس بیش از حد مجاز (۵ مگابایت) است.',
-        ['response_too_large'],
-        413
-      );
-    }
-
-    const buffer = Buffer.from(arrayBuffer);
+    const byteLength = buffer.length;
     const contentType = (upstreamRes.headers.get('content-type') || '').toLowerCase();
     const responseHeaders = extractSafeResponseHeaders(upstreamRes.headers);
 
@@ -82,11 +81,17 @@ export async function POST(request) {
       contentType: upstreamRes.headers.get('content-type') || 'application/octet-stream',
       byteLength,
       headers: responseHeaders,
+      gridsetFallback: Boolean(alternate),
     };
 
-    if (contentType.startsWith('image/')) {
-      payload.responseKind = 'image';
-      payload.base64Data = buffer.toString('base64');
+    const serviceError = tileServiceError(buffer);
+    const image = !serviceError && getTileImagePayload(buffer, contentType);
+    if (serviceError) {
+      payload.ok = false;
+      payload.responseKind = 'text';
+      payload.textBody = serviceError.detail;
+    } else if (image) {
+      Object.assign(payload, image);
     } else if (
       contentType.includes('protobuf') ||
       contentType.includes('octet-stream') ||
@@ -99,6 +104,7 @@ export async function POST(request) {
     ) {
       const hex = buildHexPreview(buffer);
       payload.responseKind = 'protobuf';
+      if (upstreamRes.ok) payload.vectorPreview = vectorPreview(buffer);
       payload.hexPreview = hex.hexPreview;
       payload.hexTruncated = hex.hexTruncated;
     } else {
@@ -135,10 +141,10 @@ export async function POST(request) {
 
     return NextResponse.json(
       {
-        success: upstreamRes.ok,
-        message: upstreamRes.ok
+        success: payload.ok,
+        message: serviceError?.message || (payload.ok
           ? 'درخواست Tile با موفقیت انجام شد.'
-          : `سرویس با کد وضعیت ${upstreamRes.status} پاسخ داد.`,
+          : `سرویس با کد وضعیت ${upstreamRes.status} پاسخ داد.`),
         data: payload,
         errors: [],
       },

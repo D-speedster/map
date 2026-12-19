@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import VectorTilePreview from './VectorTilePreview';
 import Badge from '@/components/ui/Badge';
 import JsonTreeViewer from './JsonTreeViewer';
 import SearchResultsSummary from './SearchResultsSummary';
@@ -116,7 +117,7 @@ export default function ResponseViewer({
   const bodyTabLabel = isImage
     ? 'پیش‌نمایش تصویر'
     : isBinary
-    ? 'داده باینری (PBF / Hex)'
+    ? (responseData.vectorPreview ? 'کاشی برداری (PBF)' : 'داده باینری (PBF / Hex)')
     : isText
     ? 'پاسخ متنی'
     : 'Body (JSON)';
@@ -154,6 +155,12 @@ export default function ResponseViewer({
           )}
         </div>
       </div>
+
+      {responseData?.gridsetFallback && (
+        <p className="text-xs text-blue-700">
+          سرویس <bdi>EPSG:3857</bdi> را نپذیرفت. نتیجهٔ تلاش دوم با <bdi>EPSG:900913</bdi> نمایش داده می‌شود.
+        </p>
+      )}
 
       {/* Readable Error Banner */}
       {errorMessage && (
@@ -307,20 +314,21 @@ export default function ResponseViewer({
                   </span>
                   <span>حجم پاسخ: {formatByteSize(responseData?.byteLength)}</span>
                 </div>
+                {responseData.vectorPreview && <VectorTilePreview preview={responseData.vectorPreview} />}
                 {responseData?.hexPreview ? (
-                  <div className="space-y-1.5">
-                    <p className="text-[11px] text-gray-400">
+                  <details open={!responseData.vectorPreview} className="space-y-1.5">
+                    <summary className="cursor-pointer text-xs text-gray-400">
                       {responseData.hexTruncated
                         ? 'پیش‌نمایش هگز (۲۵۶ بایت اول):'
                         : 'پیش‌نمایش هگز کامل:'}
-                    </p>
+                    </summary>
                     <pre
                       dir="ltr"
                       className="text-xs font-mono text-amber-200 leading-relaxed whitespace-pre-wrap break-all bg-gray-950/60 p-3 rounded-lg border border-gray-800"
                     >
                       {responseData.hexPreview}
                     </pre>
-                  </div>
+                  </details>
                 ) : (
                   <p className="text-xs text-gray-400">داده باینری خالی دریافت شد.</p>
                 )}

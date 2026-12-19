@@ -5,6 +5,7 @@ import Button from '@/components/ui/Button';
 import {
   getTileMethodConfig,
   TILE_METHODS,
+  tehranSample,
   validateAndBuildTileRequest,
   WMS_DEFAULTS,
 } from '@/lib/tile-validation';
@@ -14,9 +15,13 @@ const VECTOR_METHODS = TILE_METHODS.filter((m) => m.group === 'Vector');
 
 export default function TileServiceForm({ loading, hasToken, onMethodChange, onSubmit }) {
   const [methodId, setMethodId] = useState('raster-tms');
-  const [z, setZ] = useState('');
-  const [x, setX] = useState('');
-  const [y, setY] = useState('');
+  const [coords, setCoords] = useState({ z: '', x: '', y: '' });
+  const [useSample, setUseSample] = useState(false);
+  const { z, x, y } = useSample ? tehranSample(methodId) : coords;
+  const changeCoord = (key, value) => {
+    setCoords({ z, x, y, [key]: value });
+    setUseSample(false);
+  };
   const [wmsFields, setWmsFields] = useState({ ...WMS_DEFAULTS });
   const [errors, setErrors] = useState({});
 
@@ -28,6 +33,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
     parsedZ !== null && parsedZ >= 0 && parsedZ <= 20 ? Math.pow(2, parsedZ) : null;
 
   const handleSelectMethod = (nextId) => {
+    if (nextId === 'vector-mobile') setUseSample(false);
     setMethodId(nextId);
     setErrors({});
     onMethodChange?.(getTileMethodConfig(nextId));
@@ -41,9 +47,8 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
   };
 
   const handleReset = () => {
-    setZ('');
-    setX('');
-    setY('');
+    setCoords({ z: '', x: '', y: '' });
+    setUseSample(false);
     setWmsFields({ ...WMS_DEFAULTS });
     setErrors({});
   };
@@ -192,7 +197,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 dir="ltr"
                 value={z}
                 onChange={(e) => {
-                  setZ(e.target.value);
+                  changeCoord('z', e.target.value);
                   if (errors.z || errors.x || errors.y) {
                     setErrors((prev) => ({ ...prev, z: undefined, x: undefined, y: undefined }));
                   }
@@ -218,7 +223,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 dir="ltr"
                 value={x}
                 onChange={(e) => {
-                  setX(e.target.value);
+                  changeCoord('x', e.target.value);
                   if (errors.x) setErrors((prev) => ({ ...prev, x: undefined }));
                 }}
                 placeholder={maxTileIndex ? `0 - ${maxTileIndex - 1}` : '0+'}
@@ -242,7 +247,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 dir="ltr"
                 value={y}
                 onChange={(e) => {
-                  setY(e.target.value);
+                  changeCoord('y', e.target.value);
                   if (errors.y) setErrors((prev) => ({ ...prev, y: undefined }));
                 }}
                 placeholder={maxTileIndex ? `0 - ${maxTileIndex - 1}` : '0+'}
@@ -254,6 +259,15 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
             </div>
           </div>
 
+          {methodId !== 'vector-mobile' && (
+            <button type="button" className="text-xs text-blue-700 hover:underline" disabled={loading}
+              onClick={() => {
+                setUseSample(true);
+                setErrors({});
+              }}>
+              نمونهٔ مرکز تهران
+            </button>
+          )}
           <p className="text-[11px] text-gray-500" dir="ltr">
             {maxTileIndex
               ? `Valid range for z=${parsedZ}: 0 <= x, y < ${maxTileIndex}`
