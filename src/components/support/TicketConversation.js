@@ -2,27 +2,19 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
-import { LIMITS, TICKET_CATEGORIES, TICKET_CHANNELS, TICKET_STATUSES, formatDateTime } from '@/lib/tickets';
+import { LIMITS, TICKET_STATUSES, formatDateTime } from '@/lib/tickets';
 import { Avatar, PriorityPill, SlaPill, StatusPill, api, fa, focusRing, requesterLabel } from './shared';
 
 const MODES = {
   staff: {
     label: 'پاسخ به مشتری',
-    placeholder: 'پاسخی که برای مشتری فرستاده‌اید یا می‌فرستید…',
+    placeholder: 'متن پاسخ…',
     submit: 'ثبت پاسخ',
-    auto: 'منتظر مشتری',
-  },
-  customer: {
-    label: 'ثبت پیام مشتری',
-    placeholder: 'پیامی که مشتری از تلفن، ایمیل یا پیام‌رسان فرستاده است…',
-    submit: 'ثبت پیام مشتری',
-    auto: 'باز',
   },
   note: {
     label: 'یادداشت داخلی',
-    placeholder: 'یادداشت برای همکاران؛ برای مشتری فرستاده نمی‌شود…',
+    placeholder: 'فقط همکاران این یادداشت را می‌بینند…',
     submit: 'ثبت یادداشت',
-    auto: 'بدون تغییر',
   },
 };
 
@@ -124,7 +116,7 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
     try {
       const json = await api(`/api/support/tickets/${ticket.number}/messages`, {
         method: 'POST',
-        body: { kind: mode, body: draft, status: nextStatus || null },
+        body: { kind: mode, body: draft, status: mode === 'staff' ? nextStatus || null : null },
       });
       setDrafts((d) => ({ ...d, [draftKey]: '' }));
       setNextStatus('');
@@ -145,9 +137,9 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
     groups[groups.length - 1].items.push(m);
   }
 
-  const mode_ = MODES[mode];
+  const currentMode = MODES[mode];
   return (
-    <section aria-labelledby={`${id}-title`} className="flex min-h-[70dvh] min-w-0 flex-col rounded-2xl border border-line bg-white xl:h-[calc(100dvh-235px)] xl:min-h-0">
+    <section aria-labelledby={`${id}-title`} className="flex min-h-[70dvh] min-w-0 flex-col rounded-2xl border border-line bg-white xl:h-[calc(100dvh-175px)] xl:min-h-0">
       <header className="border-b border-slate-100 px-5 py-4">
         <div className="mb-2 flex items-center gap-2 xl:hidden">
           <button onClick={onBack} className={`rounded-md px-1.5 py-1 text-sm text-brand-700 hover:bg-brand-100 ${focusRing}`}>
@@ -163,10 +155,6 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
               <bdi className="font-medium">#{fa(ticket.number)}</bdi>
               <span aria-hidden="true">·</span>
               <span>{requesterLabel(ticket)}</span>
-              <span aria-hidden="true">·</span>
-              <span>{TICKET_CATEGORIES[ticket.category]}</span>
-              <span aria-hidden="true">·</span>
-              <span>از طریق {TICKET_CHANNELS[ticket.channel]}</span>
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-1.5">
               <StatusPill status={ticket.status} />
@@ -187,10 +175,11 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
               ))}
             <button
               onClick={onToggleDetails}
+              aria-haspopup="dialog"
               aria-expanded={detailsOpen}
-              className={`rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 2xl:hidden ${focusRing}`}
+              className={`rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 ${focusRing}`}
             >
-              {detailsOpen ? 'بستن جزئیات' : 'جزئیات و مشتری'}
+              جزئیات
             </button>
           </div>
         </div>
@@ -217,13 +206,12 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
 
       {canWrite ? (
         <form onSubmit={send} className={`border-t px-4 py-3 sm:px-5 ${mode === 'note' ? 'border-amber-200 bg-amber-50/60' : 'border-slate-100'}`}>
-          <div role="radiogroup" aria-label="نوع پیام" className="mb-2 flex flex-wrap gap-1">
+          <div role="group" aria-label="نوع پیام" className="mb-2 flex flex-wrap gap-1">
             {Object.entries(MODES).map(([key, m]) => (
               <button
                 key={key}
                 type="button"
-                role="radio"
-                aria-checked={mode === key}
+                aria-pressed={mode === key}
                 onClick={() => setMode(key)}
                 className={`rounded-lg px-3 py-1.5 text-xs transition-colors ${focusRing} ${
                   mode === key
@@ -238,16 +226,16 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
             ))}
           </div>
           <label htmlFor={`${id}-text`} className="sr-only">
-            {mode_.label}
+            {currentMode.label}
           </label>
           <textarea
             id={`${id}-text`}
             ref={textRef}
-            rows={3}
+            rows={2}
             dir="auto"
             maxLength={LIMITS.body}
             value={draft}
-            placeholder={mode_.placeholder}
+            placeholder={currentMode.placeholder}
             onChange={(e) => setDrafts((d) => ({ ...d, [draftKey]: e.target.value }))}
             onKeyDown={(e) => {
               if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') send();
@@ -256,37 +244,36 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
             className="w-full resize-y rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm leading-7 placeholder:text-slate-400 focus:border-plum-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
           />
           <div className="mt-2 flex flex-wrap items-center gap-2">
-            <label className="flex items-center gap-2 text-xs text-slate-600">
-              وضعیت بعد از ثبت
-              <select
-                value={nextStatus}
-                onChange={(e) => setNextStatus(e.target.value)}
-                className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
-              >
-                <option value="">خودکار ({mode_.auto})</option>
-                {Object.entries(TICKET_STATUSES).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <span id={`${id}-hint`} className="text-[11px] text-slate-500">
+            {mode === 'staff' && (
+              <label className="flex items-center gap-2 text-xs text-slate-600">
+                <span className="sr-only">وضعیت بعد از ثبت</span>
+                <select
+                  value={nextStatus}
+                  onChange={(e) => setNextStatus(e.target.value)}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400"
+                >
+                  <option value="">پس از پاسخ، منتظر مشتری</option>
+                  {Object.entries(TICKET_STATUSES).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <span id={`${id}-hint`} className="sr-only">
               <kbd className="rounded border border-slate-300 bg-white px-1 font-sans" dir="ltr">
                 Ctrl + Enter
               </kbd>{' '}
               برای ثبت
             </span>
             <span className="mr-auto text-[11px] text-slate-500" dir="ltr">
-              {fa(draft.length)} / {fa(LIMITS.body)}
+              {draft.length >= LIMITS.body * 0.9 && `${fa(draft.length)} / ${fa(LIMITS.body)}`}
             </span>
             <Button type="submit" size="sm" loading={sending} disabled={!draft.trim()}>
-              {mode_.submit}
+              {currentMode.submit}
             </Button>
           </div>
-          {closed && mode === 'customer' && !nextStatus && (
-            <p className="mt-2 text-xs text-slate-600">با ثبت پیام مشتری، تیکت دوباره باز می‌شود.</p>
-          )}
           {error && (
             <p role="alert" className="mt-2 text-xs text-red-700">
               {error}

@@ -14,11 +14,11 @@ const DEFAULT_FILTERS = { view: 'active', q: '', assignee: '', priority: '', cat
 const POLL_MS = 45000;
 
 const KPIS = [
-  { key: 'active', label: 'تیکت‌های فعال', hint: 'باز، در حال بررسی یا منتظر مشتری', apply: { view: 'active', assignee: '', priority: '' } },
-  { key: 'unassigned', label: 'بدون مسئول', hint: 'تیکت فعالی که کسی برنداشته', apply: { view: 'active', assignee: 'none', priority: '' } },
-  { key: 'overdue', label: 'عقب از مهلت پاسخ', hint: 'مهلت اولین پاسخ گذشته است', apply: { view: 'overdue', assignee: '', priority: '' }, alert: true },
-  { key: 'urgent', label: 'فوری', hint: 'تیکت فعال با اولویت فوری', apply: { view: 'active', assignee: '', priority: 'urgent' }, alert: true },
-  { key: 'mine', label: 'تیکت‌های من', hint: 'تیکت فعالی که مسئولش شما هستید', apply: { view: 'active', assignee: 'me', priority: '' } },
+  { key: 'active', label: 'فعال', apply: { view: 'active', assignee: '', priority: '' } },
+  { key: 'unassigned', label: 'بدون مسئول', apply: { view: 'active', assignee: 'none', priority: '' } },
+  { key: 'overdue', label: 'مهلت گذشته', apply: { view: 'overdue', assignee: '', priority: '' }, alert: true },
+  { key: 'urgent', label: 'فوری', apply: { view: 'active', assignee: '', priority: 'urgent' }, alert: true },
+  { key: 'mine', label: 'تیکت‌های من', apply: { view: 'active', assignee: 'me', priority: '' } },
 ];
 
 function isKpiActive(kpi, filters) {
@@ -123,6 +123,7 @@ function SupportInbox() {
   // همگام با نشانی صفحه (دکمه‌ی بازگشت مرورگر و لینک تیکت‌های دیگر)
   useEffect(() => {
     if (urlTicket && urlTicket !== selected) {
+      setDetailsOpen(false);
       setSelected(urlTicket);
       setMobileView('ticket');
     }
@@ -182,6 +183,7 @@ function SupportInbox() {
 
   const patch = async (data) => {
     if (!ticket) return;
+    setTicketError('');
     setSaving(true);
     try {
       const json = await api(`/api/support/tickets/${ticket.number}`, { method: 'PATCH', body: data });
@@ -212,8 +214,32 @@ function SupportInbox() {
         {announce}
       </p>
 
-      <div className={`mb-4 flex flex-wrap items-center justify-between gap-3 ${mobileView === 'ticket' ? 'hidden xl:flex' : ''}`}>
-        <p className="text-sm text-slate-600">درخواست‌های پشتیبانی مشتریان، پاسخ‌ها و یادداشت‌های تیم در یک جا.</p>
+      <div className={`mb-4 flex-wrap items-center justify-between gap-3 ${mobileView === 'ticket' ? 'hidden xl:flex' : 'flex'}`}>
+        <div role="group" aria-label="دسترسی سریع به تیکت‌ها" className="flex flex-wrap gap-1.5">
+          {KPIS.map((kpi) => {
+            const value = counts?.[kpi.key];
+            const pressed = isKpiActive(kpi, filters);
+            const alert = kpi.alert && value > 0;
+            return (
+              <button
+                key={kpi.key}
+                aria-pressed={pressed}
+                onClick={() => {
+                  setFilters((f) => ({ ...f, ...kpi.apply }));
+                  setMobileView('list');
+                }}
+                className={`inline-flex items-center gap-2 rounded-lg border px-3 py-2 text-xs transition-colors ${focusRing} ${
+                  pressed ? 'border-brand-600 bg-brand-100 text-brand-700 font-semibold' : 'border-line bg-white hover:border-brand-200'
+                }`}
+              >
+                {kpi.label}
+                <span className={`rounded-md px-1.5 py-0.5 font-semibold ${alert ? 'bg-red-50 text-red-700' : 'bg-slate-50 text-slate-700'}`}>
+                  {value == null ? '—' : fa(value)}
+                </span>
+              </button>
+            );
+          })}
+        </div>
         {canWrite && (
           <Button onClick={() => setNewOpen(true)}>
             <span aria-hidden="true" className="ml-1 text-lg leading-none">
@@ -224,41 +250,13 @@ function SupportInbox() {
         )}
       </div>
 
-      <div className={`mb-4 grid grid-cols-3 gap-2 sm:gap-3 lg:grid-cols-5 ${mobileView === 'ticket' ? 'hidden xl:grid' : ''}`}>
-        {KPIS.map((kpi) => {
-          const value = counts?.[kpi.key];
-          const pressed = isKpiActive(kpi, filters);
-          const alert = kpi.alert && value > 0;
-          return (
-            <button
-              key={kpi.key}
-              aria-pressed={pressed}
-              onClick={() => {
-                setFilters((f) => ({ ...f, ...kpi.apply, q: '' }));
-                setMobileView('list');
-              }}
-              className={`rounded-2xl border px-3 py-2.5 text-right transition-colors sm:px-4 sm:py-3 ${focusRing} ${
-                pressed ? 'border-brand-600 bg-brand-100' : 'border-line bg-white hover:border-brand-200'
-              }`}
-            >
-              <span className="block text-[11px] leading-5 text-slate-600 sm:text-xs">{kpi.label}</span>
-              <span className={`mt-0.5 block text-xl font-bold sm:text-2xl ${alert ? 'text-red-600' : 'text-slate-900'}`}>
-                {value == null ? '—' : fa(value)}
-              </span>
-              <span className="hidden text-[11px] text-slate-500 2xl:block">{kpi.hint}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="grid gap-4 xl:grid-cols-[340px_minmax(0,1fr)] 2xl:grid-cols-[360px_minmax(0,1fr)_320px]">
+      <div className="grid gap-4 xl:grid-cols-[350px_minmax(0,1fr)]">
         <TicketList
           tickets={list.tickets}
           counts={counts}
           filters={filters}
-          setFilters={(fn) => {
-            setFilters(fn);
-          }}
+          setFilters={setFilters}
+          onReset={() => setFilters(DEFAULT_FILTERS)}
           selectedNumber={selected}
           onSelect={select}
           loading={listLoading}
@@ -269,7 +267,7 @@ function SupportInbox() {
           hidden={mobileView === 'ticket'}
         />
 
-        <div className={`min-w-0 space-y-4 2xl:contents ${mobileView === 'list' ? 'hidden xl:block' : ''}`}>
+        <div className={`min-w-0 ${mobileView === 'list' ? 'hidden xl:block' : ''}`}>
           {ticket ? (
             <>
               <TicketConversation
@@ -281,14 +279,14 @@ function SupportInbox() {
                   setMobileView('list');
                   router.replace('/admin/support', { scroll: false });
                 }}
-                onToggleDetails={() => setDetailsOpen((v) => !v)}
+                onToggleDetails={() => setDetailsOpen(true)}
                 detailsOpen={detailsOpen}
                 headingRef={headingRef}
               />
-              <TicketDetails ticket={ticket} meta={meta} canWrite={canWrite} onPatch={patch} saving={saving} open={detailsOpen} />
+              <TicketDetails ticket={ticket} meta={meta} canWrite={canWrite} onPatch={patch} saving={saving} error={ticketError} open={detailsOpen} onClose={() => setDetailsOpen(false)} />
             </>
           ) : (
-            <div className="grid min-h-[50dvh] place-items-center rounded-2xl border border-dashed border-brand-200 bg-white p-8 text-center xl:h-[calc(100dvh-235px)] 2xl:col-span-2">
+            <div className="grid min-h-[50dvh] place-items-center rounded-2xl border border-dashed border-brand-200 bg-white p-8 text-center xl:h-[calc(100dvh-175px)]">
               <div className="max-w-sm space-y-3">
                 {ticketError ? (
                   <p role="alert" className="text-sm text-red-700">
@@ -297,10 +295,6 @@ function SupportInbox() {
                 ) : counts && counts.all === 0 ? (
                   <>
                     <p className="font-semibold text-slate-800">هنوز تیکتی ثبت نشده است</p>
-                    <p className="text-sm text-slate-600">
-                      درخواست‌هایی را که مشتریان از تلفن، ایمیل یا پیام‌رسان می‌فرستند اینجا ثبت کنید تا پیگیری، پاسخ و مهلت آن‌ها در یک جا باشد.
-                    </p>
-                    {canWrite && <Button onClick={() => setNewOpen(true)}>ثبت اولین تیکت</Button>}
                   </>
                 ) : (
                   <p className="text-sm text-slate-600">برای دیدن گفت‌وگو، یک تیکت را از فهرست انتخاب کنید.</p>
@@ -330,7 +324,7 @@ function SupportInbox() {
 
 export default function SupportPage() {
   return (
-    <AdminLayout title="پشتیبانی و تیکت‌ها">
+    <AdminLayout title="پشتیبانی">
       <Suspense fallback={<p className="py-10 text-center text-sm text-slate-500">در حال بارگذاری…</p>}>
         <SupportInbox />
       </Suspense>

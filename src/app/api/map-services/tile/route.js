@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { errorResponse } from '@/lib/api-response';
 import { MAP_IR_TIMEOUT_MS } from '@/config/mapApi';
 import { extractSafeResponseHeaders, prepareMapIrProxyRequest } from '@/lib/map-proxy';
-import { validateAndBuildTileRequest } from '@/lib/tile-validation';
+import { tileLocation, validateAndBuildTileRequest } from '@/lib/tile-validation';
 import { getTileImagePayload } from '@/lib/tile-image';
 import { gridsetFallback, tileServiceError, vectorPreview } from '@/lib/tile-preview';
 
@@ -82,6 +82,7 @@ export async function POST(request) {
       byteLength,
       headers: responseHeaders,
       gridsetFallback: Boolean(alternate),
+      tileLocation: tileLocation(params),
     };
 
     const serviceError = tileServiceError(buffer);

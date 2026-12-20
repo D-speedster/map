@@ -5,6 +5,7 @@ import { useSession } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { canAccess } from '@/lib/access';
+import { acceptManualInput } from '@/lib/manual-input';
 
 const paths = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
@@ -49,6 +50,9 @@ export default function Sidebar({ isOpen, onClose, onOpen }) {
   const [query, setQuery] = useState('');
   const search = useRef(null);
   useEffect(() => {
+    setQuery('');
+  }, [pathname]);
+  useEffect(() => {
     const handleKey = (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -70,18 +74,22 @@ export default function Sidebar({ isOpen, onClose, onOpen }) {
   return <>
     {isOpen && <button aria-label="بستن منو" className="fixed inset-0 bg-slate-950/40 z-30 lg:hidden" onClick={onClose} />}
     <aside className={'panel-sidebar fixed lg:static inset-y-0 right-0 z-40 lg:flex flex-col shrink-0 ' + (isOpen ? 'flex' : 'hidden')}>
-      <div className="flex items-center justify-between px-2 mb-3">
-        <Link href="/admin" className="rounded-md"><img src="/map-logo.svg" alt="مپ، صفحه‌ی داشبورد" width="102" height="36" /></Link>
-        <span className="hidden lg:block text-[11px] text-slate-500">ادمین</span>
-        <button type="button" onClick={onClose} aria-label="بستن منو" className="lg:hidden w-7 h-7 text-xl">×</button>
+      <div className="sidebar-brand relative flex shrink-0 items-center justify-center mb-3">
+        <Link href="/admin" className="relative rounded-md"><img src="/map-logo.svg" alt="مپ، صفحه‌ی داشبورد" width="102" height="36" /></Link>
+        <button type="button" onClick={onClose} aria-label="بستن منو" className="absolute left-2 lg:hidden w-7 h-7 text-xl">×</button>
       </div>
-      <label className="flex items-center px-3 rounded-lg bg-slate-100 mb-3">
-        <input ref={search} value={query} onChange={(e) => setQuery(e.target.value)}
+      <form role="search" autoComplete="off" onSubmit={(e) => e.preventDefault()}
+        className="flex items-center px-3 rounded-lg bg-slate-100 mb-3">
+        <input ref={search} type="search" name="admin-menu-search" autoComplete="off" spellCheck={false}
+          value={query} onChange={(e) => {
+            const input = e.currentTarget;
+            if (acceptManualInput(input, query)) setQuery(input.value);
+          }}
           className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-900 placeholder:text-slate-500 outline-none"
           aria-label="جست‌وجو در منو" placeholder="جست‌وجو در منو..." />
         <kbd dir="ltr" className="text-[11px] text-slate-500">Ctrl K</kbd>
-      </label>
-      <nav className="panel-sidebar-nav min-h-0 flex-1 overflow-y-auto" aria-label="منوی مدیریت">
+      </form>
+      <nav className="panel-sidebar-nav min-h-0 flex-1" aria-label="منوی مدیریت">
         {!groups.length && <p className="text-xs p-2">گزینه‌ای پیدا نشد</p>}
         {groups.map(([title, items]) => <section key={title} aria-label={title || undefined}>
           {items.map(([label, icon, href, module, mode]) => {

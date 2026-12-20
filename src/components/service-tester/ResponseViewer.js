@@ -20,6 +20,19 @@ function formatByteSize(bytes) {
   return `${kb} کیلوبایت (${bytes} بایت)`;
 }
 
+function isSolidTile(image) {
+  const { naturalWidth: width, naturalHeight: height } = image;
+  if (!width || !height || width * height > 1024 * 1024) return false;
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext('2d');
+  if (!context) return false;
+  context.drawImage(image, 0, 0);
+  const pixels = new Uint32Array(context.getImageData(0, 0, width, height).data.buffer);
+  return pixels.every(pixel => pixel === pixels[0]);
+}
+
 export default function ResponseViewer({
   responseData,
   errorMessage,
@@ -156,6 +169,13 @@ export default function ResponseViewer({
         </div>
       </div>
 
+      {responseData?.tileLocation && (
+        <div className="text-xs text-slate-600 flex gap-2 flex-wrap">
+          <span>کاشی دریافت‌شده</span>
+          <bdi dir="ltr">{responseData.tileLocation.label} · Z/X/Y = {responseData.tileLocation.z}/{responseData.tileLocation.x}/{responseData.tileLocation.y}</bdi>
+          <bdi dir="ltr">({responseData.tileLocation.lat.toFixed(4)}, {responseData.tileLocation.lon.toFixed(4)})</bdi>
+        </div>
+      )}
       {responseData?.gridsetFallback && (
         <p className="text-xs text-brand-700">
           سرویس <bdi>EPSG:3857</bdi> را نپذیرفت. نتیجهٔ تلاش دوم با <bdi>EPSG:900913</bdi> نمایش داده می‌شود.
@@ -289,6 +309,7 @@ export default function ResponseViewer({
                         setImageDimensions({
                           width: e.currentTarget.naturalWidth,
                           height: e.currentTarget.naturalHeight,
+                          solid: responseData.tileLocation && isSolidTile(e.currentTarget),
                         })
                       }
                       className="max-w-full max-h-[300px] rounded object-contain bg-white"
@@ -296,6 +317,11 @@ export default function ResponseViewer({
                   </div>
                 ) : (
                   <p className="text-xs text-red-300">خطا در ساخت پیش‌نمایش تصویر.</p>
+                )}
+                {imageDimensions?.solid && (
+                  <p className="text-xs text-amber-200 leading-6 text-center" dir="rtl">
+                    خود تصویر دریافتی تک‌رنگ است. برای مقایسه، «نمونهٔ مرکز تهران» را در روش Raster XYZ ارسال کنید.
+                  </p>
                 )}
                 <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-gray-300">
                   <span>حجم: {formatByteSize(responseData?.byteLength)}</span>

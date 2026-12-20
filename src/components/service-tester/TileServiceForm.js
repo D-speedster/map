@@ -6,6 +6,7 @@ import {
   getTileMethodConfig,
   TILE_METHODS,
   tehranSample,
+  tileLocation,
   validateAndBuildTileRequest,
   WMS_DEFAULTS,
 } from '@/lib/tile-validation';
@@ -25,6 +26,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
   const [wmsFields, setWmsFields] = useState({ ...WMS_DEFAULTS });
   const [errors, setErrors] = useState({});
 
+  const location = tileLocation({ methodId, z, x, y });
   const currentMethod = getTileMethodConfig(methodId);
   const isWms = currentMethod?.type === 'wms';
 
@@ -87,6 +89,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 <button
                   key={m.id}
                   type="button"
+                  disabled={loading}
                   onClick={() => handleSelectMethod(m.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     methodId === m.id
@@ -108,6 +111,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 <button
                   key={m.id}
                   type="button"
+                  disabled={loading}
                   onClick={() => handleSelectMethod(m.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     methodId === m.id
@@ -259,6 +263,18 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
             </div>
           </div>
 
+          {location && (
+            <div className="text-xs leading-6 text-slate-600 rounded-lg bg-slate-50 p-2">
+              مرکز تقریبی کاشی (عرض، طول) <bdi dir="ltr">{location.lat.toFixed(4)}, {location.lon.toFixed(4)}</bdi>
+              {location.lat < 0 && <span className="block text-amber-700">این کاشی در نیمکرهٔ جنوبی است. اگر دنبال ایران هستید، مقدار Y را بررسی کنید.</span>}
+              {location.y !== location.oppositeY && (
+                <button type="button" className="block text-brand-700 hover:underline" disabled={loading}
+                  onClick={() => changeCoord('y', String(location.oppositeY))}>
+                  تبدیل Y از {methodId.endsWith('-tms') ? 'XYZ به TMS' : 'TMS به XYZ'} ({location.oppositeY})
+                </button>
+              )}
+            </div>
+          )}
           {methodId !== 'vector-mobile' && (
             <button type="button" className="text-xs text-brand-700 hover:underline" disabled={loading}
               onClick={() => {

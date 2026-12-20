@@ -144,48 +144,15 @@ export default function NewTicketDialog({ open, onClose, onCreated, meta, initia
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block">
-              <span className="mb-1.5 block font-medium text-slate-700">دسته‌بندی</span>
-              <select value={form.category} onChange={set('category')} className={fieldClass}>
-                {Object.entries(TICKET_CATEGORIES).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block font-medium text-slate-700">اولویت</span>
-              <select value={form.priority} onChange={set('priority')} className={fieldClass}>
-                {Object.entries(TICKET_PRIORITIES).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v.label} (پاسخ تا {fa(v.responseHours)} ساعت)
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="mb-1.5 block font-medium text-slate-700">کانال دریافت</span>
-              <select value={form.channel} onChange={set('channel')} className={fieldClass}>
-                {Object.entries(TICKET_CHANNELS).map(([k, v]) => (
-                  <option key={k} value={k}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-
           <div>
             <label htmlFor="new-ticket-message" className="mb-1.5 block font-medium text-slate-700">
-              متن درخواست مشتری <span className="text-red-600" aria-hidden="true">*</span>
+              شرح درخواست <span className="text-red-600" aria-hidden="true">*</span>
             </label>
             <textarea
               id="new-ticket-message"
               aria-describedby="new-ticket-message-count"
               required
-              rows={5}
+              rows={4}
               maxLength={LIMITS.body}
               value={form.message}
               onChange={set('message')}
@@ -197,18 +164,55 @@ export default function NewTicketDialog({ open, onClose, onCreated, meta, initia
             </span>
           </div>
 
-          <label className="block">
-            <span className="mb-1.5 block font-medium text-slate-700">مسئول</span>
-            <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} className={fieldClass}>
-              <option value="">بدون مسئول</option>
-              {(meta?.assignees || []).map((u) => (
-                <option key={u.id} value={u.id}>
-                  {u.fullName}
-                  {u.id === meta?.me?.id ? ' (من)' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+          <details className="rounded-xl border border-line p-3" key={String(open)}>
+            <summary className="cursor-pointer text-xs leading-6 text-brand-700">
+              تنظیمات تیکت · {TICKET_CATEGORIES[form.category]} · {TICKET_PRIORITIES[form.priority].label} · {TICKET_CHANNELS[form.channel]} · {meta?.assignees?.find(u => u.id === assigneeId)?.fullName || 'بدون مسئول'}
+            </summary>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <label className="block">
+                <span className="mb-1.5 block font-medium text-slate-700">دسته‌بندی</span>
+                <select value={form.category} onChange={set('category')} className={fieldClass}>
+                  {Object.entries(TICKET_CATEGORIES).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block font-medium text-slate-700">اولویت</span>
+                <select value={form.priority} onChange={set('priority')} className={fieldClass}>
+                  {Object.entries(TICKET_PRIORITIES).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v.label} (پاسخ تا {fa(v.responseHours)} ساعت)
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block font-medium text-slate-700">کانال دریافت</span>
+                <select value={form.channel} onChange={set('channel')} className={fieldClass}>
+                  {Object.entries(TICKET_CHANNELS).map(([k, v]) => (
+                    <option key={k} value={k}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block font-medium text-slate-700">مسئول</span>
+                <select value={assigneeId} onChange={(e) => setAssigneeId(e.target.value)} className={fieldClass}>
+                  <option value="">بدون مسئول</option>
+                  {(meta?.assignees || []).map((u) => (
+                    <option key={u.id} value={u.id}>
+                      {u.fullName}
+                      {u.id === meta?.me?.id ? ' (من)' : ''}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </details>
 
           {error && (
             <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700">

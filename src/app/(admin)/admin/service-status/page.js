@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import Button from '@/components/ui/Button';
+import ApiTokenInput from '@/components/ui/ApiTokenInput';
 import { OUTCOME_META, SLOW_MS } from '@/lib/service-status';
 import { timeAgo, formatDateTime } from '@/lib/tickets';
 
@@ -112,7 +113,7 @@ export default function ServiceStatusPage() {
         const json = await api('/api/service-status/run', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: token || undefined, auto: isAuto }),
+          body: JSON.stringify({ token: isAuto ? undefined : token || undefined, auto: isAuto }),
         });
         setData(json.data);
         setError(null);
@@ -267,11 +268,8 @@ export default function ServiceStatusPage() {
                 توکن API برای بررسی
               </label>
               <div className="mt-2 flex flex-wrap gap-2">
-                <input
+                <ApiTokenInput
                   id="status-token"
-                  type="password"
-                  autoComplete="off"
-                  dir="ltr"
                   value={token}
                   onChange={(e) => setToken(e.target.value)}
                   aria-describedby="status-token-help"

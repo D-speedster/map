@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { gzipSync } from 'node:zlib';
 import { gridsetFallback, tileServiceError, vectorPreview } from '@/lib/tile-preview';
-import { tehranSample, validateAndBuildTileRequest } from '@/lib/tile-validation';
+import { tehranSample, tileLocation, validateAndBuildTileRequest } from '@/lib/tile-validation';
 
 const tile = Buffer.from('1a400a146d617069722d77617465725f706f6c79676f6e73121908df01120200001803220e0919191ab4400000b440b340000f1a03464944220330bc032880207802', 'hex');
 
@@ -50,4 +50,19 @@ test('خطای ارتباط GeoServer و رد مسیر از دادهٔ کاشی 
   assert.equal(tileServiceError(Buffer.from(mismatch)).detail, mismatch);
   assert.equal(tileServiceError(tile), null);
   assert.equal(tileServiceError(Buffer.from('{"status":400}')), null);
+});
+
+test('مرکز تهران در هر دو روش یکسان است و جابه‌جایی ردیف نیمکره را عوض می‌کند', () => {
+  const xyz = tileLocation({ methodId: 'raster-xyz', ...tehranSample('raster-xyz') });
+  const tms = tileLocation({ methodId: 'raster-tms', ...tehranSample('raster-tms') });
+  assert.equal(xyz.lat, tms.lat);
+  assert.equal(xyz.lon, tms.lon);
+  assert.equal(xyz.lat.toFixed(4), '35.7108');
+  assert.equal(xyz.lon.toFixed(4), '51.3721');
+  assert.equal(xyz.oppositeY, tms.y);
+  const wrong = tileLocation({ methodId: 'raster-xyz', ...tehranSample('raster-tms') });
+  assert.equal(wrong.lat, -xyz.lat);
+  assert.equal(wrong.oppositeY, xyz.y);
+  assert.equal(tileLocation({ methodId: 'vector-mobile', ...tehranSample('raster-xyz') }), null);
+  assert.equal(tileLocation({ methodId: 'raster-tms', z: '', x: '', y: '' }), null);
 });

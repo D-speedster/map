@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Button from '@/components/ui/Button';
+import ApiTokenInput from '@/components/ui/ApiTokenInput';
 
 export default function TokenGate({ initialToken = '', onConfirm }) {
   const [tokenInput, setTokenInput] = useState(initialToken);
@@ -49,18 +50,15 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
               <span className="text-red-500 mr-1">*</span>
             </label>
             <div className="relative flex items-center">
-              <input
+              <ApiTokenInput
                 id="map-api-token"
-                type={showToken ? 'text' : 'password'}
+                visible={showToken}
                 value={tokenInput}
                 onChange={(e) => {
                   setTokenInput(e.target.value);
                   if (error) setError('');
                 }}
                 placeholder="توکن کاربر را اینجا وارد کنید..."
-                autoComplete="off"
-                spellCheck={false}
-                dir="ltr"
                 className={`w-full pl-20 pr-3 py-2.5 rounded-lg border text-sm font-mono transition-colors focus:outline-none focus:ring-2 focus:ring-plum-400 focus:border-transparent ${
                   error ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
                 }`}

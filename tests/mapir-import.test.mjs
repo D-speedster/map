@@ -105,7 +105,8 @@ test('ورود اول روی CRM خالی: ساخت مشتری، پلن و اش�
   // 5004: مشتری ناموجود ، 5005: تاریخ نامعتبر
   assert.equal(plan.summary.subscriptions.created, 3);
   assert.equal(plan.summary.subscriptions.skipped, 2);
-  assert.equal(plan.summary.subscriptions.scheduledIgnored, 1);
+  assert.equal(plan.summary.subscriptions.scheduledIgnored, 0);
+  assert.equal(plan.summary.subscriptions.renewed, 1);
   assert.equal(plan.issues.errorCount, 2);
 
   // پلن 9 فقط در ردیفِ ردشده (تاریخ نامعتبر) آمده، پس ساخته نمی‌شود
@@ -113,7 +114,8 @@ test('ورود اول روی CRM خالی: ساخت مشتری، پلن و اش�
   assert.ok(!plan.ops.plansCreate.some((p) => p.sourceId === '9'));
 
   const sub = plan.ops.subsCreate.find((s) => s.sourceId === '5002');
-  assert.equal(sub.durationDays, 730);
+  assert.equal(sub.durationDays, 1095);
+  assert.equal(sub.endDate.toISOString(), '2028-01-10T05:30:00.000Z');
   assert.equal(plan.ops.activities.length, 3);
 });
 
@@ -323,4 +325,41 @@ test('پلن‌های بدون اشتراک به‌طور پیش‌فرض ساخ
   const again = buildImportPlan(parsed, snap, { timezone: 'tehran' });
   assert.equal(again.summary.plans.unusedSkipped, 0);
   assert.ok(again.ops.plansUpdate.some((u) => u.id === 'p3'));
+});
+
+test('تمدید پیوسته فقط تاریخ پایان و مدت را عوض می‌کند و بازخوانی دوباره تغییری ندارد', () => {
+  const first = buildImportPlan(files().parsed, emptySnapshot());
+  const snapshot = { ...emptySnapshot(), customers: first.ops.customersCreate, plans: first.ops.plansCreate,
+    sourcedSubs: first.ops.subsCreate };
+  const { parsed } = files([{ name: 'scheduled.csv', text: SCHEDULED }]);
+  const active = snapshot.sourcedSubs.find(s => s.sourceId === '5002');
+  const plan = buildImportPlan(parsed, snapshot);
+  assert.deepEqual(plan.ops.subsUpdate, [{ id: active.id, data: {
+    endDate: new Date('2028-01-10T05:30:00Z'), durationDays: 1095,
+  } }]);
+  Object.assign(active, plan.ops.subsUpdate[0].data);
+  assert.equal(buildImportPlan(files().parsed, snapshot).ops.subsUpdate.length, 0);
+  assert.equal(buildImportPlan(parsed, snapshot).hasChanges, false);
+});
+
+test('دورهٔ معکوس، فاصله‌دار یا با پلن متفاوت اعتبار اشتراک فعال را افزایش نمی‌دهد', () => {
+  for (const text of [
+    SCHEDULED.replace('2028-', '2026-'),
+    SCHEDULED.replace('2027-01-10', '2027-01-11'),
+    SCHEDULED.replace('101,1,', '101,2,'),
+  ]) {
+    const { parsed } = files([{ name: 'scheduled.csv', text }]);
+    const plan = buildImportPlan(parsed, emptySnapshot());
+    assert.equal(plan.summary.subscriptions.scheduledIgnored, 1);
+    assert.equal(plan.ops.subsCreate.find(s => s.sourceId === '5002').durationDays, 730);
+  }
+});
+
+test('تمدیدهای پشت سر هم با ترتیب معکوس در فایل نیز یک‌بار محاسبه می‌شوند', () => {
+  const { parsed } = files([{ name: 'scheduled.csv', text: SCHEDULED }]);
+  parsed.scheduled.records.unshift({ ...parsed.scheduled.records[0], source_id: '6002',
+    start_date: '2028-01-10 09:00:00', end_date: '2028-02-10 09:00:00' });
+  const plan = buildImportPlan(parsed, emptySnapshot());
+  assert.equal(plan.summary.subscriptions.scheduledIgnored, 0);
+  assert.equal(plan.ops.subsCreate.find(s => s.sourceId === '5002').durationDays, 1126);
 });

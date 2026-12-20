@@ -487,7 +487,13 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
             <TileServiceForm
               loading={loading}
               hasToken={Boolean(token && token.trim())}
-              onMethodChange={setTileMethod}
+              onMethodChange={method => {
+                if (method.id !== tileMethod?.id) {
+                  setTileMethod(method);
+                  setResponseData(null);
+                  setErrorMessage('');
+                }
+              }}
               onSubmit={(params) => sendProxyRequest('/api/map-services/tile', params)}
             />
           ) : isEtaService ? (

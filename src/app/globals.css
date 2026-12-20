@@ -4,6 +4,45 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --brand-50: 255 245 249;
+  --brand-100: 253 232 240;
+  --brand-200: 250 208 224;
+  --brand-300: 245 166 196;
+  --brand-400: 240 123 168;
+  --brand-500: 234 76 137;
+  --brand-600: 214 53 116;
+  --brand-700: 184 35 95;
+  --brand-800: 147 27 76;
+  --brand-900: 107 22 56;
+  --plum-400: 163 127 239;
+  --plum-600: 90 31 181;
+  --plum-900: 46 7 103;
+  --line: 233 233 237;
+  --chart-secondary: rgb(var(--plum-600));
+  --card-shadow: 26 26 46;
+}
+
+[data-panel-theme="classic"] {
+  --brand-50: 247 249 255;
+  --brand-100: 237 241 255;
+  --brand-200: 215 223 255;
+  --brand-300: 181 195 255;
+  --brand-400: 144 164 255;
+  --brand-500: 67 97 239;
+  --brand-600: 67 97 239;
+  --brand-700: 51 78 209;
+  --brand-800: 41 63 166;
+  --brand-900: 30 48 109;
+  --plum-400: 144 164 255;
+  --plum-600: 54 88 232;
+  --plum-900: 16 25 53;
+  --line: 227 232 242;
+  --chart-secondary: #f58b36;
+  --card-shadow: 22 39 82;
+  accent-color: rgb(var(--brand-600));
+}
+
 @layer base {
   :root { accent-color: theme('colors.brand.600'); }
   :focus-visible { outline: 2px solid theme('colors.plum.400'); outline-offset: 2px; }
@@ -35,12 +74,26 @@ body {
 }
 .panel-sidebar {
   width: clamp(210px, 16vw, 244px);
-  padding: 14px 12px;
+  padding: 12px;
   background: white;
   color: #3f3f52;
   border-left: 1px solid theme('colors.line');
 }
-.panel-sidebar-nav { scrollbar-width: thin; scrollbar-color: theme('colors.brand.200') transparent; }
+.sidebar-brand a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  /* Only tint the lettering on the right, leaving the pink pin intact. */
+  clip-path: inset(0 0 0 32%);
+  mask: url('/map-logo.svg') center / contain no-repeat;
+}
+[data-panel-theme="classic"] .sidebar-brand a::after { background-color: #d3cdff; }
+.panel-sidebar-nav, .panel-sidebar-nav section {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
 .panel-sidebar nav section + section {
   border-top: 1px solid theme('colors.line');
   margin-top: 5px;
@@ -51,18 +104,56 @@ body {
   align-items: center;
   gap: 10px;
   padding: 0 11px;
-  height: clamp(28px, calc((100dvh - 164px) / 12), 40px);
+  height: 40px;
+  min-height: 0;
   width: 100%;
   border-radius: 8px;
   font-size: 13px;
   line-height: 20px;
 }
 .panel-sidebar nav a:hover { background: #f4f4f6; color: #1a1a2e; }
-/* گزینه‌ی فعال: زمینه‌ی صورتی ملایم و نوار صورتی لوگو */
 .panel-sidebar nav a[aria-current] { background: theme('colors.brand.100'); color: theme('colors.brand.700'); font-weight: 600; box-shadow: inset -3px 0 theme('colors.brand.500'); }
 .panel-sidebar nav a[aria-current] svg { color: theme('colors.brand.600'); }
 .panel-sidebar button:disabled { color: #8a8a99; cursor: not-allowed; }
-.panel-sidebar label:focus-within { outline: 2px solid theme('colors.plum.400'); }
+.panel-sidebar [role="search"]:focus-within { outline: 2px solid theme('colors.plum.400'); }
+
+[data-panel-theme="classic"] .panel-shell { background: #f5f7fb; color: #141d35; }
+[data-panel-theme="classic"] .panel-sidebar {
+  background: #101935;
+  color: #d3dbef;
+  border-color: transparent;
+}
+[data-panel-theme="classic"] .panel-sidebar nav section + section { border-color: #ffffff14; }
+[data-panel-theme="classic"] .panel-sidebar nav a:hover { background: #202e56; color: white; }
+[data-panel-theme="classic"] .panel-sidebar nav a[aria-current] {
+  background: theme('colors.brand.600');
+  color: white;
+  box-shadow: none;
+}
+[data-panel-theme="classic"] .panel-sidebar nav a[aria-current] svg { color: inherit; }
+[data-panel-theme="classic"] .panel-sidebar button:disabled { color: #8995b4; }
+[data-panel-theme="classic"] .panel-sidebar [role="search"] { background: #1c294d; }
+[data-panel-theme="classic"] .panel-sidebar input { color: white; }
+[data-panel-theme="classic"] .panel-sidebar kbd,
+[data-panel-theme="classic"] .panel-sidebar input::placeholder { color: #a7b3cf; }
+
+/* Keep theme transitions local to the panel surfaces and colour accents. */
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-brand a::after { transition: background-color 440ms cubic-bezier(0.4, 0, 0.2, 1); }
+  :where([data-panel-theme]) :where(
+    .panel-shell, .panel-sidebar, .panel-sidebar [role="search"],
+    .panel-sidebar input, .panel-sidebar kbd, .panel-sidebar nav section,
+    .panel-sidebar nav a[aria-current], .panel-sidebar nav button:disabled,
+    .report-plot span, .report-card a, .report-card i,
+    .bg-brand-50, .bg-brand-100, .bg-brand-200, .bg-brand-500, .bg-brand-600,
+    .bg-plum-600, .bg-plum-900, .text-brand-700, .text-brand-800, .text-brand-900
+  ) {
+    transition-property: background-color, color, border-color;
+    transition-duration: 440ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
 .panel-shell main .bg-white.rounded-2xl {
   border: 1px solid theme('colors.line');
   border-radius: 13px;
@@ -78,7 +169,7 @@ body {
   padding: 20px;
   background: #fff;
   border-radius: 14px;
-  box-shadow: 0 1px 3px rgb(26 26 46 / 5%), 0 6px 20px rgb(26 26 46 / 5%);
+  box-shadow: 0 1px 3px rgb(var(--card-shadow) / 5%), 0 6px 20px rgb(var(--card-shadow) / 5%);
 }
 /*
  * Card entrance. The dashboard is opened dozens of times a day, so the motion stays
@@ -103,7 +194,7 @@ body {
   .report-card { animation: report-fade 160ms ease-out backwards; animation-delay: 0ms !important; }
 }
 @media (hover: hover) and (pointer: fine) {
-  button.report-card:hover { box-shadow: 0 2px 5px rgb(26 26 46 / 8%), 0 10px 26px rgb(26 26 46 / 10%); }
+  button.report-card:hover { box-shadow: 0 2px 5px rgb(var(--card-shadow) / 8%), 0 10px 26px rgb(var(--card-shadow) / 10%); }
 }
 .report-card h2 { font-size: 15px; font-weight: 750; }
 .report-card a { color: theme('colors.brand.700'); font-size: 12px; }
@@ -120,7 +211,7 @@ body {
 .report-plot > div { flex: 1; position: relative; height: 100%; display: flex; flex-direction: column-reverse; }
 .report-plot > div:hover { background: theme('colors.brand.50'); }
 .report-plot span { background: theme('colors.brand.500'); border-radius: 4px 4px 0 0; }
-.report-plot span + span { background: theme('colors.plum.600'); }
+.report-plot span + span { background: var(--chart-secondary); }
 .report-plot span:has(+ span) { border-radius: 0; }
 .report-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 13px 0; font-size:13px; }
 .report-row + .report-row { border-top: 1px solid theme('colors.line'); }
@@ -137,11 +228,16 @@ body {
 /* In short windows keep all entries visible in two columns. */
 @media (max-height: 560px) {
   .panel-sidebar { width: min(390px, 100vw); padding: 8px; }
-  .panel-sidebar > div, .panel-sidebar > label { margin-bottom: 5px; }
-  .panel-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel-sidebar > div, .panel-sidebar > form { margin-bottom: 5px; }
+  .panel-sidebar nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 42px);
+    align-content: start;
+  }
   .panel-sidebar nav section { display: contents; }
   .panel-sidebar nav :is(a, button) {
-    height: min(42px, calc((100dvh - 88px) / 6));
+    height: 100%;
     padding-inline: 5px;
     gap: 6px;
     font-size: 12px;

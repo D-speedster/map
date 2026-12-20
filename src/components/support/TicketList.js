@@ -1,11 +1,12 @@
 'use client';
 
-import { TICKET_PRIORITIES } from '@/lib/tickets';
-import { timeAgo } from '@/lib/tickets';
+import { useState } from 'react';
+import { TICKET_PRIORITIES, timeAgo } from '@/lib/tickets';
 import { Avatar, PRIORITY_BARS, PriorityPill, SlaPill, StatusPill, fa, fieldClass, focusRing, requesterLabel } from './shared';
 
 export const VIEWS = [
   ['active', 'فعال'],
+  ['overdue', 'مهلت گذشته'],
   ['open', 'باز'],
   ['in_progress', 'در حال بررسی'],
   ['waiting_customer', 'منتظر مشتری'],
@@ -23,6 +24,7 @@ export default function TicketList({
   setFilters,
   selectedNumber,
   onSelect,
+  onReset,
   loading,
   error,
   hasMore,
@@ -30,13 +32,18 @@ export default function TicketList({
   meta,
   hidden,
 }) {
-  const set = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
-  const anyFilter = filters.q || filters.assignee || filters.priority || filters.category || filters.view !== 'active';
+  const [expanded, setExpanded] = useState(false);
+  const extraCount = [filters.assignee, filters.priority, filters.sort !== 'activity'].filter(Boolean).length;
+  const anyFilter = filters.q || extraCount || filters.view !== 'active';
+  const set = (key) => (e) => {
+    const value = e.target.value;
+    setFilters((f) => ({ ...f, [key]: value }));
+  };
 
   return (
     <section
       aria-label="فهرست تیکت‌ها"
-      className={`min-w-0 flex-col rounded-2xl border border-line bg-white ${hidden ? 'hidden xl:flex' : 'flex'} xl:max-h-[calc(100dvh-235px)]`}
+      className={`min-w-0 flex-col rounded-2xl border border-line bg-white ${hidden ? 'hidden xl:flex' : 'flex'} xl:max-h-[calc(100dvh-175px)]`}
     >
       <div className="space-y-3 border-b border-slate-100 p-4">
         <label className="relative block">
@@ -54,30 +61,23 @@ export default function TicketList({
           />
         </label>
 
-        <div role="group" aria-label="فیلتر وضعیت تیکت" className="flex flex-wrap gap-1">
-          {VIEWS.map(([key, label]) => {
-            const selected = filters.view === key;
-            return (
-              <button
-                key={key}
-                aria-pressed={selected}
-                onClick={() => setFilters((f) => ({ ...f, view: key }))}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs transition-colors ${focusRing} ${
-                  selected ? 'bg-brand-600 font-semibold text-white' : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                {label}
-                {counts && counts[key] != null && (
-                  <span className={`rounded-full px-1.5 text-[10px] ${selected ? 'bg-white/20' : 'bg-slate-100 text-slate-600'}`}>
-                    {fa(counts[key])}
-                  </span>
-                )}
-              </button>
-            );
-          })}
+        <div className="flex items-center gap-2">
+          <select aria-label="وضعیت تیکت" value={filters.view} onChange={set('view')} className={`${fieldClass} !py-1.5 text-xs`}>
+            {VIEWS.map(([key, label]) => (
+              <option key={key} value={key}>{label}{counts?.[key] != null ? ' (' + fa(counts[key]) + ')' : ''}</option>
+            ))}
+          </select>
+          <button type="button" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}
+            className={`shrink-0 rounded-lg border border-line px-3 py-2 text-xs text-brand-700 hover:bg-brand-50 ${focusRing}`}>
+            فیلترها{extraCount > 0 && ' (' + fa(extraCount) + ')'}
+          </button>
+          {anyFilter && (
+            <button type="button" onClick={onReset}
+              className={`shrink-0 rounded-md text-xs text-slate-600 hover:underline ${focusRing}`}>پاک کردن</button>
+          )}
         </div>
 
-        <div className="grid grid-cols-3 gap-2">
+        <div className={expanded ? 'grid grid-cols-2 gap-2' : 'hidden'}>
           <label>
             <span className="sr-only">مسئول</span>
             <select value={filters.assignee} onChange={set('assignee')} className={`${fieldClass} !px-2 !py-1.5 text-xs`}>
@@ -104,7 +104,7 @@ export default function TicketList({
               ))}
             </select>
           </label>
-          <label>
+          <label className="col-span-2">
             <span className="sr-only">مرتب‌سازی</span>
             <select value={filters.sort} onChange={set('sort')} className={`${fieldClass} !px-2 !py-1.5 text-xs`}>
               <option value="activity">آخرین فعالیت</option>
@@ -124,14 +124,6 @@ export default function TicketList({
         {!error && !loading && tickets.length === 0 && (
           <div className="px-6 py-12 text-center text-sm text-slate-500">
             <p>{counts?.all === 0 ? 'هنوز تیکتی ثبت نشده است.' : 'تیکتی با این شرایط پیدا نشد.'}</p>
-            {anyFilter && (
-              <button
-                onClick={() => setFilters((f) => ({ ...f, q: '', assignee: '', priority: '', category: '', view: 'active' }))}
-                className={`mt-3 rounded-md px-2 py-1 text-brand-700 hover:underline ${focusRing}`}
-              >
-                پاک کردن فیلترها
-              </button>
-            )}
           </div>
         )}
         <ul className="divide-y divide-slate-100">

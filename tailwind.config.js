@@ -1,26 +1,15 @@
+const color = name => `rgb(var(--${name}) / <alpha-value>)`;
+const shades = (name, levels) => Object.fromEntries(levels.map(level => [level, color(name + '-' + level)]));
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,jsx}'],
   theme: {
     extend: {
       colors: {
-        // تم رنگی پنل هماهنگ با سایت مپ: صورتی رنگ اصلی، زمینه سفید و خاکستری خنثی. همه‌ی پنل از همین‌جا رنگ می‌گیرد.
-        // brand: 500 خود صورتی لوگوست؛ دکمه‌ها 600 هستند تا متن سفید رویشان خوانا باشد و نوشته‌های صورتی 700.
-        brand: {
-          50: '#FFF5F9',
-          100: '#FDE8F0',
-          200: '#FAD0E0',
-          300: '#F5A6C4',
-          400: '#F07BA8',
-          500: '#EA4C89',
-          600: '#D63574',
-          700: '#B8235F',
-          800: '#931B4C',
-          900: '#6B1638',
-        },
-        // plum: بنفش نوشته‌ی لوگو؛ حلقه‌ی فوکوس (تا با قرمز خطا اشتباه نشود)، سری دوم نمودار و سطح‌های تیره
-        plum: { 400: '#A37FEF', 600: '#5A1FB5', 900: '#2E0767' },
-        line: '#E9E9ED', // خط دور کارت‌ها
+        brand: shades('brand', [50, 100, 200, 300, 400, 500, 600, 700, 800, 900]),
+        plum: shades('plum', [400, 600, 900]),
+        line: color('line'),
       },
       fontFamily: {
         vazir: ['Vazirmatn', 'sans-serif'],

@@ -156,6 +156,7 @@ export default function MapirImportPage() {
             </Link>
           </div>
 
+          <p className="text-xs leading-6 text-brand-700">برای محاسبهٔ تمدیدها، فایل اشتراک‌های آینده را هم انتخاب کنید. دوره‌های پیوستهٔ همان پلن به اعتبار اشتراک فعال اضافه می‌شوند.</p>
           <details>
           <summary className="cursor-pointer text-sm text-brand-700 mb-2">راهنمای استخراج و نام فایل‌ها</summary>
           <ol className="list-decimal pr-5 space-y-1 text-sm text-gray-700">
@@ -382,7 +383,8 @@ export default function MapirImportPage() {
                   { label: 'به‌روزرسانی', value: s.subscriptions.updated, className: 'text-brand-700' },
                   { label: 'بدون تغییر', value: s.subscriptions.unchanged },
                   { label: 'رد شده', value: s.subscriptions.skipped, className: 'text-red-700', hideZero: true },
-                  { label: 'اشتراک آینده (وارد نمی‌شود)', value: s.subscriptions.scheduledIgnored, hideZero: true },
+                  { label: 'اشتراک دارای تمدید پیوسته', value: s.subscriptions.renewed, hideZero: true },
+                  { label: 'دورهٔ آیندهٔ اعمال‌نشده', value: s.subscriptions.scheduledIgnored, hideZero: true },
                   { label: 'اشتراک قدیمی جایگزین‌شده', value: s.legacySubscriptionsSuperseded, hideZero: true },
                   {
                     label: 'فعالِ هم‌زمان که جایگزین‌شده ثبت می‌شود',

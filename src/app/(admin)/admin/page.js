@@ -16,7 +16,7 @@ function ActivityChart({ bars }) {
         <h2>کاربران و اشتراک‌های ثبت‌شده</h2>
         <div className="flex gap-3 text-xs text-slate-500">
           <span><i className="inline-block w-2.5 h-2.5 rounded-sm ml-1 bg-brand-500" />کاربر</span>
-          <span><i className="inline-block w-2.5 h-2.5 rounded-sm ml-1 bg-plum-600" />اشتراک</span>
+          <span><i className="inline-block w-2.5 h-2.5 rounded-sm ml-1 bg-[var(--chart-secondary)]" />اشتراک</span>
         </div>
       </div>
       <div className="report-plot mt-6" dir="ltr">

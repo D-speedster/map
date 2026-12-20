@@ -53,6 +53,20 @@ export const TILE_METHODS = [
   },
 ];
 
+export function tileLocation(input) {
+  const { methodConfig, isValid } = validateAndBuildTileRequest(input);
+  if (!isValid || !['TMS', 'XYZ'].includes(methodConfig.shortLabel)) return null;
+  const z = Number(input.z);
+  const x = Number(input.x);
+  const y = Number(input.y);
+  const size = 2 ** z;
+  const oppositeY = size - 1 - y;
+  const row = methodConfig.shortLabel === 'TMS' ? oppositeY : y;
+  const lat = Math.atan(Math.sinh(Math.PI * (1 - 2 * (row + 0.5) / size))) * 180 / Math.PI;
+  const lon = (x + 0.5) / size * 360 - 180;
+  return { label: methodConfig.label, z, x, y, oppositeY, lat, lon };
+}
+
 export function tehranSample(methodId) {
   // TMS counts rows from the south, XYZ from the north.
   return { z: '12', x: '2632', y: methodId.endsWith('-tms') ? '2483' : '1612' };

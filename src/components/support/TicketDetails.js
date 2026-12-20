@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TICKET_CATEGORIES, TICKET_CHANNELS, TICKET_PRIORITIES, TICKET_STATUSES, formatDateTime, timeAgo } from '@/lib/tickets';
 import { formatJalaliDate } from '@/lib/sales-utils';
 import CustomerPicker from './CustomerPicker';
@@ -42,7 +42,16 @@ function Row({ label, children }) {
   );
 }
 
-export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving, open }) {
+export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving, error, open, onClose }) {
+  const dialogRef = useRef(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (open) dialog.showModal();
+    else {
+      dialog.close();
+      setLinking(false);
+    }
+  }, [open]);
   const [linking, setLinking] = useState(false);
   const select = (key, options) => (
     <select
@@ -58,10 +67,17 @@ export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving,
   const [slaText, slaClass] = SLA_TEXT[ticket.sla] || SLA_TEXT.none;
 
   return (
-    <aside
+    <dialog
+      ref={dialogRef}
+      onCancel={onClose}
       aria-label="جزئیات تیکت"
-      className={`min-w-0 overflow-y-auto rounded-2xl border border-line bg-white 2xl:block 2xl:h-[calc(100dvh-235px)] ${open ? 'block' : 'hidden'}`}
+      className="m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-xl backdrop:bg-slate-900/40"
     >
+      <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-5 py-3">
+        <h2 className="font-bold">جزئیات تیکت <bdi>#{fa(ticket.number)}</bdi></h2>
+        <button type="button" onClick={onClose} aria-label="بستن جزئیات" className={`rounded-lg px-2 text-xl hover:bg-slate-100 ${focusRing}`}>×</button>
+      </div>
+      {error && <p role="alert" className="px-5 pt-3 text-sm text-red-700">{error}</p>}
       <Section title="مدیریت تیکت">
         <div className="space-y-2.5">
           <Field label="وضعیت">
@@ -242,6 +258,6 @@ export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving,
           <Row label="آخرین فعالیت">{timeAgo(ticket.lastActivityAt)}</Row>
         </dl>
       </Section>
-    </aside>
+    </dialog>
   );
 }

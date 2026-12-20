@@ -5,7 +5,7 @@
  * - همه‌چیز بر اساس sourceId (شناسه‌ی رکورد در دیتابیس Map.ir) UPSERT می‌شود؛ ورود دوباره تکراری نمی‌سازد.
  * - هیچ رکوردی حذف نمی‌شود. پلن‌های قبلی خارج از فهرست کامل، غیرفعال می‌شوند.
  * - مشتریان قدیمی CRM که sourceId ندارند، از روی کد پروژه به رکورد Map.ir وصل می‌شوند.
- * - اختلاف پلن فعلی (current_plans.csv) فقط گزارش می‌شود و چیزی را اصلاح نمی‌کند.
+ * - تمدید پیوستهٔ همان پلن در اعتبار اشتراک فعال محاسبه می‌شود.
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { parseCsv } from '@/lib/csv';
@@ -17,6 +17,7 @@ export { TEHRAN_TZ, parseSourceDate } from '@/lib/dates';
 export const TIMEZONE_OPTIONS = ['tehran', 'utc'];
 export const SUBSCRIPTION_STATUSES = ['active', 'expired', 'superseded', 'cancelled'];
 
+const IMPORT_VERSION = 2; // Re-evaluate files previously imported without scheduled renewals.
 const MAX_ISSUES = 200;
 const INT32_MAX = 2147483647;
 
@@ -161,7 +162,7 @@ export function importFingerprint(files, timezone, supersedeLegacy, onlyUsedPlan
     const scheduled = String(name).toLowerCase().includes('scheduled');
     return createHash('sha256').update(scheduled ? 'scheduled:' : 'regular:').update(text).digest('hex');
   }).sort();
-  return createHash('sha256').update(JSON.stringify([timezone, supersedeLegacy, onlyUsedPlans, retireMissingPlans, digests])).digest('hex');
+  return createHash('sha256').update(JSON.stringify([IMPORT_VERSION, timezone, supersedeLegacy, onlyUsedPlans, retireMissingPlans, digests])).digest('hex');
 }
 
 /**
@@ -242,7 +243,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   const summary = {
     plans: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, fileCount: 0, retired: 0, missingFromFile: 0, missingReferences: 0, removedInCrm: 0, unusedSkipped: 0 },
     customers: { created: 0, updated: 0, linked: 0, unchanged: 0, skipped: 0, archived: 0 },
-    subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, scheduledIgnored: 0, activeConflictsResolved: 0 },
+    subscriptions: { created: 0, updated: 0, unchanged: 0, skipped: 0, renewed: 0, scheduledIgnored: 0, activeConflictsResolved: 0 },
     legacySubscriptionsSuperseded: 0,
   };
 
@@ -505,6 +506,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   const missingPlanRefs = new Map();
   const acceptedActivePlans = new Map(); // customer source id → source plan ids of accepted active subscriptions
   const accepted = [];
+  const scheduled = [];
 
   (parsed.subscriptions?.records || []).forEach((r, idx) => {
     const rowNo = idx + 2;
@@ -523,7 +525,7 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
 
     const status = (r.status || '').trim().toLowerCase();
     if (status === 'scheduled') {
-      summary.subscriptions.scheduledIgnored += 1;
+      scheduled.push({ row: r, rowNo, file: 'subscriptions' });
       return;
     }
     if (!SUBSCRIPTION_STATUSES.includes(status)) {
@@ -569,8 +571,8 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     warning('subscriptions', null, `پلن ${sid} «${name}» در plans.csv نیست. اشتراک جدید بدون پلن ثبت و ارتباط قبلی حفظ می‌شود.`);
   }
 
-  if (parsed.scheduled) {
-    summary.subscriptions.scheduledIgnored += parsed.scheduled.records.length;
+  for (const [idx, row] of (parsed.scheduled?.records || []).entries()) {
+    scheduled.push({ row, rowNo: idx + 2, file: 'scheduled' });
   }
 
   // CRM برای هر مشتری فقط یک اشتراک «فعال» می‌پذیرد (ایندکس Subscription_one_active_per_customer_idx).
@@ -609,6 +611,8 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     );
   }
 
+  applyRenewals(accepted, scheduled, timezone, summary.subscriptions, warning);
+
   const customersWithActive = new Set();
   for (const a of accepted) {
     if (a.status === 'active') {
@@ -625,6 +629,14 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
       if (existing.customerId !== a.customerId) data.customerId = a.customerId;
       if ((existing.planId || null) !== a.planId) data.planId = a.planId;
       if (!sameTime(existing.startDate, a.startDate)) data.startDate = a.startDate;
+      // A partial export without the schedule must not undo an existing renewal.
+      if (!parsed.scheduled && !scheduled.length && a.status === 'active' && existing.status === 'active' &&
+          existing.customerId === a.customerId && existing.planId === a.planId && sameTime(existing.startDate, a.startDate) &&
+          a.endDate && existing.endDate > a.endDate) {
+        warning('subscriptions', a.rowNo, `برای مشتری ${a.customerSourceId} تاریخ پایان کوتاه‌تر است. بدون فایل دوره‌های آینده، اعتبار قبلی حفظ شد.`);
+        a.endDate = existing.endDate;
+        a.durationDays = existing.durationDays;
+      }
       if (!sameTime(existing.endDate, a.endDate)) data.endDate = a.endDate;
       if (existing.status !== a.status) data.status = a.status;
       if ((existing.durationDays ?? null) !== a.durationDays) data.durationDays = a.durationDays;
@@ -713,6 +725,48 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
 
   const hasChanges = Object.values(ops).some((rows) => rows.length > 0);
   return { ops, hasChanges, summary, issues, checks, options: { timezone, supersedeLegacy, onlyUsedPlans, retireMissingPlans } };
+}
+
+// Only extend the winning active period. A future plan change or a gap is not a renewal.
+function applyRenewals(accepted, scheduled, timezone, stats, warning) {
+  const active = new Map(accepted.filter(a => a.status === 'active').map(a => [a.customerSourceId, a]));
+  const periods = new Map();
+  stats.scheduledIgnored = scheduled.length;
+  for (const { row, rowNo, file } of scheduled) {
+    const id = row.customer_source_id?.trim();
+    const sub = active.get(id);
+    const start = parseSourceDate(row.start_date, timezone);
+    const end = parseSourceDate(row.end_date, timezone);
+    if (!start || !end || end <= start) {
+      warning(file, rowNo, `تمدید مشتری ${id} تاریخ نامعتبر دارد یا پایان آن بعد از شروع نیست و اعمال نشد.`);
+      continue;
+    }
+    if (!sub?.planSourceId || row.status?.trim().toLowerCase() !== 'scheduled' || !row.source_id?.trim()) continue;
+    if (row.source_plan_id?.trim() !== sub.planSourceId) {
+      warning(file, rowNo, `پلن آیندهٔ مشتری ${id} با پلن فعال متفاوت است. اعتبار پلن فعلی تغییر نکرد.`);
+      continue;
+    }
+    if (!periods.has(id)) periods.set(id, []);
+    periods.get(id).push({ start, end });
+  }
+
+  for (const [id, rows] of periods) {
+    const sub = active.get(id);
+    if (!sub.endDate || !sub.startDate || sub.endDate <= sub.startDate || !sub.planSourceId) continue;
+    let end = sub.endDate;
+    let linked = 0;
+    for (const period of rows.sort((a, b) => a.start - b.start)) {
+      if (period.start.getTime() !== end.getTime()) continue;
+      end = period.end;
+      linked++;
+    }
+    if (end > sub.endDate) {
+      sub.endDate = end;
+      sub.durationDays = computeDurationDays(sub.startDate, end);
+      stats.renewed++;
+      stats.scheduledIgnored -= linked;
+    }
+  }
 }
 
 function buildChecks(parsed, snapshot, ctx) {
