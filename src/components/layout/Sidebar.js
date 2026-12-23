@@ -20,12 +20,13 @@ const paths = {
   support: 'M3 14v-3a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3 M3 11h4v7H5a2 2 0 0 1-2-2z M21 11h-4v7h2 M11 20h3',
   map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15',
   list: 'M4 5h16M4 12h12M4 19h8',
+  receipt: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 15l6-7 M9 8.5h.1 M15 14.5h.1',
 };
 
 const sections = [
   ['', [['داشبورد', 'grid', '/admin']]],
-  ['کاربران', [
-    ['مدیریت کاربران', 'user', '/admin/sales', 'sales'],
+  ['مشتریان', [
+    ['مشتریان', 'user', '/admin/sales', 'sales'],
     ['زمان‌بندی اشتراک‌ها', 'clock', '/admin/sales/schedule', 'sales'],
     ['پروژه‌ها و توکن‌ها', 'key', '/admin/projects'],
   ]],
@@ -35,6 +36,7 @@ const sections = [
   ]],
   ['مالی', [
     ['فاکتورها', 'document', '/admin/invoices'],
+    ['فاکتور مالیاتی', 'receipt', '/admin/tax-invoices', 'tax'],
     ['کد تخفیف', 'tag', '/admin/discounts', 'sales'],
   ]],
   ['سیستم', [
@@ -87,7 +89,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }) {
           }}
           className="min-w-0 flex-1 bg-transparent py-2 text-xs text-slate-900 placeholder:text-slate-500 outline-none"
           aria-label="جست‌وجو در منو" placeholder="جست‌وجو در منو..." />
-        <kbd dir="ltr" className="text-[11px] text-slate-500">Ctrl K</kbd>
+        <kbd dir="ltr" className="text-xs text-slate-500">Ctrl K</kbd>
       </form>
       <nav className="panel-sidebar-nav min-h-0 flex-1" aria-label="منوی مدیریت">
         {!groups.length && <p className="text-xs p-2">گزینه‌ای پیدا نشد</p>}

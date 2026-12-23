@@ -56,6 +56,7 @@ model AdminUser {
   createdTickets       Ticket[]           @relation("TicketCreatedBy")
   ticketMessages       TicketMessage[]    @relation("TicketMessageAuthor")
   serviceChecks        ServiceCheck[]     @relation("ServiceCheckTriggeredBy")
+  finalizedTaxBatches  TaxInvoiceBatch[]  @relation("TaxBatchFinalizedBy")
 }
 
 model AuditLog {
@@ -245,4 +246,52 @@ model ServiceCheck {
 
   @@index([serviceId, checkedAt])
   @@index([checkedAt])
+}
+
+/// فاکتورهای مالیاتی یک ماه شمسی. همه‌ی مبلغ‌ها ریال‌اند.
+/// status: draft | final   gatewayRows: تراکنش‌های گزارش زرین‌پال، بدون شماره‌ی کارت و IP (src/lib/tax-gateway.js)
+model TaxInvoiceBatch {
+  id            String       @id @default(uuid())
+  year          Int
+  month         Int
+  status        String       @default("draft")
+  vatPercent    Int          @default(10)
+  gatewayRows   Json?
+  finalizedAt   DateTime?
+  finalizedById String?
+  finalizedBy   AdminUser?   @relation("TaxBatchFinalizedBy", fields: [finalizedById], references: [id], onDelete: SetNull)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  invoices      TaxInvoice[]
+
+  @@unique([year, month])
+}
+
+/// section: manual | legal | natural (جای ردیف در شیت)   kind: legal | natural (نوع خریدار)
+/// serial فقط هنگام نهایی‌شدن ماه و پشت‌سرهم داده می‌شود.
+model TaxInvoice {
+  id              String          @id @default(uuid())
+  batchId         String
+  batch           TaxInvoiceBatch @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  section         String
+  kind            String
+  position        Int
+  serial          Int?            @unique
+  sourceInvoiceId String?         @unique
+  buyerName       String          @default("")
+  nationalId      String          @default("")
+  postalCode      String          @default("")
+  projectCode     String          @default("")
+  planName        String          @default("")
+  unitPrice       Decimal         @db.Decimal(18, 0)
+  months          Int
+  discount        Decimal         @default(0) @db.Decimal(18, 0)
+  collectedVia    String          @default("")
+  paidAmount      Decimal?        @db.Decimal(18, 0)
+  paidAt          DateTime?
+  reviewed        Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([batchId, section, position])
 }

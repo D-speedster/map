@@ -21,6 +21,8 @@ async function main() {
     { name: 'sales:read', description: 'View sales', module: 'sales' },
     { name: 'support:read', description: 'View support tickets', module: 'support' },
     { name: 'support:write', description: 'Manage support tickets', module: 'support' },
+    { name: 'tax:read', description: 'View tax invoices', module: 'tax' },
+    { name: 'tax:write', description: 'Manage tax invoices', module: 'tax' },
   ];
 
   for (const perm of permissions) {
