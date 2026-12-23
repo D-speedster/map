@@ -55,6 +55,14 @@ export function formatJalaliDate(value) {
   }).format(date);
 }
 
+/** «چهارشنبه ۲ دی ۱۴۰۵»؛ dateStyle: 'full' ترتیب و ویرگول را غیرفارسی می‌چیند. */
+export function formatFullJalaliDate(date) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+    timeZone: TEHRAN_TZ, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+  }).formatToParts(date).map(({ type, value }) => [type, value]));
+  return `${parts.weekday} ${parts.day} ${parts.month} ${parts.year}`;
+}
+
 export function formatJalaliDateTime(value) {
   if (!value) return null;
   const date = value instanceof Date ? value : new Date(value);

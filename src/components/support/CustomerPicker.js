@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { api, fa, fieldClass, focusRing } from './shared';
 
 /**
- * انتخاب مشتری CRM با جستجو (combobox قابل دسترس با صفحه‌کلید).
+ * انتخاب مشتری CRM با جست‌وجو (combobox قابل دسترس با صفحه‌کلید).
  * value: { id, name, projectCode } | null
  */
 export default function CustomerPicker({ value, onChange, label = 'مشتری', autoFocus = false, disabled = false }) {
@@ -117,13 +117,13 @@ export default function CustomerPicker({ value, onChange, label = 'مشتری', 
         }}
       />
       <p className="sr-only" aria-live="polite">
-        {loading ? 'در حال جستجو' : query.trim() ? `${fa(results.length)} مشتری پیدا شد` : ''}
+        {loading ? 'در حال جست‌وجو' : query.trim() ? `${fa(results.length)} مشتری پیدا شد` : ''}
       </p>
       {open && query.trim() && (
         <ul
           id={listId}
           role="listbox"
-          aria-label="نتایج جستجوی مشتری"
+          aria-label="نتایج جست‌وجوی مشتری"
           className="absolute inset-x-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
         >
           {results.length === 0 && !loading && <li className="px-3 py-2 text-sm text-slate-500">مشتری‌ای پیدا نشد.</li>}

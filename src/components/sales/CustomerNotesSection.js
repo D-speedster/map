@@ -38,10 +38,10 @@ export default function CustomerNotesSection({ customerId, notes = [], onUpdated
   };
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 sm:p-6 space-y-5">
+    <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 space-y-5">
       <div>
-        <h2 className="text-base font-bold text-gray-900">یادداشت‌ها و پیگیری‌ها</h2>
-        <p className="text-xs text-gray-500 mt-0.5">ثبت گزارش تماس‌ها، پیگیری‌ها و نکات مشتری</p>
+        <h2 className="text-base font-semibold text-slate-900">یادداشت‌ها و پیگیری‌ها</h2>
+        <p className="text-xs text-slate-500 mt-0.5">ثبت گزارش تماس‌ها، پیگیری‌ها و نکات مشتری</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-3">
@@ -53,7 +53,7 @@ export default function CustomerNotesSection({ customerId, notes = [], onUpdated
           }}
           rows={3}
           placeholder="متن یادداشت یا پیگیری جدید را بنویسید..."
-          className="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400 resize-y"
+          className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400 resize-y"
         />
         {error && <p className="text-xs text-red-600">{error}</p>}
         <div>
@@ -64,17 +64,17 @@ export default function CustomerNotesSection({ customerId, notes = [], onUpdated
       </form>
 
       {notes.length === 0 ? (
-        <div className="text-center py-6 bg-gray-50 rounded-xl border border-dashed border-gray-200">
-          <p className="text-sm text-gray-500">هنوز یادداشتی ثبت نشده است.</p>
+        <div className="text-center py-6 bg-slate-50 rounded-xl border border-dashed border-slate-200">
+          <p className="text-sm text-slate-500">هنوز یادداشتی ثبت نشده است.</p>
         </div>
       ) : (
         <div className="space-y-3 max-h-96 overflow-y-auto pl-1">
           {notes.map((note) => (
-            <div key={note.id} className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-2">
-              <p className="text-sm text-gray-800 whitespace-pre-wrap leading-relaxed">
+            <div key={note.id} className="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2">
+              <p className="text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">
                 {note.content}
               </p>
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-500 pt-1 border-t border-gray-200/70">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1 border-t border-slate-200/70">
                 <span>ثبت‌کننده: {note.createdBy?.fullName || 'سیستم'}</span>
                 <span>{formatJalaliDateTime(note.createdAt)}</span>
               </div>

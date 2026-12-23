@@ -202,7 +202,7 @@ export default function ServiceStatusPage() {
                 </svg>
               </span>
               <div className="min-w-0 flex-1">
-                <h2 id="overall-title" className="text-lg font-bold text-slate-900">
+                <h2 id="overall-title" className="text-lg font-semibold text-slate-900">
                   {overall.title}
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
@@ -246,7 +246,7 @@ export default function ServiceStatusPage() {
                 ].map(([label, value, cls]) => (
                   <div key={label}>
                     <dt className="text-xs text-slate-600">{label}</dt>
-                    <dd className={`text-xl font-bold ${cls}`}>{fa(value)}</dd>
+                    <dd className={`text-xl font-semibold ${cls}`}>{fa(value)}</dd>
                   </div>
                 ))}
               </dl>
@@ -297,7 +297,7 @@ export default function ServiceStatusPage() {
           {/* سرویس‌ها به تفکیک دسته */}
           {groups.map(([category, services]) => (
             <section key={category} aria-labelledby={`cat-${category}`} className="overflow-hidden rounded-2xl border border-line bg-white">
-              <h2 id={`cat-${category}`} className="border-b border-slate-100 px-5 py-3 text-sm font-bold text-slate-800">
+              <h2 id={`cat-${category}`} className="border-b border-slate-100 px-5 py-3 text-sm font-semibold text-slate-800">
                 {category}
               </h2>
 

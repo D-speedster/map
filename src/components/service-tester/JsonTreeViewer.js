@@ -15,7 +15,7 @@ function JsonPrimitive({ value }) {
   if (typeof value === 'string') {
     return <span className="text-emerald-300">&quot;{value}&quot;</span>;
   }
-  return <span className="text-gray-300">{String(value)}</span>;
+  return <span className="text-slate-300">{String(value)}</span>;
 }
 
 function JsonNode({ name, value, depth = 0, expandAllState }) {
@@ -35,7 +35,7 @@ function JsonNode({ name, value, depth = 0, expandAllState }) {
         {name !== undefined && (
           <>
             <span className="text-sky-300">&quot;{name}&quot;</span>
-            <span className="text-gray-400">: </span>
+            <span className="text-slate-400">: </span>
           </>
         )}
         <JsonPrimitive value={value} />
@@ -54,10 +54,10 @@ function JsonNode({ name, value, depth = 0, expandAllState }) {
         {name !== undefined && (
           <>
             <span className="text-sky-300">&quot;{name}&quot;</span>
-            <span className="text-gray-400">: </span>
+            <span className="text-slate-400">: </span>
           </>
         )}
-        <span className="text-gray-300">{openChar}{closeChar}</span>
+        <span className="text-slate-300">{openChar}{closeChar}</span>
       </div>
     );
   }
@@ -69,18 +69,18 @@ function JsonNode({ name, value, depth = 0, expandAllState }) {
         style={{ paddingLeft: `${depth * 14}px` }}
         onClick={() => setExpanded((prev) => !prev)}
       >
-        <span className="text-gray-400 select-none w-3 inline-block text-center">
+        <span className="text-slate-400 select-none w-3 inline-block text-center">
           {expanded ? '▾' : '▸'}
         </span>
         {name !== undefined && (
           <>
             <span className="text-sky-300">&quot;{name}&quot;</span>
-            <span className="text-gray-400">: </span>
+            <span className="text-slate-400">: </span>
           </>
         )}
-        <span className="text-gray-300">{openChar}</span>
+        <span className="text-slate-300">{openChar}</span>
         {!expanded && (
-          <span className="text-gray-500 text-[11px]">
+          <span className="text-slate-500 text-xs">
             {isArray ? `${count} items` : `${count} keys`} {closeChar}
           </span>
         )}
@@ -106,7 +106,7 @@ function JsonNode({ name, value, depth = 0, expandAllState }) {
                   expandAllState={expandAllState}
                 />
               ))}
-          <div className="leading-6 text-gray-300" style={{ paddingLeft: `${depth * 14 + 16}px` }}>
+          <div className="leading-6 text-slate-300" style={{ paddingLeft: `${depth * 14 + 16}px` }}>
             {closeChar}
           </div>
         </div>

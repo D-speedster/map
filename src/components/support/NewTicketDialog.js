@@ -74,7 +74,7 @@ export default function NewTicketDialog({ open, onClose, onCreated, meta, initia
     >
       <form onSubmit={submit} className="flex max-h-[90dvh] flex-col">
         <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-          <h2 id="new-ticket-title" className="text-base font-bold">
+          <h2 id="new-ticket-title" className="text-base font-semibold">
             تیکت جدید
           </h2>
           <button type="button" onClick={onClose} aria-label="بستن" className={`rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 ${focusRing}`}>

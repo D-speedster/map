@@ -34,10 +34,10 @@ export default function ScheduleSummaryCards({ summary }) {
             <span className={`h-2 w-2 shrink-0 rounded-full ${card.dot}`} aria-hidden="true" />
             {card.title}
           </span>
-          <span className={`text-2xl font-bold mt-1.5 block ${card.alert && card.value > 0 ? 'text-red-700' : 'text-slate-900'}`}>
+          <span className={`text-2xl font-semibold mt-1.5 block ${card.alert && card.value > 0 ? 'text-red-700' : 'text-slate-900'}`}>
             {toPersianDigits(card.value)}
           </span>
-          <span className="text-[11px] text-slate-500 mt-1 block">{card.subtitle}</span>
+          <span className="text-xs text-slate-500 mt-1 block">{card.subtitle}</span>
         </div>
       ))}
     </div>

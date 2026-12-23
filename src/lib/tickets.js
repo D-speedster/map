@@ -152,7 +152,7 @@ export function slaState(ticket, now = new Date()) {
   return now > due ? 'overdue' : 'due';
 }
 
-/** شرط Prisma برای جستجو در شماره، موضوع، نام مشتری/درخواست‌دهنده و کد پروژه. */
+/** شرط Prisma برای جست‌وجو در شماره، موضوع، نام مشتری/درخواست‌دهنده و کد پروژه. */
 export function ticketSearchWhere(query) {
   const raw = normalizeDigits(String(query || '').trim()).replace(/^#/, '');
   if (!raw) return {};

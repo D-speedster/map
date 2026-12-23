@@ -50,7 +50,7 @@ export function StatusPill({ status }) {
   return (
     <span
       title={meta.hint}
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${STATUS_STYLES[status]}`}
+      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${STATUS_STYLES[status]}`}
     >
       <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${STATUS_DOTS[status]}`} />
       {meta.label}
@@ -77,7 +77,7 @@ export function PriorityPill({ priority, compact = false }) {
   if (compact && (priority === 'normal' || priority === 'low')) return null;
   return (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset ${PRIORITY_STYLES[priority]}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${PRIORITY_STYLES[priority]}`}
     >
       {priority === 'urgent' && <span aria-hidden="true">!</span>}
       اولویت {meta.label}
@@ -88,14 +88,14 @@ export function PriorityPill({ priority, compact = false }) {
 export function SlaPill({ sla }) {
   if (sla === 'overdue') {
     return (
-      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-medium text-white">
+      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-red-600 px-2 py-0.5 text-xs font-medium text-white">
         عقب از مهلت پاسخ
       </span>
     );
   }
   if (sla === 'breached') {
     return (
-      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-medium text-red-700 ring-1 ring-inset ring-red-200">
+      <span className="inline-flex items-center whitespace-nowrap rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700 ring-1 ring-inset ring-red-200">
         پاسخ دیرتر از مهلت
       </span>
     );
@@ -110,9 +110,9 @@ export function Avatar({ name, size = 'sm' }) {
     .slice(0, 2)
     .map((p) => p[0])
     .join('‌');
-  const dims = size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-8 w-8 text-xs';
+  const dims = size === 'sm' ? 'h-6 w-6 text-xs' : 'h-8 w-8 text-xs';
   return (
-    <span aria-hidden="true" className={`inline-grid shrink-0 place-items-center rounded-full bg-brand-100 font-bold text-brand-700 ${dims}`}>
+    <span aria-hidden="true" className={`inline-grid shrink-0 place-items-center rounded-full bg-brand-100 font-semibold text-brand-700 ${dims}`}>
       {initials}
     </span>
   );

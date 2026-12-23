@@ -30,6 +30,13 @@ export function buildBars(days, period, customers, subscriptions) {
   return bars;
 }
 
+/** خط‌های محور از صفر تا بالای بیشترین مقدار؛ همیشه عدد صحیح، چون تعداد را نشان می‌دهند. */
+export function axisTicks(peak) {
+  let step = 1;
+  for (let i = 0; peak / step > 4; i++) step = [1, 2, 5][i % 3] * 10 ** Math.floor(i / 3);
+  return Array.from({ length: Math.max(1, Math.ceil(peak / step)) + 1 }, (_, i) => i * step);
+}
+
 export async function getDashboard(db, days) {
   const period = reportPeriod(days);
   const createdAt = { gte: period.start, lte: period.now };

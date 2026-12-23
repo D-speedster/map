@@ -75,15 +75,15 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* Method Selector */}
       <div className="space-y-3">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           انتخاب روش درخواست Tile
           <span className="text-red-500 mr-1">*</span>
         </label>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Raster */}
-          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2">
-            <span className="text-xs font-bold text-gray-700 block">Raster</span>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <span className="text-xs font-semibold text-slate-700 block">Raster</span>
             <div className="flex flex-wrap gap-1.5">
               {RASTER_METHODS.map((m) => (
                 <button
@@ -94,7 +94,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     methodId === m.id
                       ? 'bg-brand-600 text-white border-brand-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                   }`}
                 >
                   {m.shortLabel}
@@ -104,8 +104,8 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
           </div>
 
           {/* Vector */}
-          <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2">
-            <span className="text-xs font-bold text-gray-700 block">Vector</span>
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2">
+            <span className="text-xs font-semibold text-slate-700 block">Vector</span>
             <div className="flex flex-wrap gap-1.5">
               {VECTOR_METHODS.map((m) => (
                 <button
@@ -116,7 +116,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
                     methodId === m.id
                       ? 'bg-brand-600 text-white border-brand-600'
-                      : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                      : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                   }`}
                 >
                   {m.shortLabel}
@@ -131,7 +131,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
       {isWms ? (
         <div className="space-y-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="wms-bbox" className="text-sm font-medium text-gray-700">
+            <label htmlFor="wms-bbox" className="text-sm font-medium text-slate-700">
               محدوده (<span className="font-mono text-xs" dir="ltr">bbox</span>)
               <span className="text-red-500 mr-1">*</span>
             </label>
@@ -143,11 +143,11 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
               onChange={(e) => handleWmsChange('bbox', e.target.value)}
               placeholder="مقدار bbox را مطابق قرارداد سرویس وارد کنید"
               className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                errors.bbox ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                errors.bbox ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
               }`}
             />
             {errors.bbox && <p className="text-xs text-red-600">{errors.bbox}</p>}
-            <p className="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+            <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
               مقدار <span className="font-mono" dir="ltr">bbox</span> بدون تبدیل خودکار ترتیب مختصات ارسال می‌شود. پیش از ارسال واقعی، ترتیب دقیق مختصات در مستندات WMS بررسی شود.
             </p>
           </div>
@@ -164,7 +164,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
               { key: 'height', label: 'Height', type: 'number' },
             ].map((field) => (
               <div key={field.key} className="flex flex-col gap-1">
-                <label htmlFor={`wms-${field.key}`} className="text-xs font-medium text-gray-700">
+                <label htmlFor={`wms-${field.key}`} className="text-xs font-medium text-slate-700">
                   {field.label}
                 </label>
                 <input
@@ -174,11 +174,11 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                   value={wmsFields[field.key]}
                   onChange={(e) => handleWmsChange(field.key, e.target.value)}
                   className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                    errors[field.key] ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                    errors[field.key] ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                   }`}
                 />
                 {errors[field.key] && (
-                  <p className="text-[11px] text-red-600">{errors[field.key]}</p>
+                  <p className="text-xs text-red-600">{errors[field.key]}</p>
                 )}
               </div>
             ))}
@@ -188,7 +188,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
         <div className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="tile-z" className="text-sm font-medium text-gray-700">
+              <label htmlFor="tile-z" className="text-sm font-medium text-slate-700">
                 زوم (<span className="font-mono text-xs" dir="ltr">z</span>)
                 <span className="text-red-500 mr-1">*</span>
               </label>
@@ -208,14 +208,14 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 }}
                 placeholder="0 - 20"
                 className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                  errors.z ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                  errors.z ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                 }`}
               />
               {errors.z && <p className="text-xs text-red-600">{errors.z}</p>}
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="tile-x" className="text-sm font-medium text-gray-700">
+              <label htmlFor="tile-x" className="text-sm font-medium text-slate-700">
                 مختصات <span className="font-mono text-xs" dir="ltr">x</span>
                 <span className="text-red-500 mr-1">*</span>
               </label>
@@ -232,14 +232,14 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 }}
                 placeholder={maxTileIndex ? `0 - ${maxTileIndex - 1}` : '0+'}
                 className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                  errors.x ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                  errors.x ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                 }`}
               />
               {errors.x && <p className="text-xs text-red-600">{errors.x}</p>}
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="tile-y" className="text-sm font-medium text-gray-700">
+              <label htmlFor="tile-y" className="text-sm font-medium text-slate-700">
                 مختصات <span className="font-mono text-xs" dir="ltr">y</span>
                 <span className="text-red-500 mr-1">*</span>
               </label>
@@ -256,7 +256,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
                 }}
                 placeholder={maxTileIndex ? `0 - ${maxTileIndex - 1}` : '0+'}
                 className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                  errors.y ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                  errors.y ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                 }`}
               />
               {errors.y && <p className="text-xs text-red-600">{errors.y}</p>}
@@ -284,7 +284,7 @@ export default function TileServiceForm({ loading, hasToken, onMethodChange, onS
               نمونهٔ مرکز تهران
             </button>
           )}
-          <p className="text-[11px] text-gray-500" dir="ltr">
+          <p className="text-xs text-slate-500" dir="ltr">
             {maxTileIndex
               ? `Valid range for z=${parsedZ}: 0 <= x, y < ${maxTileIndex}`
               : 'Tile coordinate rule: 0 <= z <= 20 and 0 <= x, y < 2^z'}

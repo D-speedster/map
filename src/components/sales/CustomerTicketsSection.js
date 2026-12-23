@@ -29,10 +29,10 @@ export default function CustomerTicketsSection({ customerId }) {
   if (!canRead) return null;
 
   return (
-    <section aria-labelledby="customer-tickets-title" className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+    <section aria-labelledby="customer-tickets-title" className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="customer-tickets-title" className="text-base font-bold text-gray-900">
+          <h2 id="customer-tickets-title" className="text-base font-semibold text-slate-900">
             تیکت‌های پشتیبانی
           </h2>
           {counts && (

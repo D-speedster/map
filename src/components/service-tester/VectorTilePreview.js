@@ -17,7 +17,7 @@ export default function VectorTilePreview({ preview }) {
         ))}
       </svg>
       <div className="flex-1 min-w-40 space-y-3">
-        <h4 className="font-bold text-white">پیش‌نمایش هندسه با رنگ‌بندی ساده</h4>
+        <h4 className="font-semibold text-white">پیش‌نمایش هندسه با رنگ‌بندی ساده</h4>
         {waterOnly && <p className="text-sky-300">این کاشی فقط لایهٔ آب دارد.</p>}
         {truncated && <p className="text-amber-300">برای حفظ سرعت، بخشی از کاشی رسم شده است.</p>}
         <ul className="space-y-2">

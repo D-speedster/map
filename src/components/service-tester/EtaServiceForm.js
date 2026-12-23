@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { ETA_INPUT_MODES, validateAndBuildEtaRequest } from '@/lib/eta-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 const INITIAL_POINTS = () => [
   { lon: '', lat: '' },
@@ -110,7 +111,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* Mode Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           حالت ورودی مسیر
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -121,13 +122,13 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
             className={`px-3.5 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
               mode === ETA_INPUT_MODES.COORDINATES
                 ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
             }`}
           >
             <div className="font-semibold">حالت A: ورود مختصات</div>
             <div
-              className={`text-[11px] mt-0.5 font-mono ${
-                mode === ETA_INPUT_MODES.COORDINATES ? 'text-white/80' : 'text-gray-500'
+              className={`text-xs mt-0.5 font-mono ${
+                mode === ETA_INPUT_MODES.COORDINATES ? 'text-white/80' : 'text-slate-500'
               }`}
               dir="ltr"
             >
@@ -141,13 +142,13 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
             className={`px-3.5 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
               mode === ETA_INPUT_MODES.POLYLINE
                 ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
             }`}
           >
             <div className="font-semibold">حالت B: ورود Polyline</div>
             <div
-              className={`text-[11px] mt-0.5 font-mono ${
-                mode === ETA_INPUT_MODES.POLYLINE ? 'text-white/80' : 'text-gray-500'
+              className={`text-xs mt-0.5 font-mono ${
+                mode === ETA_INPUT_MODES.POLYLINE ? 'text-white/80' : 'text-slate-500'
               }`}
               dir="ltr"
             >
@@ -181,12 +182,12 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
               return (
                 <div
                   key={index}
-                  className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5"
+                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-gray-800">
-                      نقطه {index + 1}{' '}
-                      <span className="font-normal text-gray-500">
+                    <span className="text-xs font-semibold text-slate-800">
+                      نقطه {toPersianDigits(index + 1)}{' '}
+                      <span className="font-normal text-slate-500">
                         ({getPointRoleLabel(index)})
                       </span>
                     </span>
@@ -197,8 +198,8 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                         onClick={() => handleMovePoint(index, -1)}
                         disabled={index === 0}
                         title="انتقال به بالا"
-                        aria-label={`انتقال نقطه ${index + 1} به بالا`}
-                        className="p-1 rounded-md text-gray-500 hover:bg-gray-200/70 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        aria-label={`انتقال نقطه ${toPersianDigits(index + 1)} به بالا`}
+                        className="p-1 rounded-md text-slate-500 hover:bg-slate-200/70 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 15l7-7 7 7" />
@@ -209,8 +210,8 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                         onClick={() => handleMovePoint(index, 1)}
                         disabled={index === points.length - 1}
                         title="انتقال به پایین"
-                        aria-label={`انتقال نقطه ${index + 1} به پایین`}
-                        className="p-1 rounded-md text-gray-500 hover:bg-gray-200/70 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+                        aria-label={`انتقال نقطه ${toPersianDigits(index + 1)} به پایین`}
+                        className="p-1 rounded-md text-slate-500 hover:bg-slate-200/70 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                       >
                         <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
@@ -221,7 +222,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                           type="button"
                           onClick={() => handleRemovePoint(index)}
                           title="حذف نقطه"
-                          aria-label={`حذف نقطه ${index + 1}`}
+                          aria-label={`حذف نقطه ${toPersianDigits(index + 1)}`}
                           className="p-1 rounded-md text-red-500 hover:bg-red-50 transition-colors"
                         >
                           <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -236,7 +237,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                     <div className="flex flex-col gap-1">
                       <label
                         htmlFor={`eta-lon-${index}`}
-                        className="text-xs font-medium text-gray-700"
+                        className="text-xs font-medium text-slate-700"
                       >
                         طول جغرافیایی (<span className="font-mono" dir="ltr">Longitude</span>)
                         <span className="text-red-500 mr-1">*</span>
@@ -250,16 +251,16 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                         onChange={(e) => handlePointChange(index, 'lon', e.target.value)}
                         placeholder="51.3890"
                         className={`w-full px-3 py-1.5 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                          lonError ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                          lonError ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                         }`}
                       />
-                      {lonError && <p className="text-[11px] text-red-600">{lonError}</p>}
+                      {lonError && <p className="text-xs text-red-600">{lonError}</p>}
                     </div>
 
                     <div className="flex flex-col gap-1">
                       <label
                         htmlFor={`eta-lat-${index}`}
-                        className="text-xs font-medium text-gray-700"
+                        className="text-xs font-medium text-slate-700"
                       >
                         عرض جغرافیایی (<span className="font-mono" dir="ltr">Latitude</span>)
                         <span className="text-red-500 mr-1">*</span>
@@ -273,10 +274,10 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
                         onChange={(e) => handlePointChange(index, 'lat', e.target.value)}
                         placeholder="35.6892"
                         className={`w-full px-3 py-1.5 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                          latError ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                          latError ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                         }`}
                       />
-                      {latError && <p className="text-[11px] text-red-600">{latError}</p>}
+                      {latError && <p className="text-xs text-red-600">{latError}</p>}
                     </div>
                   </div>
                 </div>
@@ -297,7 +298,7 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
         </div>
       ) : (
         <div className="space-y-2">
-          <label htmlFor="eta-polyline" className="text-sm font-medium text-gray-700 block">
+          <label htmlFor="eta-polyline" className="text-sm font-medium text-slate-700 block">
             رشته Polyline
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -314,11 +315,11 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
             }}
             placeholder="ofp_Ik_vpAilAyu@te@g`E"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 resize-y ${
-              errors.polyline ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.polyline ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.polyline && <p className="text-xs text-red-600">{errors.polyline}</p>}
-          <p className="text-[11px] text-gray-500 leading-relaxed">
+          <p className="text-xs text-slate-500 leading-relaxed">
             می‌توانید رشته خام یا عبارت کامل{' '}
             <span className="font-mono" dir="ltr">
               polyline(...)
@@ -329,12 +330,12 @@ export default function EtaServiceForm({ loading, hasToken, onSubmit }) {
       )}
 
       {/* Resolved Endpoint Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش مسیر نهایی (Path):
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {endpointPreview}

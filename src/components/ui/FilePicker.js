@@ -24,7 +24,7 @@ export default function FilePicker({ id, inputRef, accept, multiple, disabled, o
   return (
     <label
       className={`relative flex items-center gap-3 rounded-xl border border-dashed transition-colors focus-within:ring-2 focus-within:ring-plum-400
-        ${large ? 'p-5 border-brand-300 bg-brand-50' : 'p-1.5 border-gray-300 bg-white'}
+        ${large ? 'p-5 border-brand-300 bg-brand-50' : 'p-1.5 border-slate-300 bg-white'}
         ${disabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:border-brand-600'}`}
     >
       <input
@@ -44,10 +44,10 @@ export default function FilePicker({ id, inputRef, accept, multiple, disabled, o
         {multiple ? 'انتخاب فایل‌ها' : 'انتخاب فایل'}
       </span>
       <span className="min-w-0">
-        <span className={`block truncate ${large ? 'text-sm' : 'text-xs'} ${names.length ? 'text-gray-800' : 'text-gray-500'}`} dir="auto">
+        <span className={`block truncate ${large ? 'text-sm' : 'text-xs'} ${names.length ? 'text-slate-800' : 'text-slate-500'}`} dir="auto">
           {status}
         </span>
-        {hint && <span className="block text-xs text-gray-500 mt-0.5">{hint}</span>}
+        {hint && <span className="block text-xs text-slate-500 mt-0.5">{hint}</span>}
       </span>
     </label>
   );

@@ -10,6 +10,7 @@ import {
   PLACES_MODES,
   validateAndBuildPlacesRequest,
 } from '@/lib/places-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 export default function PlacesServiceForm({ loading, hasToken, onModeChange, onSubmit }) {
   const [modeId, setModeId] = useState('air-nearest');
@@ -98,7 +99,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* Mode Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           انتخاب نوع عملیات Places
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -113,15 +114,15 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
                 className={`px-3 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
                     ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                 }`}
               >
                 <div className="font-semibold" dir="ltr">
                   {mode.label}
                 </div>
                 <div
-                  className={`text-[11px] mt-0.5 ${
-                    active ? 'text-white/80' : 'text-gray-500'
+                  className={`text-xs mt-0.5 ${
+                    active ? 'text-white/80' : 'text-slate-500'
                   }`}
                 >
                   {mode.faLabel}
@@ -136,7 +137,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
       {/* Lat & Lon */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="places-lat" className="text-sm font-medium text-gray-700">
+          <label htmlFor="places-lat" className="text-sm font-medium text-slate-700">
             عرض جغرافیایی (<span className="font-mono text-xs" dir="ltr">lat</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -152,14 +153,14 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
             }}
             placeholder="35.599566"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.lat ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.lat && <p className="text-xs text-red-600">{errors.lat}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="places-lon" className="text-sm font-medium text-gray-700">
+          <label htmlFor="places-lon" className="text-sm font-medium text-slate-700">
             طول جغرافیایی (<span className="font-mono text-xs" dir="ltr">lon</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -175,7 +176,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
             }}
             placeholder="51.435220"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.lon ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.lon && <p className="text-xs text-red-600">{errors.lon}</p>}
@@ -184,7 +185,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
 
       {/* Subcategory Selector */}
       <div className="space-y-2">
-        <label htmlFor="places-subcategory" className="text-sm font-medium text-gray-700 block">
+        <label htmlFor="places-subcategory" className="text-sm font-medium text-slate-700 block">
           نوع مکان (<span className="font-mono text-xs" dir="ltr">subcategory</span>)
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -193,7 +194,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
           value={subcategorySearch}
           onChange={(e) => setSubcategorySearch(e.target.value)}
           placeholder="جست‌وجو در دسته‌ها (مثلاً مدرسه یا school)..."
-          className="w-full px-3 py-1.5 rounded-lg border border-gray-300 text-xs focus:outline-none focus:ring-2 focus:ring-plum-400"
+          className="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-plum-400"
         />
         <select
           id="places-subcategory"
@@ -205,7 +206,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
             }
           }}
           className={`w-full px-3 py-2 rounded-lg border text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-            errors.subcategory ? 'border-red-400 bg-red-50' : 'border-gray-300'
+            errors.subcategory ? 'border-red-400 bg-red-50' : 'border-slate-300'
           }`}
         >
           {filteredSubcategories.length === 0 ? (
@@ -224,7 +225,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
       {/* Conditional Parameters: buffer (count & list) */}
       {needsBuffer && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="places-buffer" className="text-sm font-medium text-gray-700">
+          <label htmlFor="places-buffer" className="text-sm font-medium text-slate-700">
             شعاع جست‌وجو بر حسب متر (<span className="font-mono text-xs" dir="ltr">buffer</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -238,9 +239,9 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
               setBuffer(e.target.value);
               if (errors.buffer) setErrors((prev) => ({ ...prev, buffer: undefined }));
             }}
-            placeholder={`حداکثر ${MAX_PLACES_BUFFER}`}
+            placeholder={`حداکثر ${toPersianDigits(MAX_PLACES_BUFFER)}`}
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.buffer ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.buffer ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.buffer && <p className="text-xs text-red-600">{errors.buffer}</p>}
@@ -251,7 +252,7 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
       {isList && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="places-sort" className="text-xs font-medium text-gray-700">
+            <label htmlFor="places-sort" className="text-xs font-medium text-slate-700">
               مرتب‌سازی (<span className="font-mono" dir="ltr">sort</span>)
             </label>
             <select
@@ -262,16 +263,16 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
                 setSort(e.target.value);
                 if (errors.sort) setErrors((prev) => ({ ...prev, sort: undefined }));
               }}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="true">true</option>
               <option value="false">false</option>
             </select>
-            {errors.sort && <p className="text-[11px] text-red-600">{errors.sort}</p>}
+            {errors.sort && <p className="text-xs text-red-600">{errors.sort}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="places-top" className="text-xs font-medium text-gray-700">
+            <label htmlFor="places-top" className="text-xs font-medium text-slate-700">
               تعداد رکورد (<span className="font-mono" dir="ltr">$top</span>)
             </label>
             <input
@@ -284,16 +285,16 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
                 setTop(e.target.value);
                 if (errors.top) setErrors((prev) => ({ ...prev, top: undefined }));
               }}
-              placeholder={`1 تا ${MAX_PLACES_TOP}`}
+              placeholder={`۱ تا ${toPersianDigits(MAX_PLACES_TOP)}`}
               className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                errors.top ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                errors.top ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
               }`}
             />
-            {errors.top && <p className="text-[11px] text-red-600">{errors.top}</p>}
+            {errors.top && <p className="text-xs text-red-600">{errors.top}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="places-skip" className="text-xs font-medium text-gray-700">
+            <label htmlFor="places-skip" className="text-xs font-medium text-slate-700">
               رکوردهای ردشده (<span className="font-mono" dir="ltr">$skip</span>)
             </label>
             <input
@@ -308,21 +309,21 @@ export default function PlacesServiceForm({ loading, hasToken, onModeChange, onS
               }}
               placeholder="0"
               className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                errors.skip ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                errors.skip ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
               }`}
             />
-            {errors.skip && <p className="text-[11px] text-red-600">{errors.skip}</p>}
+            {errors.skip && <p className="text-xs text-red-600">{errors.skip}</p>}
           </div>
         </div>
       )}
 
       {/* Resolved Endpoint Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش Query و Endpoint نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {queryPreview}

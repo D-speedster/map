@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import Button from '@/components/ui/Button';
+import Icon from '@/components/ui/Icon';
+import { formatFullJalaliDate } from '@/lib/sales-utils';
 import { LIMITS, TICKET_STATUSES, formatDateTime } from '@/lib/tickets';
 import { Avatar, PriorityPill, SlaPill, StatusPill, api, fa, focusRing, requesterLabel } from './shared';
 
@@ -18,7 +20,6 @@ const MODES = {
   },
 };
 
-const dayFormatter = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const timeFormatter = new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', hour: '2-digit', minute: '2-digit' });
 const dayKey = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tehran' }).format(new Date(d));
 
@@ -32,7 +33,7 @@ function Message({ message, ticket }) {
   if (message.kind === 'event') {
     return (
       <li className="flex justify-center">
-        <p className="max-w-[90%] whitespace-pre-line rounded-full bg-slate-100 px-3 py-1 text-center text-[11px] leading-5 text-slate-600">
+        <p className="max-w-[90%] whitespace-pre-line rounded-full bg-slate-100 px-3 py-1 text-center text-xs leading-5 text-slate-600">
           {message.author?.fullName && <span className="font-medium">{message.author.fullName}: </span>}
           {message.body} · {time}
         </p>
@@ -44,7 +45,7 @@ function Message({ message, ticket }) {
     return (
       <li className="mx-auto w-full max-w-[92%]">
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-          <p className="mb-1 flex items-center gap-2 text-[11px] text-amber-800">
+          <p className="mb-1 flex items-center gap-2 text-xs text-amber-800">
             <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="5" y="11" width="14" height="10" rx="2" />
               <path d="M8 11V7a4 4 0 0 1 8 0v4" />
@@ -65,7 +66,7 @@ function Message({ message, ticket }) {
   const who = staff ? message.author?.fullName || 'پشتیبانی' : requesterLabel(ticket);
   return (
     <li className={`flex flex-col gap-1 ${staff ? 'items-end' : 'items-start'}`}>
-      <p className="flex items-center gap-2 text-[11px] text-slate-500">
+      <p className="flex items-center gap-2 text-xs text-slate-500">
         <Avatar name={who} />
         <strong className="font-medium text-slate-700">{who}</strong>
         <span className="sr-only">{staff ? '(پشتیبانی)' : '(مشتری)'}</span>
@@ -148,7 +149,7 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
         </div>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="break-words text-base font-bold text-slate-900 focus:outline-none">
+            <h2 id={`${id}-title`} ref={headingRef} tabIndex={-1} className="break-words text-base font-semibold text-slate-900 focus:outline-none">
               {ticket.subject}
             </h2>
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600">
@@ -169,8 +170,9 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
                   بازگشایی
                 </Button>
               ) : (
-                <Button size="sm" variant="success" onClick={() => onPatch({ status: 'resolved' })}>
-                  ✓ حل شد
+                <Button size="sm" variant="secondary" className="gap-1.5" onClick={() => onPatch({ status: 'resolved' })}>
+                  <Icon name="check" />
+                  حل شد
                 </Button>
               ))}
             <button
@@ -189,9 +191,9 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
         <ol role="log" aria-label="گفت‌وگوی تیکت" className="space-y-4">
           {groups.map((g) => (
             <li key={g.key}>
-              <p className="mb-4 flex items-center gap-3 text-[11px] text-slate-500">
+              <p className="mb-4 flex items-center gap-3 text-xs text-slate-500">
                 <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
-                {dayFormatter.format(new Date(g.date))}
+                {formatFullJalaliDate(new Date(g.date))}
                 <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
               </p>
               <ol className="space-y-4">
@@ -267,7 +269,7 @@ export default function TicketConversation({ ticket, canWrite, onChanged, onPatc
               </kbd>{' '}
               برای ثبت
             </span>
-            <span className="mr-auto text-[11px] text-slate-500" dir="ltr">
+            <span className="mr-auto text-xs text-slate-500" dir="ltr">
               {draft.length >= LIMITS.body * 0.9 && `${fa(draft.length)} / ${fa(LIMITS.body)}`}
             </span>
             <Button type="submit" size="sm" loading={sending} disabled={!draft.trim()}>

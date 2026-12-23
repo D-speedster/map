@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { validateAndBuildCvrpPayload } from '@/lib/cvrp-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 const INITIAL_VEHICLE_TYPES = () => [{ type_id: 'van', capacity: '10' }];
 
@@ -145,7 +146,7 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
       {/* 1. Vehicle Types */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-bold text-gray-800">
+          <label className="text-sm font-semibold text-slate-800">
             انواع خودرو (<span className="font-mono text-xs" dir="ltr">vehicle_types</span>)
           </label>
           <button
@@ -168,10 +169,10 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
           {vehicleTypes.map((vt, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2"
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-700">نوع خودرو {idx + 1}</span>
+                <span className="text-xs font-semibold text-slate-700">نوع خودرو {toPersianDigits(idx + 1)}</span>
                 {vehicleTypes.length > 1 && (
                   <button
                     type="button"
@@ -186,21 +187,21 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">type_id</label>
+                  <label className="text-xs text-slate-600" dir="ltr">type_id</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={vt.type_id}
                     onChange={(e) => updateVehicleType(idx, 'type_id', e.target.value)}
                     placeholder="van"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`vt_${idx}_type_id`] && (
-                    <p className="text-[11px] text-red-600">{errors[`vt_${idx}_type_id`]}</p>
+                    <p className="text-xs text-red-600">{errors[`vt_${idx}_type_id`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600">
+                  <label className="text-xs text-slate-600">
                     ظرفیت (<span className="font-mono" dir="ltr">capacity</span> با کاما)
                   </label>
                   <input
@@ -209,10 +210,10 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                     value={vt.capacity}
                     onChange={(e) => updateVehicleType(idx, 'capacity', e.target.value)}
                     placeholder="10,20"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`vt_${idx}_capacity`] && (
-                    <p className="text-[11px] text-red-600">{errors[`vt_${idx}_capacity`]}</p>
+                    <p className="text-xs text-red-600">{errors[`vt_${idx}_capacity`]}</p>
                   )}
                 </div>
               </div>
@@ -224,7 +225,7 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
       {/* 2. Vehicles */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-bold text-gray-800">
+          <label className="text-sm font-semibold text-slate-800">
             خودروها (<span className="font-mono text-xs" dir="ltr">vehicles</span>)
           </label>
           <button
@@ -259,10 +260,10 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
           {vehicles.map((v, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5"
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-700">خودرو {idx + 1}</span>
+                <span className="text-xs font-semibold text-slate-700">خودرو {toPersianDigits(idx + 1)}</span>
                 {vehicles.length > 1 && (
                   <button
                     type="button"
@@ -276,114 +277,114 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">vehicle_id</label>
+                  <label className="text-xs text-slate-600" dir="ltr">vehicle_id</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={v.vehicle_id}
                     onChange={(e) => updateVehicle(idx, 'vehicle_id', e.target.value)}
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_vehicle_id`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_vehicle_id`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_vehicle_id`]}</p>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">type_id</label>
+                  <label className="text-xs text-slate-600" dir="ltr">type_id</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={v.type_id}
                     onChange={(e) => updateVehicle(idx, 'type_id', e.target.value)}
                     placeholder="van"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_type_id`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_type_id`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_type_id`]}</p>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">return_to_depot</label>
+                  <label className="text-xs text-slate-600" dir="ltr">return_to_depot</label>
                   <select
                     dir="ltr"
                     value={String(v.return_to_depot)}
                     onChange={(e) =>
                       updateVehicle(idx, 'return_to_depot', e.target.value === 'true')
                     }
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   >
                     <option value="true">true</option>
                     <option value="false">false</option>
                   </select>
                   {errors[`v_${idx}_return_to_depot`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_return_to_depot`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_return_to_depot`]}</p>
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">earliest_start (HH:mm:ss)</label>
+                  <label className="text-xs text-slate-600" dir="ltr">earliest_start (HH:mm:ss)</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={v.earliest_start}
                     onChange={(e) => updateVehicle(idx, 'earliest_start', e.target.value)}
                     placeholder="08:00:00"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_earliest_start`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_earliest_start`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_earliest_start`]}</p>
                   )}
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">latest_end (HH:mm:ss)</label>
+                  <label className="text-xs text-slate-600" dir="ltr">latest_end (HH:mm:ss)</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={v.latest_end}
                     onChange={(e) => updateVehicle(idx, 'latest_end', e.target.value)}
                     placeholder="18:00:00"
-                    className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_latest_end`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_latest_end`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_latest_end`]}</p>
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">location_id</label>
+                  <label className="text-xs text-slate-600" dir="ltr">location_id</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={v.start_address.location_id}
                     onChange={(e) => updateVehicleAddress(idx, 'location_id', e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_address_location_id`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_address_location_id`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_address_location_id`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">type</label>
+                  <label className="text-xs text-slate-600" dir="ltr">type</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={v.start_address.type}
                     onChange={(e) => updateVehicleAddress(idx, 'type', e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_address_type`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_address_type`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_address_type`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">longitude</label>
+                  <label className="text-xs text-slate-600" dir="ltr">longitude</label>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -391,14 +392,14 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                     value={v.start_address.lon}
                     onChange={(e) => updateVehicleAddress(idx, 'lon', e.target.value)}
                     placeholder="51.3890"
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_address_lon`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_address_lon`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_address_lon`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">latitude</label>
+                  <label className="text-xs text-slate-600" dir="ltr">latitude</label>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -406,10 +407,10 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                     value={v.start_address.lat}
                     onChange={(e) => updateVehicleAddress(idx, 'lat', e.target.value)}
                     placeholder="35.6892"
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`v_${idx}_address_lat`] && (
-                    <p className="text-[11px] text-red-600">{errors[`v_${idx}_address_lat`]}</p>
+                    <p className="text-xs text-red-600">{errors[`v_${idx}_address_lat`]}</p>
                   )}
                 </div>
               </div>
@@ -421,7 +422,7 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
       {/* 3. Services */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-bold text-gray-800">
+          <label className="text-sm font-semibold text-slate-800">
             سفارش‌ها (<span className="font-mono text-xs" dir="ltr">services</span>)
           </label>
           <button
@@ -455,10 +456,10 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
           {services.map((svc, idx) => (
             <div
               key={idx}
-              className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5"
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-gray-700">سفارش {idx + 1}</span>
+                <span className="text-xs font-semibold text-slate-700">سفارش {toPersianDigits(idx + 1)}</span>
                 {services.length > 1 && (
                   <button
                     type="button"
@@ -472,89 +473,89 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">id</label>
+                  <label className="text-xs text-slate-600" dir="ltr">id</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={svc.id}
                     onChange={(e) => updateService(idx, 'id', e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`s_${idx}_id`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_id`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_id`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">name</label>
+                  <label className="text-xs text-slate-600" dir="ltr">name</label>
                   <input
                     type="text"
                     value={svc.name}
                     onChange={(e) => updateService(idx, 'name', e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs"
                   />
                   {errors[`s_${idx}_name`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_name`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_name`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">duration</label>
+                  <label className="text-xs text-slate-600" dir="ltr">duration</label>
                   <input
                     type="text"
                     inputMode="numeric"
                     dir="ltr"
                     value={svc.duration}
                     onChange={(e) => updateService(idx, 'duration', e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`s_${idx}_duration`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_duration`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_duration`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-xs text-gray-600" dir="ltr">size (با کاما)</label>
+                  <label className="text-xs text-slate-600" dir="ltr">size (با کاما)</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={svc.size}
                     onChange={(e) => updateService(idx, 'size', e.target.value)}
                     placeholder="2,5"
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`s_${idx}_size`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_size`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_size`]}</p>
                   )}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">location_id</label>
+                  <label className="text-xs text-slate-600" dir="ltr">location_id</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={svc.address.location_id}
                     onChange={(e) => updateServiceAddress(idx, 'location_id', e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`s_${idx}_address_location_id`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_address_location_id`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_address_location_id`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">type</label>
+                  <label className="text-xs text-slate-600" dir="ltr">type</label>
                   <input
                     type="text"
                     dir="ltr"
                     value={svc.address.type}
                     onChange={(e) => updateServiceAddress(idx, 'type', e.target.value)}
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`s_${idx}_address_type`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_address_type`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_address_type`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">longitude</label>
+                  <label className="text-xs text-slate-600" dir="ltr">longitude</label>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -562,14 +563,14 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                     value={svc.address.lon}
                     onChange={(e) => updateServiceAddress(idx, 'lon', e.target.value)}
                     placeholder="51.4000"
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`s_${idx}_address_lon`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_address_lon`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_address_lon`]}</p>
                   )}
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label className="text-[11px] text-gray-600" dir="ltr">latitude</label>
+                  <label className="text-xs text-slate-600" dir="ltr">latitude</label>
                   <input
                     type="text"
                     inputMode="decimal"
@@ -577,10 +578,10 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
                     value={svc.address.lat}
                     onChange={(e) => updateServiceAddress(idx, 'lat', e.target.value)}
                     placeholder="35.7000"
-                    className="w-full px-2 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono"
+                    className="w-full px-2 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono"
                   />
                   {errors[`s_${idx}_address_lat`] && (
-                    <p className="text-[11px] text-red-600">{errors[`s_${idx}_address_lat`]}</p>
+                    <p className="text-xs text-red-600">{errors[`s_${idx}_address_lat`]}</p>
                   )}
                 </div>
               </div>
@@ -590,12 +591,12 @@ export default function CvrpServiceForm({ loading, hasToken, onSubmit }) {
       </div>
 
       {/* JSON Payload Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش بدنه JSON نهایی:
         </span>
         <pre
-          className="text-[11px] font-mono text-gray-800 bg-white border border-gray-200 rounded-lg p-2.5 max-h-40 overflow-auto"
+          className="text-xs font-mono text-slate-800 bg-white border border-slate-200 rounded-lg p-2.5 max-h-40 overflow-auto"
           dir="ltr"
         >
           {payloadPreview}

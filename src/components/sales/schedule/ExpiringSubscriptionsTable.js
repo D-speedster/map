@@ -47,17 +47,17 @@ export default function ExpiringSubscriptionsTable({
   const monthName = JALALI_MONTHS[month - 1] || '';
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+    <section className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
       {/* Header & Table Filters */}
-      <div className="p-4 sm:p-5 border-b border-gray-100 space-y-4">
+      <div className="p-4 sm:p-5 border-b border-slate-100 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-gray-900">
+            <h2 className="text-base font-semibold text-slate-900">
               {selectedDay !== null
                 ? `مشتریان منقضی‌شونده در ${toPersianDigits(selectedDay)} ${monthName} ${toPersianDigits(year)}`
                 : `فهرست انقضاهای ${monthName} ${toPersianDigits(year)}`}
             </h2>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-slate-500 mt-0.5">
               تعداد نتایج: {toPersianDigits(pagination?.total ?? 0)} اشتراک فعال
             </p>
           </div>
@@ -74,14 +74,14 @@ export default function ExpiringSubscriptionsTable({
             type="text"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="جستجو نام مشتری یا کد پروژه..."
-            className="px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
+            placeholder="جست‌وجوی نام مشتری یا کد پروژه..."
+            className="px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
           />
 
           <select
             value={planId}
             onChange={(e) => onPlanChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
+            className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="">همه پلن‌ها</option>
             <option value="none">بدون پلن</option>
@@ -95,7 +95,7 @@ export default function ExpiringSubscriptionsTable({
           <select
             value={sortOrder}
             onChange={(e) => onSortOrderChange(e.target.value)}
-            className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
+            className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="asc">تاریخ انقضا (نزدیک‌ترین)</option>
             <option value="desc">تاریخ انقضا (دورترین)</option>
@@ -110,7 +110,7 @@ export default function ExpiringSubscriptionsTable({
         </div>
       ) : items.length === 0 ? (
         <div className="py-14 text-center space-y-3 px-4">
-          <p className="text-sm font-medium text-gray-600">
+          <p className="text-sm font-medium text-slate-600">
             {selectedDay !== null
               ? `در تاریخ ${toPersianDigits(selectedDay)} ${monthName} ${toPersianDigits(year)} هیچ اشتراک فعالی منقضی نمی‌شود.`
               : `در ${monthName} ${toPersianDigits(year)} اشتراک فعالی با این فیلترها یافت نشد.`}
@@ -125,7 +125,7 @@ export default function ExpiringSubscriptionsTable({
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-gray-50 border-b border-gray-200 text-gray-600">
+              <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
                 <th className="text-right px-4 py-3.5 font-semibold w-16">ردیف</th>
                 <th className="text-right px-4 py-3.5 font-semibold">نام پروژه / مشتری</th>
                 <th className="text-right px-4 py-3.5 font-semibold">کد پروژه</th>
@@ -135,20 +135,20 @@ export default function ExpiringSubscriptionsTable({
                 <th className="text-right px-4 py-3.5 font-semibold">عملیات</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {items.map((item, idx) => {
                 const rowNumber =
                   ((pagination?.page || 1) - 1) * (pagination?.pageSize || 15) + idx + 1;
 
                 return (
-                  <tr key={item.subscriptionId} className="hover:bg-gray-50/70 transition-colors">
-                    <td className="px-4 py-3.5 text-gray-500 font-medium">
+                  <tr key={item.subscriptionId} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="px-4 py-3.5 text-slate-500 font-medium">
                       {toPersianDigits(rowNumber)}
                     </td>
-                    <td className="px-4 py-3.5 font-semibold text-gray-900">
+                    <td className="px-4 py-3.5 font-semibold text-slate-900">
                       {item.customerName}
                     </td>
-                    <td className="px-4 py-3.5 font-mono text-gray-700" dir="ltr">
+                    <td className="px-4 py-3.5 font-mono text-slate-700" dir="ltr">
                       {item.projectCode !== null && item.projectCode !== undefined ? (
                         item.projectCode
                       ) : (
@@ -162,7 +162,7 @@ export default function ExpiringSubscriptionsTable({
                         <Badge variant="default">ثبت‌نشده</Badge>
                       )}
                     </td>
-                    <td className="px-4 py-3.5 font-medium text-gray-800">
+                    <td className="px-4 py-3.5 font-medium text-slate-800">
                       {item.endDateJalali || '—'}
                     </td>
                     <td className="px-4 py-3.5">{renderRemainingStatus(item.remainingDays)}</td>
@@ -184,8 +184,8 @@ export default function ExpiringSubscriptionsTable({
 
       {/* Pagination */}
       {pagination && pagination.totalPages > 1 && (
-        <div className="px-4 py-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/50">
-          <span className="text-xs text-gray-500">
+        <div className="px-4 py-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+          <span className="text-xs text-slate-500">
             صفحه {toPersianDigits(pagination.page)} از {toPersianDigits(pagination.totalPages)}
           </span>
           <div className="flex items-center gap-2">

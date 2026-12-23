@@ -9,6 +9,7 @@ import {
   MATCH_GEOMETRIES_OPTIONS,
   validateAndBuildMatchRequest,
 } from '@/lib/match-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 const INITIAL_POINTS = () => [
   { lon: '', lat: '' },
@@ -152,7 +153,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
       {/* Coordinate Points */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-medium text-gray-600">
+          <span className="text-xs font-medium text-slate-600">
             نقاط GPS (حداقل ۲ نقطه با ترتیب <span className="font-mono" dir="ltr">longitude,latitude</span>)
             <span className="text-red-500 mr-1">*</span>
           </span>
@@ -174,18 +175,18 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
             return (
               <div
                 key={index}
-                className="rounded-xl border border-gray-200 bg-gray-50/70 p-2.5 space-y-2"
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-gray-700">
-                    نقطه #{index + 1} (اندیس {index})
+                  <span className="text-xs font-semibold text-slate-700">
+                    نقطه {toPersianDigits(index + 1)} (اندیس {index})
                   </span>
-                  <div className="flex items-center gap-1.5 text-[11px]">
+                  <div className="flex items-center gap-1.5 text-xs">
                     <button
                       type="button"
                       disabled={index === 0}
                       onClick={() => handleMovePoint(index, -1)}
-                      className="px-1.5 py-0.5 rounded border border-gray-300 bg-white text-gray-600 disabled:opacity-40"
+                      className="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-600 disabled:opacity-40"
                       title="انتقال به بالا"
                     >
                       ↑
@@ -194,7 +195,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                       type="button"
                       disabled={index === points.length - 1}
                       onClick={() => handleMovePoint(index, 1)}
-                      className="px-1.5 py-0.5 rounded border border-gray-300 bg-white text-gray-600 disabled:opacity-40"
+                      className="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-600 disabled:opacity-40"
                       title="انتقال به پایین"
                     >
                       ↓
@@ -220,10 +221,10 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                       onChange={(e) => handlePointChange(index, 'lon', e.target.value)}
                       placeholder="Longitude (e.g. 51.422681)"
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                        lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                        lonErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                       }`}
                     />
-                    {lonErr && <p className="text-[11px] text-red-600 mt-1">{lonErr}</p>}
+                    {lonErr && <p className="text-xs text-red-600 mt-1">{lonErr}</p>}
                   </div>
                   <div>
                     <input
@@ -234,10 +235,10 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                       onChange={(e) => handlePointChange(index, 'lat', e.target.value)}
                       placeholder="Latitude (e.g. 35.732485)"
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                        latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                        latErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                       }`}
                     />
-                    {latErr && <p className="text-[11px] text-red-600 mt-1">{latErr}</p>}
+                    {latErr && <p className="text-xs text-red-600 mt-1">{latErr}</p>}
                   </div>
                 </div>
               </div>
@@ -247,14 +248,14 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
       </div>
 
       {/* Optional Parameters */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-3">
-        <span className="text-xs font-semibold text-gray-700 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-3">
+        <span className="text-xs font-semibold text-slate-700 block">
           پارامترهای اختیاری (Query Parameters)
         </span>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label htmlFor="match-steps" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="match-steps" className="text-xs font-medium text-slate-600 block mb-1">
               steps
             </label>
             <select
@@ -262,7 +263,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={steps}
               onChange={(e) => setSteps(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -271,7 +272,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
           </div>
 
           <div>
-            <label htmlFor="match-geometries" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="match-geometries" className="text-xs font-medium text-slate-600 block mb-1">
               geometries
             </label>
             <select
@@ -279,7 +280,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={geometries}
               onChange={(e) => setGeometries(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {MATCH_GEOMETRIES_OPTIONS.map((opt) => (
@@ -291,7 +292,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
           </div>
 
           <div>
-            <label htmlFor="match-gaps" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="match-gaps" className="text-xs font-medium text-slate-600 block mb-1">
               gaps
             </label>
             <select
@@ -299,7 +300,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={gaps}
               onChange={(e) => setGaps(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {MATCH_GAPS_OPTIONS.map((opt) => (
@@ -311,7 +312,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
           </div>
 
           <div>
-            <label htmlFor="match-tidy" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="match-tidy" className="text-xs font-medium text-slate-600 block mb-1">
               tidy
             </label>
             <select
@@ -319,7 +320,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               dir="ltr"
               value={tidy}
               onChange={(e) => setTidy(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -330,7 +331,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
 
         {/* Annotations */}
         <div className="space-y-1.5">
-          <label htmlFor="match-annotations" className="text-[11px] font-medium text-gray-600 block">
+          <label htmlFor="match-annotations" className="text-xs font-medium text-slate-600 block">
             annotations
           </label>
           <select
@@ -341,7 +342,7 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               setAnnotationsMode(e.target.value);
               if (errors.annotations) setErrors((prev) => ({ ...prev, annotations: undefined }));
             }}
-            className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+            className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="">-- پیش‌فرض (ارسال نشود) --</option>
             <option value="true">true</option>
@@ -356,10 +357,10 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
                 return (
                   <label
                     key={part}
-                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-mono cursor-pointer ${
+                    className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-md border text-xs font-mono cursor-pointer ${
                       checked
                         ? 'bg-brand-600 text-white border-brand-600'
-                        : 'bg-white text-gray-700 border-gray-300'
+                        : 'bg-white text-slate-700 border-slate-300'
                     }`}
                   >
                     <input
@@ -374,13 +375,13 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               })}
             </div>
           )}
-          {errors.annotations && <p className="text-[11px] text-red-600">{errors.annotations}</p>}
+          {errors.annotations && <p className="text-xs text-red-600">{errors.annotations}</p>}
         </div>
 
         {/* Timestamps, Radiuses, Waypoints */}
         <div className="space-y-2">
           <div>
-            <label htmlFor="match-timestamps" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="match-timestamps" className="text-xs font-medium text-slate-600 block mb-1">
               timestamps (زمان Unix به ثانیه، جداشده با <span className="font-mono" dir="ltr">;</span> هم‌تعداد نقاط)
             </label>
             <input
@@ -394,14 +395,14 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               }}
               placeholder="1700000000;1700000010"
               className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                errors.timestamps ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                errors.timestamps ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
               }`}
             />
-            {errors.timestamps && <p className="text-[11px] text-red-600 mt-1">{errors.timestamps}</p>}
+            {errors.timestamps && <p className="text-xs text-red-600 mt-1">{errors.timestamps}</p>}
           </div>
 
           <div>
-            <label htmlFor="match-radiuses" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="match-radiuses" className="text-xs font-medium text-slate-600 block mb-1">
               radiuses (شعاع به متر &ge; 0، جداشده با <span className="font-mono" dir="ltr">;</span> هم‌تعداد نقاط)
             </label>
             <input
@@ -415,14 +416,14 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               }}
               placeholder="5;10"
               className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                errors.radiuses ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                errors.radiuses ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
               }`}
             />
-            {errors.radiuses && <p className="text-[11px] text-red-600 mt-1">{errors.radiuses}</p>}
+            {errors.radiuses && <p className="text-xs text-red-600 mt-1">{errors.radiuses}</p>}
           </div>
 
           <div>
-            <label htmlFor="match-waypoints" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="match-waypoints" className="text-xs font-medium text-slate-600 block mb-1">
               waypoints (اندیس نقاط، جداشده با <span className="font-mono" dir="ltr">;</span>)
             </label>
             <input
@@ -436,21 +437,21 @@ export default function MatchServiceForm({ loading, hasToken, onSubmit }) {
               }}
               placeholder="0;1"
               className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                errors.waypoints ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                errors.waypoints ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
               }`}
             />
-            {errors.waypoints && <p className="text-[11px] text-red-600 mt-1">{errors.waypoints}</p>}
+            {errors.waypoints && <p className="text-xs text-red-600 mt-1">{errors.waypoints}</p>}
           </div>
         </div>
       </div>
 
       {/* Live Endpoint Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش URL نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {endpointPreview}

@@ -22,7 +22,7 @@ function Section({ id, title, action, children }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-4 rounded-2xl border border-line bg-white">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-3.5">
-        <h2 id={`${id}-title`} className="text-sm font-bold text-slate-900">
+        <h2 id={`${id}-title`} className="text-sm font-semibold text-slate-900">
           {title}
         </h2>
         {action}
@@ -50,7 +50,7 @@ function PlanCard({ label, plan, start, expiry, today, tone, children }) {
       <p className="text-xs text-slate-600">{label}</p>
       {plan ? (
         <>
-          <p className="mt-1 text-lg font-bold text-slate-900">{plan}</p>
+          <p className="mt-1 text-lg font-semibold text-slate-900">{plan}</p>
           <p className="text-xs text-slate-600">{fa(plans[plan])} درخواست در روز</p>
           <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
             {start && (
@@ -127,7 +127,7 @@ export default function ProjectDetailsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <nav aria-label="مسیر" className="text-xs text-slate-600">
-              <Link href="/admin/projects" className="hover:text-brand-700 hover:underline">
+              <Link href="/admin/projects" className="inline-block py-1.5 hover:text-brand-700 hover:underline">
                 پروژه‌ها
               </Link>
               <span aria-hidden="true"> / </span>
@@ -135,7 +135,7 @@ export default function ProjectDetailsPage() {
                 <bdi>#{project.code}</bdi>
               </span>
             </nav>
-            <h2 className="mt-1 flex flex-wrap items-center gap-2 text-xl font-bold text-slate-900">
+            <h2 className="mt-1 flex flex-wrap items-center gap-2 text-xl font-semibold text-slate-900">
               <bdi className="break-all">{project.name}</bdi>
               <StateBadge state={state} />
             </h2>
@@ -175,14 +175,14 @@ export default function ProjectDetailsPage() {
               <Field label="سازمان">{project.org}</Field>
               <Field label="ایمیل" ltr>
                 {project.email && (
-                  <a href={`mailto:${project.email}`} className="text-brand-700 hover:underline">
+                  <a href={`mailto:${project.email}`} className="inline-block py-1 text-brand-700 hover:underline">
                     {project.email}
                   </a>
                 )}
               </Field>
               <Field label="شماره موبایل" ltr>
                 {project.mobile && (
-                  <a href={`tel:${project.mobile}`} className="text-brand-700 hover:underline">
+                  <a href={`tel:${project.mobile}`} className="inline-block py-1 text-brand-700 hover:underline">
                     {project.mobile}
                   </a>
                 )}
@@ -225,7 +225,7 @@ export default function ProjectDetailsPage() {
                 {project.reserved && (
                   <button
                     type="button"
-                    className="mt-3 text-xs text-red-700 hover:underline"
+                    className="mt-1 py-2 text-xs text-red-700 hover:underline"
                     onClick={async () => {
                       if (!window.confirm(`طرح رزرو «${project.reserved.plan}» لغو شود؟`)) return;
                       await cancelReserve(project.code);
@@ -289,7 +289,7 @@ export default function ProjectDetailsPage() {
         <div className="flex justify-end border-t border-slate-200 pt-4">
           <button
             type="button"
-            className="text-xs text-red-700 hover:underline"
+            className="py-2 text-xs text-red-700 hover:underline"
             onClick={async () => {
               if (!window.confirm(`پروژه «${project.name}» و همه‌ی کلیدهای آن حذف شوند؟`)) return;
               await removeProject(project.code);

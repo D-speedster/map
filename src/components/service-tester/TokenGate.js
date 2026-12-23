@@ -28,7 +28,7 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
 
   return (
     <div className="max-w-xl mx-auto py-8 sm:py-12">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sm:p-8">
+      <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 sm:p-8">
         <div className="flex items-center gap-4 mb-6">
           <div className="w-12 h-12 rounded-2xl bg-brand-600/10 text-brand-700 flex items-center justify-center shrink-0">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -36,8 +36,8 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
             </svg>
           </div>
           <div>
-            <h1 className="text-xl font-bold text-gray-900">تست سرویس‌های Map.ir</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h2 className="text-lg font-semibold text-slate-900">ورود توکن</h2>
+            <p className="text-sm text-slate-500 mt-1">
               برای بررسی و تست سرویس‌ها، توکن API کاربر را وارد کنید. هر کاربر یک توکن واحد برای تمام سرویس‌های Map.ir دارد.
             </p>
           </div>
@@ -45,7 +45,7 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
 
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="map-api-token" className="text-sm font-medium text-gray-700">
+            <label htmlFor="map-api-token" className="text-sm font-medium text-slate-700">
               توکن API کاربر (Token)
               <span className="text-red-500 mr-1">*</span>
             </label>
@@ -60,7 +60,7 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
                 }}
                 placeholder="توکن کاربر را اینجا وارد کنید..."
                 className={`w-full pl-20 pr-3 py-2.5 rounded-lg border text-sm font-mono transition-colors focus:outline-none focus:ring-2 focus:ring-plum-400 focus:border-transparent ${
-                  error ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white hover:border-gray-400'
+                  error ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white hover:border-slate-400'
                 }`}
               />
               <div className="absolute left-2 flex items-center gap-1">
@@ -70,7 +70,7 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
                     onClick={handleClear}
                     title="پاک کردن توکن"
                     aria-label="پاک کردن توکن"
-                    className="p-1.5 rounded-md text-gray-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                    className="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                   >
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -82,7 +82,7 @@ export default function TokenGate({ initialToken = '', onConfirm }) {
                   onClick={() => setShowToken((prev) => !prev)}
                   title={showToken ? 'مخفی کردن توکن' : 'نمایش توکن'}
                   aria-label={showToken ? 'مخفی کردن توکن' : 'نمایش توکن'}
-                  className="p-1.5 rounded-md text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+                  className="p-1.5 rounded-md text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
                 >
                   {showToken ? (
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

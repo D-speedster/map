@@ -114,7 +114,7 @@ export default function GeofenceServiceForm({
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* Mode Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           انتخاب عملیات Geofence
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -129,13 +129,13 @@ export default function GeofenceServiceForm({
                 className={`px-3.5 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
                     ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                 }`}
               >
                 <div className="font-semibold">{mode.label}</div>
                 <div
-                  className={`text-[11px] mt-0.5 font-mono ${
-                    active ? 'text-white/80' : 'text-gray-500'
+                  className={`text-xs mt-0.5 font-mono ${
+                    active ? 'text-white/80' : 'text-slate-500'
                   }`}
                   dir="ltr"
                 >
@@ -150,7 +150,7 @@ export default function GeofenceServiceForm({
       {isStages ? (
         <div className="space-y-3">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="geofence-file" className="text-sm font-medium text-gray-700">
+            <label htmlFor="geofence-file" className="text-sm font-medium text-slate-700">
               فایل GeoJSON نواحی (فیلد{' '}
               <span className="font-mono text-xs" dir="ltr">
                 polygons
@@ -164,7 +164,7 @@ export default function GeofenceServiceForm({
               onChange={handleFileChange}
             />
             {fileError && <p className="text-xs text-red-600">{fileError}</p>}
-            <p className="text-[11px] text-gray-500">
+            <p className="text-xs text-slate-500">
               ساختارهای پشتیبانی‌شده: Polygon، MultiPolygon، Feature و FeatureCollection. فایل به‌صورت{' '}
               <span className="font-mono" dir="ltr">
                 multipart/form-data
@@ -174,16 +174,16 @@ export default function GeofenceServiceForm({
           </div>
 
           {selectedFile && (
-            <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div>
-                <span className="text-gray-500">نام فایل: </span>
-                <span className="font-mono font-semibold text-gray-800" dir="ltr">
+                <span className="text-slate-500">نام فایل: </span>
+                <span className="font-mono font-semibold text-slate-800" dir="ltr">
                   {selectedFile.name}
                 </span>
               </div>
               <div>
-                <span className="text-gray-500">حجم: </span>
-                <span className="font-semibold text-gray-800">
+                <span className="text-slate-500">حجم: </span>
+                <span className="font-semibold text-slate-800">
                   {formatFileSize(selectedFile.size)}
                 </span>
               </div>
@@ -194,7 +194,7 @@ export default function GeofenceServiceForm({
         <div className="space-y-3">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="geofence-lat" className="text-sm font-medium text-gray-700">
+              <label htmlFor="geofence-lat" className="text-sm font-medium text-slate-700">
                 عرض جغرافیایی (<span className="font-mono text-xs" dir="ltr">lat</span>)
                 <span className="text-red-500 mr-1">*</span>
               </label>
@@ -210,14 +210,14 @@ export default function GeofenceServiceForm({
                 }}
                 placeholder="35.6892"
                 className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                  errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                  errors.lat ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                 }`}
               />
               {errors.lat && <p className="text-xs text-red-600">{errors.lat}</p>}
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label htmlFor="geofence-lon" className="text-sm font-medium text-gray-700">
+              <label htmlFor="geofence-lon" className="text-sm font-medium text-slate-700">
                 طول جغرافیایی (<span className="font-mono text-xs" dir="ltr">lon</span>)
                 <span className="text-red-500 mr-1">*</span>
               </label>
@@ -233,19 +233,19 @@ export default function GeofenceServiceForm({
                 }}
                 placeholder="51.3890"
                 className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                  errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                  errors.lon ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                 }`}
               />
               {errors.lon && <p className="text-xs text-red-600">{errors.lon}</p>}
             </div>
           </div>
 
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-            <span className="text-[11px] font-medium text-gray-500 block">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+            <span className="text-xs font-medium text-slate-500 block">
               پیش‌نمایش URL نهایی:
             </span>
             <div
-              className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+              className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
               dir="ltr"
             >
               {boundariesPreview}
@@ -255,7 +255,7 @@ export default function GeofenceServiceForm({
       )}
 
       {/* Documentation Scope Notice */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-[11px] text-gray-600 leading-relaxed">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600 leading-relaxed">
         عملیات‌های مشاهده، ویرایش و حذف نواحی به دلیل نبود Endpoint و Method رسمی در مستندات فعلی پیاده‌سازی نشده‌اند.
       </div>
 

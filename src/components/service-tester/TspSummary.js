@@ -1,6 +1,7 @@
 'use client';
 
 import Badge from '@/components/ui/Badge';
+import { toPersianDigits } from '@/lib/jalali';
 
 function getTspCodeStatus(code) {
   if (code === 'Ok') {
@@ -43,13 +44,13 @@ export default function TspSummary({ body }) {
   const codeStatus = hasCode ? getTspCodeStatus(body.code) : null;
 
   return (
-    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h5 className="text-sm font-bold text-gray-900">خلاصه پاسخ TSP</h5>
+        <h5 className="text-sm font-semibold text-slate-900">خلاصه پاسخ TSP</h5>
         <div className="flex flex-wrap items-center gap-1.5">
           {codeStatus && <Badge variant={codeStatus.variant}>{codeStatus.label}</Badge>}
-          {trips && <Badge variant="primary">{trips.length} مسیر (trips)</Badge>}
-          {waypoints && <Badge variant="info">{waypoints.length} نقطه (waypoints)</Badge>}
+          {trips && <Badge variant="primary">{toPersianDigits(trips.length)} مسیر (trips)</Badge>}
+          {waypoints && <Badge variant="info">{toPersianDigits(waypoints.length)} نقطه (waypoints)</Badge>}
         </div>
       </div>
 
@@ -63,23 +64,23 @@ export default function TspSummary({ body }) {
       {/* Trips */}
       {trips && trips.length > 0 && (
         <div className="space-y-2">
-          <h6 className="text-xs font-bold text-gray-700">مسیرهای بهینه (trips)</h6>
+          <h6 className="text-xs font-semibold text-slate-700">مسیرهای بهینه (trips)</h6>
           <div className="space-y-2 max-h-64 overflow-y-auto pl-1">
             {trips.map((trip, idx) => (
               <div
                 key={idx}
-                className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5 text-xs"
+                className="bg-white border border-slate-200 rounded-lg p-3 space-y-1.5 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-gray-900">مسیر #{idx + 1}</span>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]" dir="ltr">
+                  <span className="font-semibold text-slate-900">مسیر {toPersianDigits(idx + 1)}</span>
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs" dir="ltr">
                     {trip?.distance !== undefined && (
-                      <span className="bg-gray-100 px-2 py-0.5 rounded">
+                      <span className="bg-slate-100 px-2 py-0.5 rounded">
                         distance: {trip.distance}
                       </span>
                     )}
                     {trip?.duration !== undefined && (
-                      <span className="bg-gray-100 px-2 py-0.5 rounded">
+                      <span className="bg-slate-100 px-2 py-0.5 rounded">
                         duration: {trip.duration}
                       </span>
                     )}
@@ -88,10 +89,10 @@ export default function TspSummary({ body }) {
 
                 {trip?.geometry !== undefined && trip?.geometry !== null && (
                   <div className="space-y-1">
-                    <span className="text-[11px] text-gray-500 block">هندسه مسیر (geometry):</span>
+                    <span className="text-xs text-slate-500 block">هندسه مسیر (geometry):</span>
                     <pre
                       dir="ltr"
-                      className="text-[11px] font-mono text-gray-700 bg-gray-50 border border-gray-200 rounded p-2 max-h-32 overflow-auto whitespace-pre-wrap break-all"
+                      className="text-xs font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded p-2 max-h-32 overflow-auto whitespace-pre-wrap break-all"
                     >
                       {typeof trip.geometry === 'string'
                         ? trip.geometry
@@ -108,17 +109,17 @@ export default function TspSummary({ body }) {
       {/* Waypoints */}
       {waypoints && waypoints.length > 0 && (
         <div className="space-y-2">
-          <h6 className="text-xs font-bold text-gray-700">نقاط مسیر (waypoints)</h6>
-          <div className="bg-white border border-gray-200 rounded-lg divide-y divide-gray-100 max-h-56 overflow-y-auto">
+          <h6 className="text-xs font-semibold text-slate-700">نقاط مسیر (waypoints)</h6>
+          <div className="bg-white border border-slate-200 rounded-lg divide-y divide-slate-100 max-h-56 overflow-y-auto">
             {waypoints.map((wp, idx) => (
               <div
                 key={idx}
                 className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"
               >
-                <span className="text-gray-800 font-medium">
-                  {wp?.name || `نقطه #${idx + 1}`}
+                <span className="text-slate-800 font-medium">
+                  {wp?.name || `نقطه ${toPersianDigits(idx + 1)}`}
                 </span>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-gray-600" dir="ltr">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-xs text-slate-600" dir="ltr">
                   {wp?.waypoint_index !== undefined && (
                     <span>waypoint_index: {wp.waypoint_index}</span>
                   )}

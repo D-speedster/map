@@ -43,7 +43,7 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
         <span className="text-xs font-semibold text-brand-700">
           Reverse Geocoding with Plaque (آدرسیابی پلاکدار)
         </span>
-        <span className="text-[11px] font-mono text-gray-600" dir="ltr">
+        <span className="text-xs font-mono text-slate-600" dir="ltr">
           /reverse/no/
         </span>
       </div>
@@ -51,7 +51,7 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
       {/* Latitude & Longitude Inputs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reverse-plaque-lat" className="text-sm font-medium text-gray-700">
+          <label htmlFor="reverse-plaque-lat" className="text-sm font-medium text-slate-700">
             عرض جغرافیایی (<span className="font-mono text-xs" dir="ltr">Latitude</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -67,14 +67,14 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
             }}
             placeholder="35.6892"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.lat ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.lat && <p className="text-xs text-red-600">{errors.lat}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="reverse-plaque-lon" className="text-sm font-medium text-gray-700">
+          <label htmlFor="reverse-plaque-lon" className="text-sm font-medium text-slate-700">
             طول جغرافیایی (<span className="font-mono text-xs" dir="ltr">Longitude</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -90,7 +90,7 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
             }}
             placeholder="51.3890"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.lon ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.lon && <p className="text-xs text-red-600">{errors.lon}</p>}
@@ -98,12 +98,12 @@ export default function ReversePlaqueServiceForm({ loading, hasToken, onSubmit }
       </div>
 
       {/* Resolved Endpoint Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش URL نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {endpointPreview}

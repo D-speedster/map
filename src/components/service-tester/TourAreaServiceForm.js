@@ -49,7 +49,7 @@ export default function TourAreaServiceForm({ loading, hasToken, onModeChange, o
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* Mode Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           انتخاب نوع درخواست Tour Area
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -64,15 +64,15 @@ export default function TourAreaServiceForm({ loading, hasToken, onModeChange, o
                 className={`px-3 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
                     ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                 }`}
               >
                 <div className="font-semibold" dir="ltr">
                   {mode.label}
                 </div>
                 <div
-                  className={`text-[11px] mt-0.5 ${
-                    active ? 'text-white/80' : 'text-gray-500'
+                  className={`text-xs mt-0.5 ${
+                    active ? 'text-white/80' : 'text-slate-500'
                   }`}
                 >
                   {mode.faLabel}
@@ -86,7 +86,7 @@ export default function TourAreaServiceForm({ loading, hasToken, onModeChange, o
 
       {/* Postal Code Input */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="tour-area-postalcode" className="text-sm font-medium text-gray-700">
+        <label htmlFor="tour-area-postalcode" className="text-sm font-medium text-slate-700">
           کد پستی ۱۰ رقمی (<span className="font-mono text-xs" dir="ltr">postalcode</span>)
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -105,22 +105,22 @@ export default function TourAreaServiceForm({ loading, hasToken, onModeChange, o
           }}
           placeholder="1136913111"
           className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-            errors.postalcode ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+            errors.postalcode ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
           }`}
         />
         {errors.postalcode && <p className="text-xs text-red-600">{errors.postalcode}</p>}
-        <p className="text-[11px] text-gray-500">
+        <p className="text-xs text-slate-500">
           فقط ارقام انگلیسی ۰ تا ۹ پذیرفته می‌شوند و صفر ابتدایی کد پستی حفظ خواهد شد.
         </p>
       </div>
 
       {/* Resolved Endpoint Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش Endpoint نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {endpointPreview}

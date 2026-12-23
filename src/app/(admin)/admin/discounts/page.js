@@ -144,7 +144,7 @@ function Discounts({ storageKey, writable }) {
           <div className="rounded-2xl bg-plum-900 text-white text-center overflow-hidden">
             <div className="px-4 pt-5 pb-4">
               <p className="text-xs text-brand-100">پیش‌نمایش تخفیف</p>
-              <p className="text-2xl font-bold my-2 break-words">{discountLabel(form.type, parseAmount(form.amount))}</p>
+              <p className="text-2xl font-semibold my-2 break-words">{discountLabel(form.type, parseAmount(form.amount))}</p>
               <p className="text-xs text-brand-100">{expiryLabel(form.expiry)}</p>
             </div>
             <div className="relative border-t border-dashed border-white/40 py-4">
@@ -185,7 +185,7 @@ function Discounts({ storageKey, writable }) {
                   {writable && !expired && <Button size="sm" variant="ghost" onClick={() =>
                     save(items.map(row => row.code === item.code ? { ...row, active: !row.active } : row), 'وضعیت کد تغییر کرد.')
                   }>{item.active ? 'غیرفعال کردن' : 'فعال کردن'}</Button>}
-                  {writable && <Button size="sm" variant="ghost" className="text-red-600" onClick={() => {
+                  {writable && <Button size="sm" variant="danger-subtle" onClick={() => {
                     if (window.confirm('کد ' + item.code + ' از این مرورگر حذف شود؟')) {
                       save(items.filter(row => row.code !== item.code), 'کد حذف شد.');
                     }

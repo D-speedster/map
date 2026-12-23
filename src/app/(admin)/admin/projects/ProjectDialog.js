@@ -126,15 +126,15 @@ export function TokenCard({ token, expiry, state, onChange }) {
     {!token.revoked && <>
       <div className="bg-slate-50 rounded-lg flex flex-wrap items-center gap-2 p-2 text-xs">
         <code dir="ltr" className="flex-1 break-all select-all text-left">{shown ? token.value : 'DEMO_••••••' + token.value.slice(-5)}</code>
-        <button className="text-brand-700 p-1" onClick={() => setShown(!shown)}>{shown ? 'مخفی کردن' : 'نمایش'}</button>
-        <button className="text-brand-700 p-1" onClick={copy}>کپی</button>
+        <button className="px-1 py-1.5 text-brand-700" onClick={() => setShown(!shown)}>{shown ? 'مخفی کردن' : 'نمایش'}</button>
+        <button className="px-1 py-1.5 text-brand-700" onClick={copy}>کپی</button>
       </div>
       {notice && <p role="status" className="text-xs text-slate-600">{notice}</p>}
       <div className="flex gap-4 text-xs">
-        {usable(state) && <button className="text-brand-700" onClick={() => {
+        {usable(state) && <button className="py-1.5 text-brand-700" onClick={() => {
           if (window.confirm('مقدار قبلی توکن با یک مقدار آزمایشی جدید جایگزین شود؟')) onChange({ ...token, value: demoValue() });
         }}>تولید مجدد</button>}
-        <button className="text-red-600" onClick={() => {
+        <button className="py-1.5 text-red-600" onClick={() => {
           if (window.confirm('توکن «' + token.name + '» لغو شود؟ این کار در این نشست قابل بازگشت نیست.')) onChange({ ...token, revoked: true });
         }}>لغو توکن</button>
       </div>
@@ -158,7 +158,7 @@ export default function ProjectDialog({ project, initialView, today, onSave, onC
   return <dialog ref={ref} dir="rtl" aria-labelledby="project-title" onCancel={onClose}
     className="m-auto w-[calc(100%_-_1.5rem)] max-w-xl rounded-2xl p-5 sm:p-6 text-slate-800 shadow-xl backdrop:bg-slate-950/40">
     <div className="flex justify-between items-center mb-3">
-      <h2 id="project-title" className="font-bold">{title[view]}</h2>
+      <h2 id="project-title" className="font-semibold">{title[view]}</h2>
       <button onClick={onClose} aria-label="بستن" className="rounded-lg hover:bg-slate-100 px-2 text-xl">×</button>
     </div>
     <p className="text-xs text-slate-500 mb-5">نسخهٔ نمایشی · اطلاعات واقعی وارد نکنید. توکن‌ها در Map.ir معتبر نیستند.</p>
@@ -189,7 +189,7 @@ export default function ProjectDialog({ project, initialView, today, onSave, onC
             }}>حذف پروژه</button>
           </div>
           <div className="flex justify-between items-center mb-3">
-            <h3 className="text-sm font-bold">توکن‌های پروژه</h3>
+            <h3 className="text-sm font-semibold">توکن‌های پروژه</h3>
             <Button size="sm" disabled={!usable(state)} onClick={() => setView('newToken')}>+ توکن جدید</Button>
           </div>
           {!usable(state) && <p className="text-xs text-amber-700 mb-3">برای ایجاد توکن، پروژه باید فعال و دارای اعتبار باشد.</p>}

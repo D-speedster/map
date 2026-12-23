@@ -58,7 +58,7 @@ export default function PlanDialog({ kind, project, today, onSubmit, onClose }) 
       className="m-auto w-[calc(100%_-_1.5rem)] max-w-lg rounded-2xl p-5 text-slate-800 shadow-xl backdrop:bg-slate-950/40 sm:p-6"
     >
       <div className="mb-4 flex items-center justify-between">
-        <h2 id="plan-dialog-title" className="font-bold">
+        <h2 id="plan-dialog-title" className="font-semibold">
           {title} · <bdi>{project.name}</bdi>
         </h2>
         <button type="button" onClick={onClose} aria-label="بستن" className="rounded-lg px-2 text-xl hover:bg-slate-100">

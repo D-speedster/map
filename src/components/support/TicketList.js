@@ -47,7 +47,7 @@ export default function TicketList({
     >
       <div className="space-y-3 border-b border-slate-100 p-4">
         <label className="relative block">
-          <span className="sr-only">جستجوی تیکت</span>
+          <span className="sr-only">جست‌وجوی تیکت</span>
           <svg aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="7" />
             <path d="m20 20-3.5-3.5" strokeLinecap="round" />
@@ -141,7 +141,7 @@ export default function TicketList({
                 >
                   <span className="flex items-start justify-between gap-2">
                     <strong className="line-clamp-1 text-sm font-semibold text-slate-800">{t.subject}</strong>
-                    <time dateTime={t.lastActivityAt} className="shrink-0 text-[11px] text-slate-500">
+                    <time dateTime={t.lastActivityAt} className="shrink-0 text-xs text-slate-500">
                       {timeAgo(t.lastActivityAt)}
                     </time>
                   </span>
@@ -160,7 +160,7 @@ export default function TicketList({
                     <StatusPill status={t.status} />
                     <PriorityPill priority={t.priority} compact />
                     <SlaPill sla={t.sla} />
-                    <span className="mr-auto flex items-center gap-1 text-[11px] text-slate-500">
+                    <span className="mr-auto flex items-center gap-1 text-xs text-slate-500">
                       {t.assignee ? (
                         <>
                           <Avatar name={t.assignee.fullName} />

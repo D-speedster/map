@@ -5,6 +5,7 @@ import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import Input from '../ui/Input';
 import Button from '../ui/Button';
+import { toPersianDigits } from '@/lib/jalali';
 
 const MAX_ATTEMPTS = 5;
 const LOCKOUT_MS = 60 * 1000; // 1 minute
@@ -75,7 +76,7 @@ export default function LoginForm() {
         setLockedUntil(Date.now() + LOCKOUT_MS);
         setError(`تعداد تلاش‌های ناموفق زیاد است. ۶۰ ثانیه صبر کنید.`);
       } else {
-        setError(`نام کاربری یا رمز عبور اشتباه است. (${newAttempts}/${MAX_ATTEMPTS} تلاش)`);
+        setError(`نام کاربری یا رمز عبور اشتباه است. (تلاش ${toPersianDigits(newAttempts)} از ${toPersianDigits(MAX_ATTEMPTS)})`);
       }
     } else {
       setAttempts(0);
@@ -85,12 +86,12 @@ export default function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-300 to-white flex items-center justify-center p-4" dir="rtl">
-      <div className="bg-white rounded-2xl border border-line shadow-xl shadow-slate-900/5 w-full max-w-md p-8">
+    <div className="panel-shell min-h-screen flex items-center justify-center p-4" dir="rtl">
+      <div className="bg-white rounded-2xl border border-line shadow-sm w-full max-w-md p-8">
         <div className="text-center mb-8">
           <img src="/map-logo.svg" alt="مپ" width="170" height="60" className="mx-auto mb-5" />
-          <h1 className="text-2xl font-bold text-gray-900">پنل مدیریت Map.ir</h1>
-          <p className="text-gray-500 mt-1 text-sm">برای ادامه وارد شوید</p>
+          <h1 className="text-2xl font-semibold text-slate-900">پنل مدیریت Map.ir</h1>
+          <p className="text-slate-500 mt-1 text-sm">برای ادامه وارد شوید</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -122,7 +123,7 @@ export default function LoginForm() {
 
           {isLocked && (
             <div className="bg-yellow-50 border border-yellow-200 text-yellow-700 px-4 py-3 rounded-lg text-sm">
-              حساب موقتاً قفل شده است. {lockRemaining} ثانیه صبر کنید.
+              حساب موقتاً قفل شده است. {toPersianDigits(lockRemaining)} ثانیه صبر کنید.
             </div>
           )}
 

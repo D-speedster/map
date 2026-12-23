@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 
 const PanelTheme = createContext(null);
 const themes = [
@@ -11,13 +11,14 @@ const themes = [
 export function PanelThemeProvider({ initialTheme, children }) {
   const [theme, setTheme] = useState(initialTheme === 'map' ? 'map' : 'classic');
 
-  function selectTheme(id) {
-    setTheme(id);
-    document.cookie = 'panel-theme=' + id + '; Path=/admin; Max-Age=31536000; SameSite=Lax';
-  }
+  useEffect(() => {
+    // کوکی قبلی فقط در /admin دیده می‌شد؛ صفحه‌ی ورود هم باید همین تم را داشته باشد
+    document.cookie = 'panel-theme=; Path=/admin; Max-Age=0; SameSite=Lax';
+    document.cookie = 'panel-theme=' + theme + '; Path=/; Max-Age=31536000; SameSite=Lax';
+  }, [theme]);
 
   return (
-    <PanelTheme.Provider value={{ theme, selectTheme }}>
+    <PanelTheme.Provider value={{ theme, selectTheme: setTheme }}>
       <div data-panel-theme={theme}>{children}</div>
     </PanelTheme.Provider>
   );

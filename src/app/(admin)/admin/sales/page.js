@@ -8,10 +8,11 @@ import Button from '@/components/ui/Button';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import CustomerFormModal from '@/components/sales/CustomerFormModal';
 import { formatJalaliDate } from '@/lib/sales-utils';
+import { toPersianDigits } from '@/lib/jalali';
 
 const searchFields = {
-  all: { label: 'همه موارد', placeholder: 'نام کاربر یا کد پروژه را جست‌وجو کنید' },
-  name: { label: 'نام کاربر', placeholder: 'نام کاربر را وارد کنید' },
+  all: { label: 'همه موارد', placeholder: 'نام مشتری یا کد پروژه را جست‌وجو کنید' },
+  name: { label: 'نام مشتری', placeholder: 'نام مشتری را وارد کنید' },
   projectCode: { label: 'کد پروژه', placeholder: 'کد پروژه را وارد کنید' },
 };
 
@@ -53,7 +54,7 @@ export default function SalesPage({ searchParams }) {
       const res = await fetch(`/api/sales?${params.toString()}`, { signal });
       const json = await res.json();
       if (!json.success) {
-        throw new Error(json.message || 'خطا در بارگذاری اطلاعات کاربران');
+        throw new Error(json.message || 'خطا در بارگذاری اطلاعات مشتریان');
       }
 
       setCustomers(json.data?.customers || []);
@@ -81,32 +82,27 @@ export default function SalesPage({ searchParams }) {
   };
 
   return (
-    <AdminLayout title="مدیریت کاربران">
+    <AdminLayout title="مشتریان">
       <div className="space-y-6">
         {/* Top Action & Filter Bar */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 space-y-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h1 className="text-lg font-bold text-gray-900">فهرست کاربران و اشتراک‌ها</h1>
-              <p className="text-xs text-gray-500 mt-0.5">
-                مجموع کاربران ثبت‌شده: {pagination.total} حساب
-              </p>
-            </div>
+            <p className="text-sm text-slate-600">{toPersianDigits(pagination.total)} مشتری</p>
             <div className="flex flex-wrap items-center gap-2">
               <Link
                 href="/admin/sales/mapir-import"
-                className="inline-flex items-center justify-center rounded-lg font-medium px-3 py-1.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200"
+                className="inline-flex items-center justify-center rounded-lg font-medium px-3 py-1.5 text-sm bg-slate-100 text-slate-700 hover:bg-slate-200"
               >
                 ورود از Map.ir
               </Link>
               <Link
                 href="/admin/sales/plans"
-                className="inline-flex items-center justify-center rounded-lg font-medium px-3 py-1.5 text-sm bg-gray-100 text-gray-700 hover:bg-gray-200"
+                className="inline-flex items-center justify-center rounded-lg font-medium px-3 py-1.5 text-sm bg-slate-100 text-slate-700 hover:bg-slate-200"
               >
                 مدیریت پلن‌ها
               </Link>
               <Button size="sm" onClick={() => setCustomerModal('create')}>
-                + ثبت کاربر جدید
+                + ثبت مشتری جدید
               </Button>
             </div>
           </div>
@@ -132,7 +128,7 @@ export default function SalesPage({ searchParams }) {
               </svg>
               <input
                 type="search"
-                aria-label="جست‌وجوی کاربران"
+                aria-label="جست‌وجوی مشتریان"
                 inputMode={searchBy === 'projectCode' ? 'numeric' : 'search'}
                 value={search}
                 onChange={(e) => {
@@ -147,14 +143,14 @@ export default function SalesPage({ searchParams }) {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             <select
-              aria-label="نوع کاربر"
+              aria-label="نوع مشتری"
               value={userType}
               onChange={(e) => setUserType(e.target.value)}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
-              <option value="">همه کاربران</option>
-              <option value="legal">کاربران حقوقی</option>
-              <option value="individual">کاربران حقیقی</option>
+              <option value="">همه مشتریان</option>
+              <option value="legal">مشتریان حقوقی</option>
+              <option value="individual">مشتریان حقیقی</option>
             </select>
 
             <select
@@ -164,7 +160,7 @@ export default function SalesPage({ searchParams }) {
                 setPlanFilter(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">همه پلن‌ها</option>
               <option value="none">بدون پلن فعال</option>
@@ -182,7 +178,7 @@ export default function SalesPage({ searchParams }) {
                 setSortOrder(e.target.value);
                 setPage(1);
               }}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">جدیدترین</option>
               <option value="asc">نزدیک‌ترین انقضا</option>
@@ -190,7 +186,7 @@ export default function SalesPage({ searchParams }) {
             </select>
 
             <select aria-label="بازه انقضا" value={expiry} onChange={(e) => { setExpiry(e.target.value); setPage(1); }}
-              className="px-3 py-2 rounded-lg border border-gray-300 text-sm bg-white">
+              className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white">
               <option value="">همه تاریخ‌های انقضا</option>
               <option value="overdue">تاریخ پایان گذشته</option>
               <option value="week">انقضا در ۷ روز آینده</option>
@@ -199,7 +195,7 @@ export default function SalesPage({ searchParams }) {
           <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
             {userType && (
               <p role="status" className="text-xs text-slate-500">
-                فیلتر نوع کاربر فعلاً نمایشی است و فهرست را تغییر نمی‌دهد.
+                فیلتر نوع مشتری فعلاً نمایشی است و فهرست را تغییر نمی‌دهد.
               </p>
             )}
             {(searchBy !== 'all' || userType || search || planFilter || sortOrder || expiry) && (
@@ -229,23 +225,61 @@ export default function SalesPage({ searchParams }) {
         )}
 
         {/* Main Table (Exact 6 columns) */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
           {loading ? (
             <div className="py-16 flex justify-center">
               <LoadingSpinner />
             </div>
           ) : customers.length === 0 ? (
             <div className="py-16 text-center space-y-3 px-4">
-              <p className="text-sm font-medium text-gray-600">هیچ کاربری یافت نشد.</p>
+              <p className="text-sm font-medium text-slate-600">هیچ مشتری‌ای پیدا نشد.</p>
               <Button size="sm" onClick={() => setCustomerModal('create')}>
-                ثبت اولین کاربر
+                ثبت اولین مشتری
               </Button>
             </div>
           ) : (
-            <div className="overflow-x-auto">
+            <>
+            {/* در موبایل هر مشتری یک کارت است تا عملیات بدون اسکرول افقی دیده شود */}
+            <ul className="divide-y divide-slate-100 md:hidden">
+              {customers.map((customer) => {
+                const endDate = formatJalaliDate(customer.endDate);
+                return (
+                  <li key={customer.id} className="space-y-3 p-4 text-sm">
+                    <div className="flex items-start justify-between gap-3">
+                      <h2 className="min-w-0 break-words font-semibold leading-6 text-slate-900">{customer.name}</h2>
+                      <span className="shrink-0">
+                        <Badge variant={customer.planName ? 'primary' : 'default'}>{customer.planName || 'بدون پلن'}</Badge>
+                      </span>
+                    </div>
+                    <dl className="grid grid-cols-2 gap-3 text-xs text-slate-600">
+                      <div>
+                        <dt>کد پروژه</dt>
+                        <dd className="mt-1 text-sm text-slate-800"><bdi>{customer.projectCode ?? 'ثبت‌نشده'}</bdi></dd>
+                      </div>
+                      <div>
+                        <dt>پایان دوره</dt>
+                        <dd className="mt-1 text-sm text-slate-800">{endDate || 'ثبت‌نشده'}</dd>
+                      </div>
+                    </dl>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href={`/admin/sales/${customer.id}`}
+                        className="flex min-h-10 items-center justify-center rounded-lg bg-brand-100 text-sm font-medium text-brand-700"
+                      >
+                        مدیریت مشتری
+                      </Link>
+                      <Button variant="secondary" className="min-h-10" onClick={() => setCustomerModal(customer)}>
+                        ویرایش
+                      </Button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-200 text-gray-600">
+                  <tr className="bg-slate-50 border-b border-slate-200 text-slate-600">
                     <th className="text-right px-4 py-3.5 font-semibold w-16">ردیف</th>
                     <th className="text-right px-4 py-3.5 font-semibold">نام پروژه</th>
                     <th className="text-right px-4 py-3.5 font-semibold">کد پروژه</th>
@@ -254,7 +288,7 @@ export default function SalesPage({ searchParams }) {
                       <button
                         type="button"
                         onClick={toggleEndDateSort}
-                        className="inline-flex items-center gap-1 hover:text-brand-700"
+                        className="-my-2 inline-flex items-center gap-1 py-2 hover:text-brand-700"
                       >
                         پایان دوره
                         <span className="text-xs">
@@ -265,16 +299,16 @@ export default function SalesPage({ searchParams }) {
                     <th className="text-right px-4 py-3.5 font-semibold">عملیات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-100">
+                <tbody className="divide-y divide-slate-100">
                   {customers.map((customer, index) => {
                     const rowNumber = (pagination.page - 1) * pagination.pageSize + index + 1;
                     const endDateJalali = formatJalaliDate(customer.endDate);
 
                     return (
-                      <tr key={customer.id} className="hover:bg-gray-50/70 transition-colors">
-                        <td className="px-4 py-3.5 text-gray-500 font-medium">{rowNumber}</td>
-                        <td className="px-4 py-3.5 font-semibold text-gray-900">{customer.name}</td>
-                        <td className="px-4 py-3.5 font-mono text-gray-700" dir="ltr">
+                      <tr key={customer.id} className="hover:bg-slate-50/70 transition-colors">
+                        <td className="px-4 py-3.5 text-slate-500 font-medium">{toPersianDigits(rowNumber)}</td>
+                        <td className="px-4 py-3.5 font-semibold text-slate-900">{customer.name}</td>
+                        <td className="px-4 py-3.5 font-mono text-slate-700" dir="ltr">
                           {customer.projectCode !== null && customer.projectCode !== undefined ? (
                             customer.projectCode
                           ) : (
@@ -288,7 +322,7 @@ export default function SalesPage({ searchParams }) {
                             <Badge variant="default">ثبت‌نشده</Badge>
                           )}
                         </td>
-                        <td className="px-4 py-3.5 text-gray-700">
+                        <td className="px-4 py-3.5 text-slate-700">
                           {endDateJalali ? (
                             endDateJalali
                           ) : (
@@ -301,7 +335,7 @@ export default function SalesPage({ searchParams }) {
                               href={`/admin/sales/${customer.id}`}
                               className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-100 text-brand-700 hover:bg-brand-200 transition-colors"
                             >
-                              مدیریت کاربر
+                              مدیریت مشتری
                             </Link>
                             <Button
                               variant="ghost"
@@ -318,13 +352,14 @@ export default function SalesPage({ searchParams }) {
                 </tbody>
               </table>
             </div>
+            </>
           )}
 
           {/* Pagination */}
           {pagination.totalPages > 1 && (
-            <div className="px-4 py-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3 bg-gray-50/50">
-              <span className="text-xs text-gray-500">
-                صفحه {pagination.page} از {pagination.totalPages} (کل: {pagination.total})
+            <div className="px-4 py-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+              <span className="text-xs text-slate-500">
+                صفحه {toPersianDigits(pagination.page)} از {toPersianDigits(pagination.totalPages)} (کل: {toPersianDigits(pagination.total)})
               </span>
               <div className="flex items-center gap-2">
                 <Button

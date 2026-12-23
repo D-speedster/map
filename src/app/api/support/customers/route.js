@@ -5,7 +5,7 @@ import { customerSearchWhere } from '@/lib/sales-utils';
 
 export const dynamic = 'force-dynamic';
 
-/** جستجوی سریع مشتری برای اتصال به تیکت (نام یا کد پروژه)، یا دریافت یک مشتری با id. */
+/** جست‌وجوی سریع مشتری برای اتصال به تیکت (نام یا کد پروژه)، یا دریافت یک مشتری با id. */
 export async function GET(request) {
   const auth = await requireAccess('support', 'read');
   if (auth.error) return auth.error;
@@ -29,6 +29,6 @@ export async function GET(request) {
     });
     return successResponse({ customers });
   } catch (err) {
-    return serverErrorResponse('خطا در جستجوی مشتری', err);
+    return serverErrorResponse('خطا در جست‌وجوی مشتری', err);
   }
 }

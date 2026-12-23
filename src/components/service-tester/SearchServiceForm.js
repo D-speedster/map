@@ -87,7 +87,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* متن جست‌وجو */}
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="search-text" className="text-sm font-medium text-gray-700">
+        <label htmlFor="search-text" className="text-sm font-medium text-slate-700">
           متن جست‌وجو (text)
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -101,7 +101,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
           }}
           placeholder="میدان آزادی تهران"
           className={`w-full px-3 py-2 rounded-lg border text-sm transition-colors focus:outline-none focus:ring-2 focus:ring-plum-400 focus:border-transparent resize-y ${
-            errors.text ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+            errors.text ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
           }`}
         />
         {errors.text && <p className="text-xs text-red-600">{errors.text}</p>}
@@ -110,14 +110,14 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
       {/* نوع موجودیت (select$) */}
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-gray-700">
+          <label className="text-sm font-medium text-slate-700">
             نوع موجودیت (<span className="font-mono text-xs" dir="ltr">select$</span>)
           </label>
           {selectValues.length > 0 && (
             <button
               type="button"
               onClick={() => setSelectValues([])}
-              className="text-xs text-gray-500 hover:text-gray-700"
+              className="text-xs text-slate-500 hover:text-slate-700"
             >
               پاک کردن انتخاب‌ها
             </button>
@@ -135,7 +135,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
                 className={`px-2.5 py-1 rounded-lg text-xs font-mono border transition-colors ${
                   active
                     ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                 }`}
               >
                 {option}
@@ -144,7 +144,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
           })}
         </div>
         {selectValues.length > 0 && (
-          <p className="text-[11px] text-gray-500 font-mono" dir="ltr">
+          <p className="text-xs text-slate-500 font-mono" dir="ltr">
             select$ = &quot;{selectValues.join(',')}&quot;
           </p>
         )}
@@ -154,14 +154,14 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
       {/* فیلتر (filter$) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="search-filter-type" className="text-sm font-medium text-gray-700">
+          <label htmlFor="search-filter-type" className="text-sm font-medium text-slate-700">
             نوع فیلتر (<span className="font-mono text-xs" dir="ltr">filter$</span>)
           </label>
           <select
             id="search-filter-type"
             value={filterType}
             onChange={handleFilterTypeChange}
-            className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
+            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="">بدون فیلتر</option>
             {SEARCH_FILTER_OPTIONS.map((opt) => (
@@ -174,7 +174,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
 
         {filterType && (
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="search-filter-value" className="text-sm font-medium text-gray-700">
+            <label htmlFor="search-filter-value" className="text-sm font-medium text-slate-700">
               مقدار <span className="font-mono text-xs" dir="ltr">filter$</span>
             </label>
             <input
@@ -187,13 +187,13 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
                 if (errors.filter$) setErrors((prev) => ({ ...prev, filter$: undefined }));
               }}
               placeholder={`مقدار دقیق filter$ برای ${filterType}`}
-              className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             />
           </div>
         )}
       </div>
       {filterType && (
-        <p className="text-[11px] text-gray-500 -mt-2">
+        <p className="text-xs text-slate-500 -mt-2">
           مقدار <span className="font-mono" dir="ltr">filter$</span> بدون تغییر ساختار یا افزودن عملگر حدسی ارسال می‌شود.
         </p>
       )}
@@ -202,7 +202,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
       {/* مختصات جغرافیایی (lat, lon) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="search-lat" className="text-sm font-medium text-gray-700">
+          <label htmlFor="search-lat" className="text-sm font-medium text-slate-700">
             عرض جغرافیایی (lat)
             {coordsRequired && <span className="text-red-500 mr-1">*</span>}
           </label>
@@ -218,14 +218,14 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
             }}
             placeholder="35.6997"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.lat ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.lat && <p className="text-xs text-red-600">{errors.lat}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="search-lon" className="text-sm font-medium text-gray-700">
+          <label htmlFor="search-lon" className="text-sm font-medium text-slate-700">
             طول جغرافیایی (lon)
             {coordsRequired && <span className="text-red-500 mr-1">*</span>}
           </label>
@@ -241,7 +241,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
             }}
             placeholder="51.3380"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.lon ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.lon && <p className="text-xs text-red-600">{errors.lon}</p>}
@@ -251,7 +251,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
       {/* GeoJSON Polygon */}
       {showPolygon && (
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="search-polygon" className="text-sm font-medium text-gray-700">
+          <label htmlFor="search-polygon" className="text-sm font-medium text-slate-700">
             ساختار GeoJSON (<span className="font-mono text-xs" dir="ltr">polygon</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -266,7 +266,7 @@ export default function SearchServiceForm({ loading, hasToken, onSubmit }) {
             }}
             placeholder='{"type":"Polygon","coordinates":[[[51.3,35.6],[51.4,35.6],[51.4,35.7],[51.3,35.7],[51.3,35.6]]]}'
             className={`w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.polygon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.polygon ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.polygon && <p className="text-xs text-red-600">{errors.polygon}</p>}

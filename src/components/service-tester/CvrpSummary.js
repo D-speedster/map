@@ -1,6 +1,7 @@
 'use client';
 
 import Badge from '@/components/ui/Badge';
+import { toPersianDigits } from '@/lib/jalali';
 
 function extractSolutions(body) {
   if (!body || typeof body !== 'object') return [];
@@ -35,12 +36,12 @@ export default function CvrpSummary({ body }) {
   const routes = Array.isArray(primarySolution.routes) ? primarySolution.routes : [];
 
   return (
-    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h5 className="text-sm font-bold text-gray-900">خلاصه راه‌حل CVRP</h5>
+        <h5 className="text-sm font-semibold text-slate-900">خلاصه راه‌حل CVRP</h5>
         <div className="flex flex-wrap items-center gap-1.5">
-          <Badge variant="primary">{solutions.length} راه‌حل</Badge>
-          <Badge variant="info">{routes.length} خودرو/مسیر</Badge>
+          <Badge variant="primary">{toPersianDigits(solutions.length)} راه‌حل</Badge>
+          <Badge variant="info">{toPersianDigits(routes.length)} خودرو/مسیر</Badge>
         </div>
       </div>
 
@@ -49,17 +50,17 @@ export default function CvrpSummary({ body }) {
         primarySolution.transport_time !== undefined) && (
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono" dir="ltr">
           {primarySolution.distance !== undefined && (
-            <span className="bg-white border border-gray-200 px-2.5 py-1 rounded-lg">
+            <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
               distance: {primarySolution.distance}
             </span>
           )}
           {primarySolution.completion_time !== undefined && (
-            <span className="bg-white border border-gray-200 px-2.5 py-1 rounded-lg">
+            <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
               completion_time: {primarySolution.completion_time}
             </span>
           )}
           {primarySolution.transport_time !== undefined && (
-            <span className="bg-white border border-gray-200 px-2.5 py-1 rounded-lg">
+            <span className="bg-white border border-slate-200 px-2.5 py-1 rounded-lg">
               transport_time: {primarySolution.transport_time}
             </span>
           )}
@@ -73,25 +74,25 @@ export default function CvrpSummary({ body }) {
             return (
               <div
                 key={idx}
-                className="bg-white border border-gray-200 rounded-lg p-3 space-y-2 text-xs"
+                className="bg-white border border-slate-200 rounded-lg p-3 space-y-2 text-xs"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-gray-900">
+                  <span className="font-semibold text-slate-900">
                     خودرو: {route?.vehicle_id || `#${idx + 1}`}
                   </span>
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]" dir="ltr">
+                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs" dir="ltr">
                     {route?.distance !== undefined && (
-                      <span className="bg-gray-100 px-2 py-0.5 rounded">
+                      <span className="bg-slate-100 px-2 py-0.5 rounded">
                         distance: {route.distance}
                       </span>
                     )}
                     {route?.completion_time !== undefined && (
-                      <span className="bg-gray-100 px-2 py-0.5 rounded">
+                      <span className="bg-slate-100 px-2 py-0.5 rounded">
                         completion_time: {route.completion_time}
                       </span>
                     )}
                     {route?.transport_time !== undefined && (
-                      <span className="bg-gray-100 px-2 py-0.5 rounded">
+                      <span className="bg-slate-100 px-2 py-0.5 rounded">
                         transport_time: {route.transport_time}
                       </span>
                     )}
@@ -100,14 +101,14 @@ export default function CvrpSummary({ body }) {
 
                 {activities.length > 0 && (
                   <div className="space-y-1">
-                    <span className="text-[11px] font-medium text-gray-500 block">
-                      فعالیت‌ها ({activities.length} مرحله):
+                    <span className="text-xs font-medium text-slate-500 block">
+                      فعالیت‌ها ({toPersianDigits(activities.length)} مرحله):
                     </span>
                     <div className="flex flex-wrap gap-1.5" dir="ltr">
                       {activities.map((act, actIdx) => (
                         <span
                           key={actIdx}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-gray-100 text-[11px] font-mono text-gray-700"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 text-xs font-mono text-slate-700"
                         >
                           {act?.type || 'step'}
                           {act?.id ? `:${act.id}` : act?.location_id ? `:${act.location_id}` : ''}
@@ -120,7 +121,7 @@ export default function CvrpSummary({ body }) {
                 {route?.geometry !== undefined && route?.geometry !== null && (
                   <pre
                     dir="ltr"
-                    className="text-[11px] font-mono text-gray-700 bg-gray-50 border border-gray-200 rounded p-2 max-h-28 overflow-auto whitespace-pre-wrap break-all"
+                    className="text-xs font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded p-2 max-h-28 overflow-auto whitespace-pre-wrap break-all"
                   >
                     {typeof route.geometry === 'string'
                       ? route.geometry

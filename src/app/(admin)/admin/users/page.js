@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import Button from '@/components/ui/Button';
+import Dialog from '@/components/ui/Dialog';
 import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
@@ -40,51 +41,41 @@ function UserModal({ user, roles, onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-bold text-gray-900">{user ? 'ویرایش حساب و دسترسی' : 'ایجاد حساب و تعیین دسترسی'}</h3>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-gray-100 transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {!user && (
-            <Input label="نام کاربری" name="username" value={form.username} onChange={handleChange} required placeholder="نام کاربری" />
-          )}
-          <Input label="نام کامل" name="fullName" value={form.fullName} onChange={handleChange} required placeholder="نام و نام خانوادگی" />
-          <Input label="ایمیل" type="email" name="email" value={form.email} onChange={handleChange} required placeholder="email@example.com" />
-          <div className="flex flex-col gap-1.5">
-            <label className="text-sm font-medium text-gray-700">نقش دسترسی <span className="text-red-500">*</span></label>
-            <select
-              name="roleId"
-              value={form.roleId}
-              onChange={handleChange}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
-              required
-            >
-              {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
-            </select>
-          </div>
-          <Input
-            label={user ? 'رمز عبور جدید (اختیاری)' : 'رمز عبور'}
-            type="password"
-            name="password"
-            value={form.password}
+    <Dialog title={user ? 'ویرایش حساب و دسترسی' : 'ایجاد حساب و تعیین دسترسی'} onClose={onClose} busy={loading} className="max-w-md">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {!user && (
+          <Input label="نام کاربری" name="username" value={form.username} onChange={handleChange} required placeholder="نام کاربری" />
+        )}
+        <Input label="نام کامل" name="fullName" value={form.fullName} onChange={handleChange} required placeholder="نام و نام خانوادگی" />
+        <Input label="ایمیل" type="email" name="email" value={form.email} onChange={handleChange} required placeholder="email@example.com" />
+        <div className="flex flex-col gap-1.5">
+          <label className="text-sm font-medium text-slate-700">نقش دسترسی <span className="text-red-500">*</span></label>
+          <select
+            name="roleId"
+            value={form.roleId}
             onChange={handleChange}
-            required={!user}
-            placeholder={user ? 'خالی بگذارید تا تغییر نکند' : 'حداقل ۸ کاراکتر'}
-          />
-          {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
-          <div className="flex gap-3 pt-2">
-            <Button type="submit" loading={loading} className="flex-1">{user ? 'ذخیره تغییرات' : 'ایجاد حساب و اعطای دسترسی'}</Button>
-            <Button type="button" variant="secondary" onClick={onClose} className="flex-1">انصراف</Button>
-          </div>
-        </form>
-      </div>
-    </div>
+            className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
+            required
+          >
+            {roles.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </div>
+        <Input
+          label={user ? 'رمز عبور جدید (اختیاری)' : 'رمز عبور'}
+          type="password"
+          name="password"
+          value={form.password}
+          onChange={handleChange}
+          required={!user}
+          placeholder={user ? 'خالی بگذارید تا تغییر نکند' : 'حداقل ۸ کاراکتر'}
+        />
+        {error && <p className="text-sm text-red-500 bg-red-50 px-3 py-2 rounded-lg">{error}</p>}
+        <div className="flex gap-3 pt-2">
+          <Button type="submit" loading={loading} className="flex-1">{user ? 'ذخیره تغییرات' : 'ایجاد حساب و اعطای دسترسی'}</Button>
+          <Button type="button" variant="secondary" onClick={onClose} disabled={loading} className="flex-1">انصراف</Button>
+        </div>
+      </form>
+    </Dialog>
   );
 }
 
@@ -163,12 +154,12 @@ export default function UsersPage() {
 
         {error && <div className="bg-red-50 text-red-700 px-4 py-3 rounded-xl text-sm">{error}</div>}
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
           {loading ? (
             <div className="py-16"><LoadingSpinner className="" /></div>
           ) : users.length === 0 ? (
-            <div className="py-16 text-center text-gray-500">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-gray-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <div className="py-16 text-center text-slate-500">
+              <svg xmlns="http://www.w3.org/2000/svg" className="h-12 w-12 mx-auto text-slate-300 mb-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
               </svg>
               <p className="text-sm">حسابی یافت نشد</p>
@@ -177,29 +168,29 @@ export default function UsersPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="bg-gray-50 border-b border-gray-100">
-                    <th className="text-right px-6 py-3 font-medium text-gray-600">نام کامل</th>
-                    <th className="text-right px-6 py-3 font-medium text-gray-600">نام کاربری</th>
-                    <th className="text-right px-6 py-3 font-medium text-gray-600">ایمیل</th>
-                    <th className="text-right px-6 py-3 font-medium text-gray-600">نقش دسترسی</th>
-                    <th className="text-right px-6 py-3 font-medium text-gray-600">وضعیت دسترسی</th>
-                    <th className="text-right px-6 py-3 font-medium text-gray-600">تاریخ ایجاد</th>
-                    <th className="text-right px-6 py-3 font-medium text-gray-600">عملیات</th>
+                  <tr className="bg-slate-50 border-b border-slate-100">
+                    <th className="text-right px-6 py-3 font-medium text-slate-600">نام کامل</th>
+                    <th className="text-right px-6 py-3 font-medium text-slate-600">نام کاربری</th>
+                    <th className="text-right px-6 py-3 font-medium text-slate-600">ایمیل</th>
+                    <th className="text-right px-6 py-3 font-medium text-slate-600">نقش دسترسی</th>
+                    <th className="text-right px-6 py-3 font-medium text-slate-600">وضعیت دسترسی</th>
+                    <th className="text-right px-6 py-3 font-medium text-slate-600">تاریخ ایجاد</th>
+                    <th className="text-right px-6 py-3 font-medium text-slate-600">عملیات</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-gray-50">
+                <tbody className="divide-y divide-slate-50">
                   {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-gray-50 transition-colors">
-                      <td className="px-6 py-4 font-medium text-gray-900">{u.fullName}</td>
-                      <td className="px-6 py-4 text-gray-600">{u.username}</td>
-                      <td className="px-6 py-4 text-gray-600 direction-ltr text-left">{u.email}</td>
+                    <tr key={u.id} className="hover:bg-slate-50 transition-colors">
+                      <td className="px-6 py-4 font-medium text-slate-900">{u.fullName}</td>
+                      <td className="px-6 py-4 text-slate-600">{u.username}</td>
+                      <td className="px-6 py-4 text-slate-600 direction-ltr text-left">{u.email}</td>
                       <td className="px-6 py-4"><Badge variant="primary">{u.role?.name}</Badge></td>
                       <td className="px-6 py-4">
                         <Badge variant={u.isActive ? 'success' : 'danger'}>
                           {u.isActive ? 'فعال' : 'غیرفعال'}
                         </Badge>
                       </td>
-                      <td className="px-6 py-4 text-gray-500">{formatDate(u.createdAt)}</td>
+                      <td className="px-6 py-4 text-slate-500">{formatDate(u.createdAt)}</td>
                       <td className="px-6 py-4">
                         {roles.some((role) => role.id === u.roleId) && <div className="flex gap-2">
                           <Button size="sm" variant="ghost" onClick={() => setModal({ type: 'edit', user: u })}>ویرایش دسترسی</Button>

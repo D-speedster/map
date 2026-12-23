@@ -18,7 +18,7 @@ const SLA_TEXT = {
 function Section({ title, children }) {
   return (
     <section className="border-b border-slate-100 px-5 py-4 last:border-0">
-      <h3 className="mb-3 text-xs font-bold text-slate-500">{title}</h3>
+      <h3 className="mb-3 text-xs font-semibold text-slate-500">{title}</h3>
       {children}
     </section>
   );
@@ -74,7 +74,7 @@ export default function TicketDetails({ ticket, meta, canWrite, onPatch, saving,
       className="m-auto max-h-[85dvh] w-[calc(100%_-_2rem)] max-w-lg overflow-y-auto rounded-2xl bg-white text-slate-800 shadow-xl backdrop:bg-slate-900/40"
     >
       <div className="sticky top-0 z-10 flex items-center justify-between border-b bg-white px-5 py-3">
-        <h2 className="font-bold">جزئیات تیکت <bdi>#{fa(ticket.number)}</bdi></h2>
+        <h2 className="font-semibold">جزئیات تیکت <bdi>#{fa(ticket.number)}</bdi></h2>
         <button type="button" onClick={onClose} aria-label="بستن جزئیات" className={`rounded-lg px-2 text-xl hover:bg-slate-100 ${focusRing}`}>×</button>
       </div>
       {error && <p role="alert" className="px-5 pt-3 text-sm text-red-700">{error}</p>}

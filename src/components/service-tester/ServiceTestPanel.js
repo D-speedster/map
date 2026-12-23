@@ -407,7 +407,7 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg font-bold">
+              <h3 className="text-base sm:text-lg font-semibold">
                 محیط تست سرویس: {service.faName}
               </h3>
               <span className="text-xs font-mono bg-white/15 px-2 py-0.5 rounded-md" dir="ltr">
@@ -440,7 +440,7 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
         {/* Request Configuration Column */}
         <div className="space-y-5">
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-bold text-gray-900">تنظیمات درخواست (Request)</h4>
+            <h4 className="text-sm font-semibold text-slate-900">تنظیمات درخواست (Request)</h4>
             {isImplementedService ? (
               <Badge variant="success">آماده ارسال</Badge>
             ) : (
@@ -449,14 +449,14 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
           </div>
 
           {/* Method & Endpoint */}
-          <div className="rounded-xl border border-gray-200 bg-gray-50 p-3.5 space-y-2.5">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <span className="text-xs font-medium text-gray-500 w-20 shrink-0">Method:</span>
+              <span className="text-xs font-medium text-slate-500 w-20 shrink-0">Method:</span>
               <span
                 className={`inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono ${
                   service.method
                     ? 'bg-brand-600 text-white font-semibold'
-                    : 'bg-gray-200/80 text-gray-600'
+                    : 'bg-slate-200/80 text-slate-600'
                 }`}
                 dir="ltr"
               >
@@ -464,10 +464,10 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
               </span>
             </div>
             <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <span className="text-xs font-medium text-gray-500 w-20 shrink-0">Endpoint:</span>
+              <span className="text-xs font-medium text-slate-500 w-20 shrink-0">Endpoint:</span>
               <div
-                className={`flex-1 px-3 py-1.5 rounded-md bg-white border border-gray-200 text-xs font-mono truncate ${
-                  displayedEndpoint ? 'text-gray-800' : 'text-gray-500'
+                className={`flex-1 px-3 py-1.5 rounded-md bg-white border border-slate-200 text-xs font-mono truncate ${
+                  displayedEndpoint ? 'text-slate-800' : 'text-slate-500'
                 }`}
                 dir="ltr"
                 title={displayedEndpoint || undefined}
@@ -595,7 +595,7 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
             />
           ) : (
             <>
-              <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50/60 p-5">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-5">
                 <div className="flex items-start gap-3">
                   <div className="w-9 h-9 rounded-lg bg-brand-600/10 text-brand-700 flex items-center justify-center shrink-0">
                     <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -603,9 +603,9 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
                     </svg>
                   </div>
                   <div>
-                    <h5 className="text-sm font-semibold text-gray-800">پارامترهای ورودی سرویس</h5>
-                    <p className="text-xs text-gray-500 mt-1 leading-relaxed">
-                      فرم پارامترهای اختصاصی سرویس <span className="font-semibold text-gray-700">{service.enName}</span> پس از دریافت مستندات رسمی در این بخش قرار خواهد گرفت.
+                    <h5 className="text-sm font-semibold text-slate-800">پارامترهای ورودی سرویس</h5>
+                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                      فرم پارامترهای اختصاصی سرویس <span className="font-semibold text-slate-700">{service.enName}</span> پس از دریافت مستندات رسمی در این بخش قرار خواهد گرفت.
                     </p>
                   </div>
                 </div>
@@ -615,7 +615,7 @@ export default function ServiceTestPanel({ service, status, token, onStatusChang
                 <Button type="button" disabled className="w-full sm:w-auto">
                   ارسال درخواست
                 </Button>
-                <span className="text-xs text-gray-500">
+                <span className="text-xs text-slate-500">
                   دکمه ارسال تا زمان ثبت Endpoint و مستندات غیرفعال است.
                 </span>
               </div>

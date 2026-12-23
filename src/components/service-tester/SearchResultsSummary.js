@@ -1,6 +1,7 @@
 'use client';
 
 import Badge from '@/components/ui/Badge';
+import { toPersianDigits } from '@/lib/jalali';
 
 const SEARCH_RESULT_FIELDS = [
   'address',
@@ -51,10 +52,10 @@ export default function SearchResultsSummary({ body }) {
   if (results.length === 0) return null;
 
   return (
-    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <h5 className="text-sm font-bold text-gray-900">خلاصه نتایج جست‌وجو</h5>
-        <Badge variant="primary">{results.length} نتیجه</Badge>
+        <h5 className="text-sm font-semibold text-slate-900">خلاصه نتایج جست‌وجو</h5>
+        <Badge variant="primary">{toPersianDigits(results.length)} نتیجه</Badge>
       </div>
 
       <div className="space-y-2.5 max-h-80 overflow-y-auto pl-1">
@@ -73,11 +74,11 @@ export default function SearchResultsSummary({ body }) {
           return (
             <div
               key={idx}
-              className="bg-white border border-gray-200 rounded-lg p-3 space-y-1.5"
+              className="bg-white border border-slate-200 rounded-lg p-3 space-y-1.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-semibold text-gray-900">
-                  {item.Title || `نتیجه #${idx + 1}`}
+                <span className="text-sm font-semibold text-slate-900">
+                  {item.Title || `نتیجه ${toPersianDigits(idx + 1)}`}
                 </span>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {item.type && <Badge variant="info">{item.type}</Badge>}
@@ -86,15 +87,15 @@ export default function SearchResultsSummary({ body }) {
               </div>
 
               {item.address && (
-                <p className="text-xs text-gray-700 leading-relaxed">{item.address}</p>
+                <p className="text-xs text-slate-700 leading-relaxed">{item.address}</p>
               )}
 
               {locationParts.length > 0 && (
-                <p className="text-[11px] text-gray-500">{locationParts.join(' | ')}</p>
+                <p className="text-xs text-slate-500">{locationParts.join(' | ')}</p>
               )}
 
               {geomText && (
-                <p className="text-[11px] font-mono text-gray-500 truncate" dir="ltr">
+                <p className="text-xs font-mono text-slate-500 truncate" dir="ltr">
                   {geomText}
                 </p>
               )}

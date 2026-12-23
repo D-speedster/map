@@ -6,6 +6,7 @@ import {
   STATIC_MAP_COLORS,
   validateAndBuildStaticMapRequest,
 } from '@/lib/static-map-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 const INITIAL_MARKERS = () => [{ color: 'red', label: 'a', lon: '', lat: '' }];
 const INITIAL_CENTER = () => ({ lon: '', lat: '' });
@@ -111,7 +112,7 @@ export default function StaticMapServiceForm({
       {/* Dimensions & Zoom */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="static-width" className="text-xs font-medium text-gray-700">
+          <label htmlFor="static-width" className="text-xs font-medium text-slate-700">
             عرض تصویر (<span className="font-mono" dir="ltr">width</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -128,14 +129,14 @@ export default function StaticMapServiceForm({
             }}
             placeholder="700"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.width ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.width ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
-          {errors.width && <p className="text-[11px] text-red-600">{errors.width}</p>}
+          {errors.width && <p className="text-xs text-red-600">{errors.width}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="static-height" className="text-xs font-medium text-gray-700">
+          <label htmlFor="static-height" className="text-xs font-medium text-slate-700">
             ارتفاع تصویر (<span className="font-mono" dir="ltr">height</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -152,14 +153,14 @@ export default function StaticMapServiceForm({
             }}
             placeholder="500"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.height ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.height ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
-          {errors.height && <p className="text-[11px] text-red-600">{errors.height}</p>}
+          {errors.height && <p className="text-xs text-red-600">{errors.height}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="static-zoom" className="text-xs font-medium text-gray-700">
+          <label htmlFor="static-zoom" className="text-xs font-medium text-slate-700">
             بزرگ‌نمایی (<span className="font-mono" dir="ltr">zoom_level</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -173,7 +174,7 @@ export default function StaticMapServiceForm({
               notifyChange();
             }}
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono bg-white focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.zoom_level ? 'border-red-400 bg-red-50' : 'border-gray-300'
+              errors.zoom_level ? 'border-red-400 bg-red-50' : 'border-slate-300'
             }`}
           >
             {Array.from({ length: 20 }, (_, i) => String(i + 1)).map((z) => (
@@ -182,18 +183,18 @@ export default function StaticMapServiceForm({
               </option>
             ))}
           </select>
-          {errors.zoom_level && <p className="text-[11px] text-red-600">{errors.zoom_level}</p>}
+          {errors.zoom_level && <p className="text-xs text-red-600">{errors.zoom_level}</p>}
         </div>
       </div>
 
       {/* Markers */}
       <div className="space-y-2.5">
         <div className="flex items-center justify-between">
-          <label className="text-sm font-medium text-gray-700">
+          <label className="text-sm font-medium text-slate-700">
             نشانگرهای نقشه (<span className="font-mono text-xs" dir="ltr">markers</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
-          <span className="text-[11px] text-gray-500">ترتیب مختصات: Longitude, Latitude</span>
+          <span className="text-xs text-slate-500">ترتیب مختصات: Longitude, Latitude</span>
         </div>
 
         {errors.markers && <p className="text-xs text-red-600">{errors.markers}</p>}
@@ -208,10 +209,10 @@ export default function StaticMapServiceForm({
             return (
               <div
                 key={index}
-                className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5"
+                className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-800">نشانگر {index + 1}</span>
+                  <span className="text-xs font-semibold text-slate-800">نشانگر {toPersianDigits(index + 1)}</span>
                   {markers.length > 1 && (
                     <button
                       type="button"
@@ -225,7 +226,7 @@ export default function StaticMapServiceForm({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={`marker-color-${index}`} className="text-xs text-gray-700">
+                    <label htmlFor={`marker-color-${index}`} className="text-xs text-slate-700">
                       رنگ (<span className="font-mono" dir="ltr">color</span>)
                     </label>
                     <select
@@ -234,7 +235,7 @@ export default function StaticMapServiceForm({
                       value={marker.color}
                       onChange={(e) => handleMarkerChange(index, 'color', e.target.value)}
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono bg-white focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                        colorErr ? 'border-red-400 bg-red-50' : 'border-gray-300'
+                        colorErr ? 'border-red-400 bg-red-50' : 'border-slate-300'
                       }`}
                     >
                       {STATIC_MAP_COLORS.map((c) => (
@@ -243,11 +244,11 @@ export default function StaticMapServiceForm({
                         </option>
                       ))}
                     </select>
-                    {colorErr && <p className="text-[11px] text-red-600">{colorErr}</p>}
+                    {colorErr && <p className="text-xs text-red-600">{colorErr}</p>}
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={`marker-label-${index}`} className="text-xs text-gray-700">
+                    <label htmlFor={`marker-label-${index}`} className="text-xs text-slate-700">
                       برچسب (<span className="font-mono" dir="ltr">label</span>)
                     </label>
                     <input
@@ -258,14 +259,14 @@ export default function StaticMapServiceForm({
                       onChange={(e) => handleMarkerChange(index, 'label', e.target.value)}
                       placeholder="a"
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                        labelErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                        labelErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                       }`}
                     />
-                    {labelErr && <p className="text-[11px] text-red-600">{labelErr}</p>}
+                    {labelErr && <p className="text-xs text-red-600">{labelErr}</p>}
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={`marker-lon-${index}`} className="text-xs text-gray-700">
+                    <label htmlFor={`marker-lon-${index}`} className="text-xs text-slate-700">
                       طول جغرافیایی (<span className="font-mono" dir="ltr">Longitude</span>)
                     </label>
                     <input
@@ -277,14 +278,14 @@ export default function StaticMapServiceForm({
                       onChange={(e) => handleMarkerChange(index, 'lon', e.target.value)}
                       placeholder="51.394912"
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                        lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                        lonErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                       }`}
                     />
-                    {lonErr && <p className="text-[11px] text-red-600">{lonErr}</p>}
+                    {lonErr && <p className="text-xs text-red-600">{lonErr}</p>}
                   </div>
 
                   <div className="flex flex-col gap-1">
-                    <label htmlFor={`marker-lat-${index}`} className="text-xs text-gray-700">
+                    <label htmlFor={`marker-lat-${index}`} className="text-xs text-slate-700">
                       عرض جغرافیایی (<span className="font-mono" dir="ltr">Latitude</span>)
                     </label>
                     <input
@@ -296,10 +297,10 @@ export default function StaticMapServiceForm({
                       onChange={(e) => handleMarkerChange(index, 'lat', e.target.value)}
                       placeholder="35.72164"
                       className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                        latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                        latErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                       }`}
                     />
-                    {latErr && <p className="text-[11px] text-red-600">{latErr}</p>}
+                    {latErr && <p className="text-xs text-red-600">{latErr}</p>}
                   </div>
                 </div>
               </div>
@@ -323,16 +324,16 @@ export default function StaticMapServiceForm({
       {showCenter && (
         <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-3 space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-amber-900">
+            <span className="text-xs font-semibold text-amber-900">
               مرکز نقشه (<span className="font-mono" dir="ltr">center</span>)
               <span className="text-red-500 mr-1">*</span>
             </span>
-            <span className="text-[11px] text-amber-800">در حالت چند نشانگر اجباری است</span>
+            <span className="text-xs text-amber-800">در حالت چند نشانگر اجباری است</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="flex flex-col gap-1">
-              <label htmlFor="center-lon" className="text-xs text-gray-700">
+              <label htmlFor="center-lon" className="text-xs text-slate-700">
                 طول جغرافیایی مرکز (<span className="font-mono" dir="ltr">Longitude</span>)
               </label>
               <input
@@ -348,14 +349,14 @@ export default function StaticMapServiceForm({
                 }}
                 placeholder="51.394912"
                 className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                  errors.center_lon ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                  errors.center_lon ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                 }`}
               />
-              {errors.center_lon && <p className="text-[11px] text-red-600">{errors.center_lon}</p>}
+              {errors.center_lon && <p className="text-xs text-red-600">{errors.center_lon}</p>}
             </div>
 
             <div className="flex flex-col gap-1">
-              <label htmlFor="center-lat" className="text-xs text-gray-700">
+              <label htmlFor="center-lat" className="text-xs text-slate-700">
                 عرض جغرافیایی مرکز (<span className="font-mono" dir="ltr">Latitude</span>)
               </label>
               <input
@@ -371,22 +372,22 @@ export default function StaticMapServiceForm({
                 }}
                 placeholder="35.72164"
                 className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                  errors.center_lat ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                  errors.center_lat ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                 }`}
               />
-              {errors.center_lat && <p className="text-[11px] text-red-600">{errors.center_lat}</p>}
+              {errors.center_lat && <p className="text-xs text-red-600">{errors.center_lat}</p>}
             </div>
           </div>
         </div>
       )}
 
       {/* Request Preview (Never includes API Key) */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش URL و Query نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {queryPreview}

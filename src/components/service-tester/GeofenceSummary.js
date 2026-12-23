@@ -2,6 +2,7 @@
 
 import Badge from '@/components/ui/Badge';
 import { isGeofenceNotFoundResponse } from '@/lib/geofence-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 function extractBoundaries(body) {
   if (!body || typeof body !== 'object') return [];
@@ -22,7 +23,7 @@ function GeofenceStagesSummary({ ok, status }) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center justify-between gap-2">
         <div>
-          <h5 className="text-sm font-bold text-red-900">خطا در بارگذاری نواحی Geofence</h5>
+          <h5 className="text-sm font-semibold text-red-900">خطا در بارگذاری نواحی Geofence</h5>
           <p className="text-xs text-red-800 mt-1">
             عملیات آپلود فایل GeoJSON با کد وضعیت {status ?? '--'} ناموفق بود.
           </p>
@@ -35,7 +36,7 @@ function GeofenceStagesSummary({ ok, status }) {
   return (
     <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex items-center justify-between gap-2">
       <div>
-        <h5 className="text-sm font-bold text-emerald-900">نتیجه بارگذاری نواحی Geofence</h5>
+        <h5 className="text-sm font-semibold text-emerald-900">نتیجه بارگذاری نواحی Geofence</h5>
         <p className="text-xs text-emerald-800 mt-1">
           فایل نواحی با موفقیت در سرویس Geofence ثبت شد.
         </p>
@@ -58,7 +59,7 @@ export default function GeofenceSummary({ body, status, ok, mode = 'boundaries' 
     return (
       <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-center justify-between gap-2">
         <div>
-          <h5 className="text-sm font-bold text-amber-900">نتیجه بررسی نقطه Geofence</h5>
+          <h5 className="text-sm font-semibold text-amber-900">نتیجه بررسی نقطه Geofence</h5>
           <p className="text-xs text-amber-800 mt-1">
             نقطه داخل هیچ محدوده‌ای نیست.
           </p>
@@ -80,11 +81,11 @@ export default function GeofenceSummary({ body, status, ok, mode = 'boundaries' 
   }
 
   return (
-    <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 space-y-3">
+    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h5 className="text-sm font-bold text-gray-900">خلاصه محدوده‌های Geofence</h5>
+        <h5 className="text-sm font-semibold text-slate-900">خلاصه محدوده‌های Geofence</h5>
         <Badge variant="primary">
-          {odataCount !== undefined ? `${odataCount} محدوده` : `${items.length} محدوده`}
+          {odataCount !== undefined ? `${toPersianDigits(odataCount)} محدوده` : `${toPersianDigits(items.length)} محدوده`}
         </Badge>
       </div>
 
@@ -93,12 +94,12 @@ export default function GeofenceSummary({ body, status, ok, mode = 'boundaries' 
           {items.map((item, idx) => (
             <div
               key={idx}
-              className="bg-white border border-gray-200 rounded-lg p-3 space-y-2 text-xs"
+              className="bg-white border border-slate-200 rounded-lg p-3 space-y-2 text-xs"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-gray-900">محدوده #{idx + 1}</span>
+                <span className="font-semibold text-slate-900">محدوده {toPersianDigits(idx + 1)}</span>
                 {item?.id !== undefined && item?.id !== null && (
-                  <span className="font-mono text-[11px] bg-gray-100 px-2 py-0.5 rounded" dir="ltr">
+                  <span className="font-mono text-xs bg-slate-100 px-2 py-0.5 rounded" dir="ltr">
                     id: {String(item.id)}
                   </span>
                 )}
@@ -106,10 +107,10 @@ export default function GeofenceSummary({ body, status, ok, mode = 'boundaries' 
 
               {item?.meta !== undefined && item?.meta !== null && (
                 <div className="space-y-1">
-                  <span className="text-[11px] font-medium text-gray-500 block">meta:</span>
+                  <span className="text-xs font-medium text-slate-500 block">meta:</span>
                   <pre
                     dir="ltr"
-                    className="text-[11px] font-mono text-gray-700 bg-gray-50 border border-gray-200 rounded p-2 max-h-24 overflow-auto whitespace-pre-wrap break-all"
+                    className="text-xs font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded p-2 max-h-24 overflow-auto whitespace-pre-wrap break-all"
                   >
                     {typeof item.meta === 'string'
                       ? item.meta
@@ -120,10 +121,10 @@ export default function GeofenceSummary({ body, status, ok, mode = 'boundaries' 
 
               {item?.boundary !== undefined && item?.boundary !== null && (
                 <div className="space-y-1">
-                  <span className="text-[11px] font-medium text-gray-500 block">boundary:</span>
+                  <span className="text-xs font-medium text-slate-500 block">boundary:</span>
                   <pre
                     dir="ltr"
-                    className="text-[11px] font-mono text-gray-700 bg-gray-50 border border-gray-200 rounded p-2 max-h-32 overflow-auto whitespace-pre-wrap break-all"
+                    className="text-xs font-mono text-slate-700 bg-slate-50 border border-slate-200 rounded p-2 max-h-32 overflow-auto whitespace-pre-wrap break-all"
                   >
                     {typeof item.boundary === 'string'
                       ? item.boundary

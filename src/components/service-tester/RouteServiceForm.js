@@ -10,6 +10,7 @@ import {
   ROUTE_OVERVIEW_OPTIONS,
   validateAndBuildRouteRequest,
 } from '@/lib/route-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 const INITIAL_POINTS = () => [
   { lon: '', lat: '' },
@@ -145,7 +146,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* Route Type Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           نوع مسیریابی
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -160,13 +161,13 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
                 className={`px-3 py-2 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
                     ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                 }`}
               >
                 <div className="font-semibold">{mode.label}</div>
                 <div
-                  className={`text-[10px] mt-0.5 font-mono truncate ${
-                    active ? 'text-white/80' : 'text-gray-500'
+                  className={`text-xs mt-0.5 font-mono truncate ${
+                    active ? 'text-white/80' : 'text-slate-500'
                   }`}
                   dir="ltr"
                 >
@@ -181,7 +182,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
 
       {/* Input Mode Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           حالت ورودی مختصات
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -192,7 +193,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
             className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
               inputMode === ROUTE_INPUT_MODES.COORDINATES
                 ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
             }`}
           >
             نقاط مختصات (lon,lat)
@@ -203,7 +204,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
             className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
               inputMode === ROUTE_INPUT_MODES.POLYLINE
                 ? 'bg-brand-600 text-white border-brand-600'
-                : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
             }`}
           >
             Polyline
@@ -215,7 +216,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
       {inputMode === ROUTE_INPUT_MODES.COORDINATES ? (
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-gray-600">
+            <span className="text-xs font-medium text-slate-600">
               نقاط مسیر (حداقل ۲ نقطه با ترتیب <span className="font-mono" dir="ltr">longitude,latitude</span>)
             </span>
             <button
@@ -236,18 +237,18 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               return (
                 <div
                   key={index}
-                  className="rounded-xl border border-gray-200 bg-gray-50/70 p-2.5 space-y-2"
+                  className="rounded-xl border border-slate-200 bg-slate-50/70 p-2.5 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-gray-700">
-                      نقطه #{index + 1} {index === 0 ? '(مبدا)' : index === points.length - 1 ? '(مقصد)' : '(میانی)'}
+                    <span className="text-xs font-semibold text-slate-700">
+                      نقطه {toPersianDigits(index + 1)} {index === 0 ? '(مبدا)' : index === points.length - 1 ? '(مقصد)' : '(میانی)'}
                     </span>
-                    <div className="flex items-center gap-1.5 text-[11px]">
+                    <div className="flex items-center gap-1.5 text-xs">
                       <button
                         type="button"
                         disabled={index === 0}
                         onClick={() => handleMovePoint(index, -1)}
-                        className="px-1.5 py-0.5 rounded border border-gray-300 bg-white text-gray-600 disabled:opacity-40"
+                        className="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-600 disabled:opacity-40"
                         title="انتقال به بالا"
                       >
                         ↑
@@ -256,7 +257,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
                         type="button"
                         disabled={index === points.length - 1}
                         onClick={() => handleMovePoint(index, 1)}
-                        className="px-1.5 py-0.5 rounded border border-gray-300 bg-white text-gray-600 disabled:opacity-40"
+                        className="px-1.5 py-0.5 rounded border border-slate-300 bg-white text-slate-600 disabled:opacity-40"
                         title="انتقال به پایین"
                       >
                         ↓
@@ -282,10 +283,10 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
                         onChange={(e) => handlePointChange(index, 'lon', e.target.value)}
                         placeholder="Longitude (e.g. 51.421047)"
                         className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                          lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                          lonErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                         }`}
                       />
-                      {lonErr && <p className="text-[11px] text-red-600 mt-1">{lonErr}</p>}
+                      {lonErr && <p className="text-xs text-red-600 mt-1">{lonErr}</p>}
                     </div>
                     <div>
                       <input
@@ -296,10 +297,10 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
                         onChange={(e) => handlePointChange(index, 'lat', e.target.value)}
                         placeholder="Latitude (e.g. 35.732936)"
                         className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                          latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                          latErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                         }`}
                       />
-                      {latErr && <p className="text-[11px] text-red-600 mt-1">{latErr}</p>}
+                      {latErr && <p className="text-xs text-red-600 mt-1">{latErr}</p>}
                     </div>
                   </div>
                 </div>
@@ -309,7 +310,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
         </div>
       ) : (
         <div className="space-y-1.5">
-          <label htmlFor="route-polyline" className="text-sm font-medium text-gray-700 block">
+          <label htmlFor="route-polyline" className="text-sm font-medium text-slate-700 block">
             مقدار Polyline
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -324,7 +325,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
             }}
             placeholder="polyline(ofp_Ik_vpAilAyu@te@g\E)"
             className={`w-full px-3 py-2 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.polyline ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.polyline ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
           {errors.polyline && <p className="text-xs text-red-600">{errors.polyline}</p>}
@@ -332,13 +333,13 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
       )}
 
       {/* Optional Query Parameters */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5">
-        <span className="text-xs font-semibold text-gray-700 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5">
+        <span className="text-xs font-semibold text-slate-700 block">
           پارامترهای اختیاری (Query Parameters)
         </span>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label htmlFor="route-alternatives" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="route-alternatives" className="text-xs font-medium text-slate-600 block mb-1">
               alternatives
             </label>
             <select
@@ -346,7 +347,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={alternatives}
               onChange={(e) => setAlternatives(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -355,7 +356,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
           </div>
 
           <div>
-            <label htmlFor="route-steps" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="route-steps" className="text-xs font-medium text-slate-600 block mb-1">
               steps
             </label>
             <select
@@ -363,7 +364,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={steps}
               onChange={(e) => setSteps(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               <option value="true">true</option>
@@ -372,7 +373,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
           </div>
 
           <div>
-            <label htmlFor="route-overview" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="route-overview" className="text-xs font-medium text-slate-600 block mb-1">
               overview
             </label>
             <select
@@ -380,7 +381,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={overview}
               onChange={(e) => setOverview(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {ROUTE_OVERVIEW_OPTIONS.map((opt) => (
@@ -392,7 +393,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
           </div>
 
           <div>
-            <label htmlFor="route-geometries" className="text-[11px] font-medium text-gray-600 block mb-1">
+            <label htmlFor="route-geometries" className="text-xs font-medium text-slate-600 block mb-1">
               geometries
             </label>
             <select
@@ -400,7 +401,7 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
               dir="ltr"
               value={geometries}
               onChange={(e) => setGeometries(e.target.value)}
-              className="w-full px-2.5 py-1.5 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">-- پیش‌فرض (ارسال نشود) --</option>
               {ROUTE_GEOMETRIES_OPTIONS.map((opt) => (
@@ -414,12 +415,12 @@ export default function RouteServiceForm({ loading, hasToken, onModeChange, onSu
       </div>
 
       {/* Live Endpoint Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش URL نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {endpointPreview}

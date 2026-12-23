@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import Button from '@/components/ui/Button';
+import Dialog from '@/components/ui/Dialog';
 import Input from '@/components/ui/Input';
 import Badge from '@/components/ui/Badge';
 import { formatCurrency } from '@/lib/sales-utils';
@@ -52,9 +53,8 @@ function PlanEditModal({ plan, onClose, onSaved }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
-      <form onSubmit={submit} className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
-        <h3 className="text-lg font-bold text-gray-900">ویرایش پلن</h3>
+    <Dialog title="ویرایش پلن" onClose={onClose} busy={loading}>
+      <form onSubmit={submit} className="space-y-4">
         {plan.sourceId && (
           <p className="text-xs bg-amber-50 text-amber-800 border border-amber-200 rounded-lg p-2.5 leading-6">
             این پلن از Map.ir آمده است. در ورود بعدی، نام، قیمت و وضعیت فعال بودن دوباره از Map.ir خوانده و جایگزین می‌شود.
@@ -80,7 +80,7 @@ function PlanEditModal({ plan, onClose, onSaved }) {
           value={form.description}
           onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
         />
-        <label className="flex items-center gap-2 text-sm text-gray-700">
+        <label className="flex items-center gap-2 text-sm text-slate-700">
           <input
             type="checkbox"
             checked={form.isActive}
@@ -90,7 +90,7 @@ function PlanEditModal({ plan, onClose, onSaved }) {
         </label>
         {error && <p className="text-xs text-red-600">{error}</p>}
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} disabled={loading}>
             انصراف
           </Button>
           <Button type="submit" loading={loading}>
@@ -98,7 +98,7 @@ function PlanEditModal({ plan, onClose, onSaved }) {
           </Button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 }
 
@@ -140,27 +140,27 @@ function PlanDeleteModal({ plans, allPlans, onClose, onDone }) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" dir="rtl">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-        <h3 className="text-lg font-bold text-gray-900">حذف {fa(plans.length)} پلن</h3>
-        <ul className="text-sm text-gray-700 max-h-40 overflow-y-auto border border-gray-100 rounded-lg divide-y divide-gray-50">
+    <Dialog title={`حذف ${fa(plans.length)} پلن`} onClose={onClose} busy={loading}>
+      <div className="space-y-4">
+        <ul className="text-sm text-slate-700 max-h-40 overflow-y-auto border border-slate-100 rounded-lg divide-y divide-slate-50">
           {plans.map((p) => (
             <li key={p.id} className="px-3 py-1.5 flex justify-between">
               <span>{p.name}</span>
-              <span className="text-xs text-gray-500">{fa(p.subscriptionCount)} اشتراک</span>
+              <span className="text-xs text-slate-500">{fa(p.subscriptionCount)} اشتراک</span>
             </li>
           ))}
         </ul>
 
         {totalSubs > 0 ? (
           <div className="space-y-2">
-            <p className="text-sm text-gray-700 leading-6">
+            <p className="text-sm text-slate-700 leading-6">
               {fa(totalSubs)} اشتراک به این پلن‌ها وصل است. این اشتراک‌ها حذف نمی‌شوند و به پلن مقصد منتقل می‌شوند:
             </p>
             <select
+              aria-label="پلن مقصد"
               value={targetPlanId}
               onChange={(e) => setTargetPlanId(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm"
+              className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm"
             >
               <option value="">— انتخاب پلن مقصد —</option>
               {targets.map((p) => (
@@ -172,7 +172,7 @@ function PlanDeleteModal({ plans, allPlans, onClose, onDone }) {
             </select>
           </div>
         ) : (
-          <p className="text-sm text-gray-600">این پلن‌ها هیچ اشتراکی ندارند.</p>
+          <p className="text-sm text-slate-600">این پلن‌ها هیچ اشتراکی ندارند.</p>
         )}
 
         {fromMapir > 0 && (
@@ -192,7 +192,7 @@ function PlanDeleteModal({ plans, allPlans, onClose, onDone }) {
         )}
 
         <div className="flex justify-end gap-2">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose} disabled={loading}>
             انصراف
           </Button>
           <Button variant="danger" loading={loading} onClick={submit}>
@@ -200,7 +200,7 @@ function PlanDeleteModal({ plans, allPlans, onClose, onDone }) {
           </Button>
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 }
 
@@ -215,6 +215,7 @@ export default function PlansPage() {
   const [editPlan, setEditPlan] = useState(null);
   const [deleteList, setDeleteList] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
+  const [adding, setAdding] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
 
@@ -298,6 +299,7 @@ export default function PlansPage() {
       const json = await res.json();
       if (!json.success) throw new Error(json.message || 'خطا در ایجاد پلن');
       setForm(EMPTY_FORM);
+      setAdding(false);
       done(json.message);
     } catch (err) {
       setCreateError(err.message);
@@ -326,21 +328,22 @@ export default function PlansPage() {
             ['غیرفعال', stats.inactive],
             ['فعال از Map.ir', stats.mapir],
           ].map(([label, value]) => (
-            <div key={label} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-              <p className="text-xs text-gray-500">{label}</p>
-              <p className="text-xl font-bold text-gray-900 mt-1">{fa(value)}</p>
+            <div key={label} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+              <p className="text-xs text-slate-500">{label}</p>
+              <p className="text-xl font-semibold text-slate-900 mt-1">{fa(value)}</p>
             </div>
           ))}
         </div>
 
-        <form onSubmit={create} className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-3">
-          <p className="text-sm font-bold text-gray-800">افزودن پلن جدید</p>
+        {adding && <form onSubmit={create} className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-3">
+          <p className="text-sm font-semibold text-slate-800">افزودن پلن جدید</p>
           <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
             <Input
               label="نام پلن"
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
               required
+              autoFocus
               placeholder="مثال: سازمانی"
             />
             <Input
@@ -348,7 +351,7 @@ export default function PlansPage() {
               type="number"
               value={form.durationDays}
               onChange={(e) => setForm((p) => ({ ...p, durationDays: e.target.value }))}
-              placeholder="365"
+              placeholder="۳۶۵"
             />
             <Input
               label="مبلغ پایه (تومان)"
@@ -365,12 +368,17 @@ export default function PlansPage() {
             />
           </div>
           {createError && <p className="text-xs text-red-600">{createError}</p>}
-          <Button type="submit" size="sm" loading={creating}>
-            ثبت پلن
-          </Button>
-        </form>
+          <div className="flex gap-2">
+            <Button type="submit" size="sm" loading={creating}>
+              ثبت پلن
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => { setAdding(false); setCreateError(''); }}>
+              انصراف
+            </Button>
+          </div>
+        </form>}
 
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-4">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap gap-1.5">
               {FILTERS.map((f) => (
@@ -378,20 +386,20 @@ export default function PlansPage() {
                   key={f.key}
                   type="button"
                   onClick={() => { setSelected(new Set()); setFilter(f.key); }}
-                  className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    filter === f.key ? 'bg-brand-600 text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  className={`px-3 py-2 sm:py-1.5 rounded-full text-xs font-medium ${
+                    filter === f.key ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                   }`}
                 >
                   {f.label}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="جستجوی نام پلن…"
-                className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm w-56"
+                placeholder="جست‌وجوی نام پلن…"
+                className="border border-slate-300 rounded-lg px-3 py-1.5 text-sm w-56"
               />
               <Button
                 variant="danger"
@@ -401,6 +409,7 @@ export default function PlansPage() {
               >
                 حذف انتخاب‌شده‌ها ({fa(selected.size)})
               </Button>
+              {!adding && <Button size="sm" onClick={() => setAdding(true)}>+ پلن جدید</Button>}
             </div>
           </div>
 
@@ -409,12 +418,14 @@ export default function PlansPage() {
           )}
           {error && <p className="text-sm text-red-600">{error}</p>}
 
-          <div className="overflow-x-auto border border-gray-100 rounded-xl">
+          <div className="overflow-x-auto border border-slate-100 rounded-xl">
             <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600 text-xs">
+              <thead className="bg-slate-50 text-slate-600 text-xs">
                 <tr>
-                  <th className="p-3 w-8">
-                    <input type="checkbox" checked={allVisibleSelected} onChange={toggleAll} />
+                  <th className="w-10">
+                    <label className="flex justify-center p-3">
+                      <input type="checkbox" aria-label="انتخاب همه پلن‌ها" checked={allVisibleSelected} onChange={toggleAll} />
+                    </label>
                   </th>
                   <th className="p-3 text-right">نام پلن</th>
                   <th className="p-3 text-right">منبع</th>
@@ -425,28 +436,30 @@ export default function PlansPage() {
                   <th className="p-3 text-right">عملیات</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-slate-50">
                 {loading ? (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-gray-500">
+                    <td colSpan={8} className="p-6 text-center text-slate-500">
                       در حال بارگذاری…
                     </td>
                   </tr>
                 ) : visible.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-6 text-center text-gray-500">
+                    <td colSpan={8} className="p-6 text-center text-slate-500">
                       پلنی پیدا نشد.
                     </td>
                   </tr>
                 ) : (
                   visible.map((p) => (
-                    <tr key={p.id} className={selected.has(p.id) ? 'bg-red-50/40' : 'hover:bg-gray-50'}>
-                      <td className="p-3">
-                        <input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} />
+                    <tr key={p.id} className={selected.has(p.id) ? 'bg-red-50/40' : 'hover:bg-slate-50'}>
+                      <td>
+                        <label className="flex justify-center p-3">
+                          <input type="checkbox" aria-label={`انتخاب پلن ${p.name}`} checked={selected.has(p.id)} onChange={() => toggle(p.id)} />
+                        </label>
                       </td>
                       <td className="p-3">
-                        <p className="font-semibold text-gray-800">{p.name}</p>
-                        {p.description && <p className="text-xs text-gray-500 mt-0.5">{p.description}</p>}
+                        <p className="font-semibold text-slate-800">{p.name}</p>
+                        {p.description && <p className="text-xs text-slate-500 mt-0.5">{p.description}</p>}
                       </td>
                       <td className="p-3">
                         {p.sourceId ? (
@@ -455,9 +468,9 @@ export default function PlansPage() {
                           <Badge variant="default">دستی</Badge>
                         )}
                       </td>
-                      <td className="p-3 text-gray-700">{formatCurrency(p.price)}</td>
-                      <td className="p-3 text-gray-700">{p.durationDays ? `${fa(p.durationDays)} روز` : '—'}</td>
-                      <td className="p-3 text-gray-700">
+                      <td className="p-3 text-slate-700">{formatCurrency(p.price)}</td>
+                      <td className="p-3 text-slate-700">{p.durationDays ? `${fa(p.durationDays)} روز` : '—'}</td>
+                      <td className="p-3 text-slate-700">
                         {fa(p.activeSubscriptionCount)} / {fa(p.subscriptionCount)}
                       </td>
                       <td className="p-3">
@@ -468,7 +481,7 @@ export default function PlansPage() {
                           <Button variant="ghost" size="sm" onClick={() => setEditPlan(p)}>
                             ویرایش
                           </Button>
-                          <Button variant="ghost" size="sm" className="text-red-600" onClick={() => setDeleteList([p])}>
+                          <Button variant="danger-subtle" size="sm" onClick={() => setDeleteList([p])}>
                             حذف
                           </Button>
                         </div>

@@ -45,6 +45,7 @@
 
 @layer base {
   :root { accent-color: theme('colors.brand.600'); }
+  b, strong, th { font-weight: 600; }
   :focus-visible { outline: 2px solid theme('colors.plum.400'); outline-offset: 2px; }
 }
 
@@ -144,7 +145,7 @@ body {
     .panel-shell, .panel-sidebar, .panel-sidebar [role="search"],
     .panel-sidebar input, .panel-sidebar kbd, .panel-sidebar nav section,
     .panel-sidebar nav a[aria-current], .panel-sidebar nav button:disabled,
-    .report-plot span, .report-card a, .report-card i,
+    .report-card a, .report-card i,
     .bg-brand-50, .bg-brand-100, .bg-brand-200, .bg-brand-500, .bg-brand-600,
     .bg-plum-600, .bg-plum-900, .text-brand-700, .text-brand-800, .text-brand-900
   ) {
@@ -161,6 +162,10 @@ body {
 }
 .panel-shell main :is(input,textarea,select):focus { --tw-ring-color: theme('colors.plum.400'); border-color: theme('colors.plum.400'); }
 .panel-shell main table { font-size: 13px; }
+/* جای کافی برای لمس لینک‌ها و دکمه‌های داخل جدول */
+@media (max-width: 800px) {
+  .panel-shell main td :is(a, button) { padding-block: 8px; }
+}
 .panel-shell main thead { color: #64748b; }
 .panel-shell main tbody tr:hover { background: theme('colors.brand.50'); }
 .report-grid { display:grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 18px; }
@@ -196,23 +201,10 @@ body {
 @media (hover: hover) and (pointer: fine) {
   button.report-card:hover { box-shadow: 0 2px 5px rgb(var(--card-shadow) / 8%), 0 10px 26px rgb(var(--card-shadow) / 10%); }
 }
-.report-card h2 { font-size: 15px; font-weight: 750; }
-.report-card a { color: theme('colors.brand.700'); font-size: 12px; }
+.report-card h2 { font-size: 15px; font-weight: 600; }
+.report-card a { padding-block: 6px; display: inline-block; color: theme('colors.brand.700'); font-size: 12px; }
 .report-card a:hover { text-decoration: underline; }
 .report-card small { font-size: 12px; color: #64748b; }
-.report-plot {
-  display:flex;
-  align-items:end;
-  height: 190px;
-  border-bottom: 1px solid theme('colors.line');
-  background: repeating-linear-gradient(to top,transparent 0,transparent calc(25% - 1px),#f1f1f4 calc(25% - 1px),#f1f1f4 25%);
-  gap: clamp(2px, .55vw, 10px);
-}
-.report-plot > div { flex: 1; position: relative; height: 100%; display: flex; flex-direction: column-reverse; }
-.report-plot > div:hover { background: theme('colors.brand.50'); }
-.report-plot span { background: theme('colors.brand.500'); border-radius: 4px 4px 0 0; }
-.report-plot span + span { background: var(--chart-secondary); }
-.report-plot span:has(+ span) { border-radius: 0; }
 .report-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding: 13px 0; font-size:13px; }
 .report-row + .report-row { border-top: 1px solid theme('colors.line'); }
 @media (max-width: 1150px) {

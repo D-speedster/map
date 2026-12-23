@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { validateAndBuildDistanceMatrixRequest } from '@/lib/distance-matrix-validation';
+import { toPersianDigits } from '@/lib/jalali';
 
 const INITIAL_ORIGINS = () => [{ id: 'a', lat: '', lon: '' }];
 const INITIAL_DESTINATIONS = () => [{ id: 'b', lat: '', lon: '' }];
@@ -20,11 +21,11 @@ function PointListSection({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center justify-between">
-        <label className="text-sm font-medium text-gray-700">
+        <label className="text-sm font-medium text-slate-700">
           {title} (<span className="font-mono text-xs" dir="ltr">{paramName}</span>)
           <span className="text-red-500 mr-1">*</span>
         </label>
-        <span className="text-[11px] text-gray-500 font-mono" dir="ltr">
+        <span className="text-xs text-slate-500 font-mono" dir="ltr">
           ID,lat,lon
         </span>
       </div>
@@ -40,11 +41,11 @@ function PointListSection({
           return (
             <div
               key={index}
-              className="rounded-xl border border-gray-200 bg-gray-50/70 p-3 space-y-2.5"
+              className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 space-y-2.5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-gray-800">
-                  نقطه {index + 1}
+                <span className="text-xs font-semibold text-slate-800">
+                  نقطه {toPersianDigits(index + 1)}
                 </span>
                 {points.length > 1 && (
                   <button
@@ -59,7 +60,7 @@ function PointListSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={`${prefix}-${index}-id`} className="text-xs text-gray-700">
+                  <label htmlFor={`${prefix}-${index}-id`} className="text-xs text-slate-700">
                     شناسه (<span className="font-mono" dir="ltr">ID</span>)
                   </label>
                   <input
@@ -70,14 +71,14 @@ function PointListSection({
                     onChange={(e) => onChangePoint(index, 'id', e.target.value)}
                     placeholder="a"
                     className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                      idErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                      idErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                     }`}
                   />
-                  {idErr && <p className="text-[11px] text-red-600">{idErr}</p>}
+                  {idErr && <p className="text-xs text-red-600">{idErr}</p>}
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={`${prefix}-${index}-lat`} className="text-xs text-gray-700">
+                  <label htmlFor={`${prefix}-${index}-lat`} className="text-xs text-slate-700">
                     عرض (<span className="font-mono" dir="ltr">Latitude</span>)
                   </label>
                   <input
@@ -89,14 +90,14 @@ function PointListSection({
                     onChange={(e) => onChangePoint(index, 'lat', e.target.value)}
                     placeholder="35.706826"
                     className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                      latErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                      latErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                     }`}
                   />
-                  {latErr && <p className="text-[11px] text-red-600">{latErr}</p>}
+                  {latErr && <p className="text-xs text-red-600">{latErr}</p>}
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={`${prefix}-${index}-lon`} className="text-xs text-gray-700">
+                  <label htmlFor={`${prefix}-${index}-lon`} className="text-xs text-slate-700">
                     طول (<span className="font-mono" dir="ltr">Longitude</span>)
                   </label>
                   <input
@@ -108,10 +109,10 @@ function PointListSection({
                     onChange={(e) => onChangePoint(index, 'lon', e.target.value)}
                     placeholder="51.347341"
                     className={`w-full px-2.5 py-1.5 rounded-lg border text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-                      lonErr ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+                      lonErr ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
                     }`}
                   />
-                  {lonErr && <p className="text-[11px] text-red-600">{lonErr}</p>}
+                  {lonErr && <p className="text-xs text-red-600">{lonErr}</p>}
                 </div>
               </div>
             </div>
@@ -241,7 +242,7 @@ export default function DistanceMatrixServiceForm({ loading, hasToken, onSubmit 
       {/* Filter Type & Sorted */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-medium text-gray-700">
+          <label className="text-xs font-medium text-slate-700">
             نوع خروجی (<span className="font-mono" dir="ltr">$filter</span>)
           </label>
           <div className="grid grid-cols-2 gap-2">
@@ -256,18 +257,18 @@ export default function DistanceMatrixServiceForm({ loading, hasToken, onSubmit 
                 className={`px-3 py-2 rounded-lg text-xs font-medium border transition-colors ${
                   filterType === opt.id
                     ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                 }`}
               >
                 {opt.label}
               </button>
             ))}
           </div>
-          {errors.filterType && <p className="text-[11px] text-red-600">{errors.filterType}</p>}
+          {errors.filterType && <p className="text-xs text-red-600">{errors.filterType}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="dm-sorted" className="text-xs font-medium text-gray-700">
+          <label htmlFor="dm-sorted" className="text-xs font-medium text-slate-700">
             مرتب‌سازی نتایج (<span className="font-mono" dir="ltr">sorted</span>)
           </label>
           <select
@@ -275,22 +276,22 @@ export default function DistanceMatrixServiceForm({ loading, hasToken, onSubmit 
             dir="ltr"
             value={String(sorted)}
             onChange={(e) => setSorted(e.target.value === 'true')}
-            className="w-full px-3 py-2 rounded-lg border border-gray-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
+            className="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs font-mono focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
             <option value="true">true</option>
             <option value="false">false</option>
           </select>
-          {errors.sorted && <p className="text-[11px] text-red-600">{errors.sorted}</p>}
+          {errors.sorted && <p className="text-xs text-red-600">{errors.sorted}</p>}
         </div>
       </div>
 
       {/* Query Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش Query نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {queryPreview}

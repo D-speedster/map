@@ -139,29 +139,29 @@ export default function ResponseViewer({
     <div className="space-y-4">
       {/* Status & Timing Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-bold text-gray-900">نمایشگر پاسخ (Response Viewer)</h4>
+        <h4 className="text-sm font-semibold text-slate-900">نمایشگر پاسخ (Response Viewer)</h4>
         <div className="flex flex-wrap items-center gap-2 text-xs">
           {responseData && (
             <Badge variant={statusBadgeVariant}>
               {responseData.ok ? 'موفق' : 'ناموفق'}
             </Badge>
           )}
-          <div className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg">
-            <span className="text-gray-500">وضعیت HTTP:</span>
-            <span className="font-mono font-semibold text-gray-700" dir="ltr">
+          <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+            <span className="text-slate-500">وضعیت HTTP:</span>
+            <span className="font-mono font-semibold text-slate-700" dir="ltr">
               {responseData?.status ?? '--'}
             </span>
           </div>
-          <div className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg">
-            <span className="text-gray-500">زمان پاسخ:</span>
-            <span className="font-mono font-semibold text-gray-700" dir="ltr">
+          <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+            <span className="text-slate-500">زمان پاسخ:</span>
+            <span className="font-mono font-semibold text-slate-700" dir="ltr">
               {responseData?.durationMs != null ? `${responseData.durationMs} ms` : '--'}
             </span>
           </div>
           {responseData?.contentType && (
-            <div className="flex items-center gap-1.5 bg-gray-100 px-2.5 py-1 rounded-lg">
-              <span className="text-gray-500">Content-Type:</span>
-              <span className="font-mono font-semibold text-gray-700" dir="ltr">
+            <div className="flex items-center gap-1.5 bg-slate-100 px-2.5 py-1 rounded-lg">
+              <span className="text-slate-500">Content-Type:</span>
+              <span className="font-mono font-semibold text-slate-700" dir="ltr">
                 {responseData.contentType}
               </span>
             </div>
@@ -221,8 +221,8 @@ export default function ResponseViewer({
       )}
 
       {/* Tabs & Content Viewer */}
-      <div className="border border-gray-200 rounded-xl overflow-hidden bg-gray-900 text-gray-100">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-gray-800 border-b border-gray-700">
+      <div className="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 text-slate-100">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-slate-800 border-b border-slate-700">
           <div className="flex items-center gap-1">
             <button
               type="button"
@@ -230,7 +230,7 @@ export default function ResponseViewer({
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                 activeTab === 'body'
                   ? 'bg-brand-600 text-white'
-                  : 'text-gray-300 hover:bg-gray-700'
+                  : 'text-slate-300 hover:bg-slate-700'
               }`}
             >
               {bodyTabLabel}
@@ -241,7 +241,7 @@ export default function ResponseViewer({
               className={`px-3 py-1 rounded-md text-xs font-medium transition-colors ${
                 activeTab === 'headers'
                   ? 'bg-brand-600 text-white'
-                  : 'text-gray-300 hover:bg-gray-700'
+                  : 'text-slate-300 hover:bg-slate-700'
               }`}
             >
               Headers {headerEntries.length > 0 ? `(${headerEntries.length})` : ''}
@@ -254,14 +254,14 @@ export default function ResponseViewer({
                 <button
                   type="button"
                   onClick={() => setExpandSignal(true)}
-                  className="px-2 py-1 rounded text-[11px] bg-gray-700 hover:bg-gray-600 text-gray-200 transition-colors"
+                  className="px-2 py-1 rounded text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 transition-colors"
                 >
                   باز کردن همه
                 </button>
                 <button
                   type="button"
                   onClick={() => setExpandSignal(false)}
-                  className="px-2 py-1 rounded text-[11px] bg-gray-700 hover:bg-gray-600 text-gray-200 transition-colors"
+                  className="px-2 py-1 rounded text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 transition-colors"
                 >
                   بستن همه
                 </button>
@@ -284,7 +284,7 @@ export default function ResponseViewer({
                 type="button"
                 disabled={!copyPayload}
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-gray-700 hover:bg-gray-600 text-gray-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -300,7 +300,7 @@ export default function ResponseViewer({
             isImage ? (
               <div className="flex flex-col items-center justify-center gap-3 py-2">
                 {imageBlobUrl ? (
-                  <div className="bg-gray-800 border border-gray-700 rounded-lg p-2 inline-flex">
+                  <div className="bg-slate-800 border border-slate-700 rounded-lg p-2 inline-flex">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={imageBlobUrl}
@@ -323,7 +323,7 @@ export default function ResponseViewer({
                     خود تصویر دریافتی تک‌رنگ است. برای مقایسه، «نمونهٔ مرکز تهران» را در روش Raster XYZ ارسال کنید.
                   </p>
                 )}
-                <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-gray-300">
+                <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-slate-300">
                   <span>حجم: {formatByteSize(responseData?.byteLength)}</span>
                   {imageDimensions && (
                     <span dir="ltr" className="font-mono">
@@ -334,7 +334,7 @@ export default function ResponseViewer({
               </div>
             ) : isBinary ? (
               <div className="space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-300 bg-gray-800/80 px-3 py-2 rounded-lg">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300 bg-slate-800/80 px-3 py-2 rounded-lg">
                   <span>
                     نوع داده: <strong className="text-sky-300">{responseKind === 'protobuf' ? 'Protobuf (PBF)' : 'باینری'}</strong>
                   </span>
@@ -343,26 +343,26 @@ export default function ResponseViewer({
                 {responseData.vectorPreview && <VectorTilePreview preview={responseData.vectorPreview} />}
                 {responseData?.hexPreview ? (
                   <details open={!responseData.vectorPreview} className="space-y-1.5">
-                    <summary className="cursor-pointer text-xs text-gray-400">
+                    <summary className="cursor-pointer text-xs text-slate-400">
                       {responseData.hexTruncated
                         ? 'پیش‌نمایش هگز (۲۵۶ بایت اول):'
                         : 'پیش‌نمایش هگز کامل:'}
                     </summary>
                     <pre
                       dir="ltr"
-                      className="text-xs font-mono text-amber-200 leading-relaxed whitespace-pre-wrap break-all bg-gray-950/60 p-3 rounded-lg border border-gray-800"
+                      className="text-xs font-mono text-amber-200 leading-relaxed whitespace-pre-wrap break-all bg-slate-950/60 p-3 rounded-lg border border-slate-800"
                     >
                       {responseData.hexPreview}
                     </pre>
                   </details>
                 ) : (
-                  <p className="text-xs text-gray-400">داده باینری خالی دریافت شد.</p>
+                  <p className="text-xs text-slate-400">داده باینری خالی دریافت شد.</p>
                 )}
               </div>
             ) : isText ? (
               <pre
                 dir="ltr"
-                className="text-xs font-mono text-gray-200 leading-relaxed whitespace-pre-wrap break-words"
+                className="text-xs font-mono text-slate-200 leading-relaxed whitespace-pre-wrap break-words"
               >
                 {responseData?.textBody || 'پاسخ متنی خالی دریافت شد.'}
               </pre>
@@ -375,7 +375,7 @@ export default function ResponseViewer({
                 </pre>
               )
             ) : (
-              <div className="h-[200px] flex flex-col items-center justify-center text-center text-gray-400 px-4">
+              <div className="h-[200px] flex flex-col items-center justify-center text-center text-slate-400 px-4">
                 <p className="text-xs leading-relaxed">
                   هنوز درخواستی ارسال نشده است. پس از ارسال درخواست، خروجی در این بخش نمایش داده می‌شود.
                 </p>
@@ -384,14 +384,14 @@ export default function ResponseViewer({
           ) : headerEntries.length > 0 ? (
             <div className="space-y-1.5 font-mono text-xs" dir="ltr">
               {headerEntries.map(([key, val]) => (
-                <div key={key} className="flex gap-2 border-b border-gray-800 pb-1">
+                <div key={key} className="flex gap-2 border-b border-slate-800 pb-1">
                   <span className="text-sky-300 shrink-0">{key}:</span>
-                  <span className="text-gray-300 break-all">{val}</span>
+                  <span className="text-slate-300 break-all">{val}</span>
                 </div>
               ))}
             </div>
           ) : (
-            <div className="h-[200px] flex flex-col items-center justify-center text-center text-gray-400 px-4">
+            <div className="h-[200px] flex flex-col items-center justify-center text-center text-slate-400 px-4">
               <p className="text-xs">
                 سربرگ‌های پاسخ (Response Headers) پس از اجرای درخواست در این بخش نمایش داده می‌شوند.
               </p>

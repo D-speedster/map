@@ -32,13 +32,13 @@ export default function JalaliMonthCalendar({
   const monthName = JALALI_MONTHS[month - 1] || '';
 
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-6 space-y-4">
+    <section className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-base sm:text-lg font-bold text-gray-900">
+          <h2 className="text-base sm:text-lg font-semibold text-slate-900">
             تقویم شمسی {monthName} {toPersianDigits(year)}
           </h2>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-slate-500 mt-0.5">
             برای مشاهده مشتریان منقضی‌شونده در یک روز خاص، روی همان روز کلیک کنید.
           </p>
         </div>
@@ -55,7 +55,7 @@ export default function JalaliMonthCalendar({
         {WEEKDAYS_FULL.map((dayName, idx) => (
           <div
             key={dayName}
-            className="py-2 rounded-lg bg-gray-50 text-xs font-semibold text-gray-600"
+            className="py-2 rounded-lg bg-slate-50 text-xs font-semibold text-slate-600"
           >
             <span className="hidden sm:inline">{dayName}</span>
             <span className="sm:hidden">{JALALI_WEEKDAYS_SHORT[idx]}</span>
@@ -68,7 +68,7 @@ export default function JalaliMonthCalendar({
         {Array.from({ length: firstWeekday }).map((_, idx) => (
           <div
             key={`empty-${idx}`}
-            className="min-h-[60px] sm:min-h-[82px] rounded-xl bg-gray-50/40 border border-dashed border-gray-100"
+            className="min-h-[60px] sm:min-h-[82px] rounded-xl bg-slate-50/40 border border-dashed border-slate-100"
           />
         ))}
 
@@ -83,22 +83,22 @@ export default function JalaliMonthCalendar({
               key={day}
               type="button"
               onClick={() => onSelectDay(isSelected ? null : day)}
-              className={`min-h-[60px] sm:min-h-[82px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col justify-between text-right transition-all ${
+              className={`min-h-[60px] sm:min-h-[82px] rounded-xl border p-1.5 sm:p-2.5 flex flex-col justify-between text-right transition-colors ${
                 isSelected
                   ? 'bg-brand-600 text-white border-brand-600 shadow-sm ring-2 ring-brand-600/25'
                   : count > 0
                   ? 'bg-amber-50/60 border-amber-200 hover:border-brand-600/50 hover:bg-amber-50'
-                  : 'bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50/70'
+                  : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
               }`}
             >
               <div className="flex items-center justify-between w-full">
                 <span
-                  className={`text-xs sm:text-sm font-bold ${
+                  className={`text-xs sm:text-sm font-semibold ${
                     isSelected
                       ? 'text-white'
                       : isToday
                       ? 'text-brand-700 underline decoration-2 underline-offset-4'
-                      : 'text-gray-800'
+                      : 'text-slate-800'
                   }`}
                 >
                   {toPersianDigits(day)}
@@ -106,7 +106,7 @@ export default function JalaliMonthCalendar({
 
                 {isToday && (
                   <span
-                    className={`hidden sm:inline-block text-[10px] px-1.5 py-0.5 rounded-full font-medium ${
+                    className={`hidden sm:inline-block text-xs px-1.5 py-0.5 rounded-full font-medium ${
                       isSelected ? 'bg-white/20 text-white' : 'bg-brand-600/10 text-brand-700'
                     }`}
                   >
@@ -118,7 +118,7 @@ export default function JalaliMonthCalendar({
               <div className="mt-1">
                 {count > 0 ? (
                   <span
-                    className={`inline-flex items-center justify-center px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-semibold ${
+                    className={`inline-flex items-center justify-center px-1.5 sm:px-2 py-0.5 rounded-full text-xs font-semibold ${
                       isSelected
                         ? 'bg-white/20 text-white'
                         : 'bg-amber-100 text-amber-800'
@@ -129,8 +129,8 @@ export default function JalaliMonthCalendar({
                   </span>
                 ) : (
                   <span
-                    className={`hidden sm:inline-block text-[10px] ${
-                      isSelected ? 'text-white/60' : 'text-gray-300'
+                    className={`hidden sm:inline-block text-xs ${
+                      isSelected ? 'text-white/60' : 'text-slate-300'
                     }`}
                   >
                     —

@@ -68,7 +68,7 @@ export default function GoogleTilesServiceForm({
     <form onSubmit={handleSubmit} className="space-y-4" noValidate>
       {/* Layer Selector */}
       <div className="space-y-2">
-        <label className="text-sm font-medium text-gray-700 block">
+        <label className="text-sm font-medium text-slate-700 block">
           انتخاب نوع لایه Google Tile
           <span className="text-red-500 mr-1">*</span>
         </label>
@@ -83,13 +83,13 @@ export default function GoogleTilesServiceForm({
                 className={`px-3 py-2.5 rounded-xl text-xs font-medium border text-right transition-colors ${
                   active
                     ? 'bg-brand-600 text-white border-brand-600'
-                    : 'bg-white text-gray-700 border-gray-300 hover:border-brand-600/50'
+                    : 'bg-white text-slate-700 border-slate-300 hover:border-brand-600/50'
                 }`}
               >
                 <div className="font-semibold">{layer.faLabel}</div>
                 <div
-                  className={`text-[10px] mt-0.5 font-mono truncate ${
-                    active ? 'text-white/80' : 'text-gray-500'
+                  className={`text-xs mt-0.5 font-mono truncate ${
+                    active ? 'text-white/80' : 'text-slate-500'
                   }`}
                   dir="ltr"
                 >
@@ -105,7 +105,7 @@ export default function GoogleTilesServiceForm({
       {/* Z / X / Y Inputs */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="gtile-z" className="text-sm font-medium text-gray-700">
+          <label htmlFor="gtile-z" className="text-sm font-medium text-slate-700">
             Zoom (<span className="font-mono text-xs" dir="ltr">z</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -123,14 +123,14 @@ export default function GoogleTilesServiceForm({
             }}
             placeholder="0 - 20"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.z ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.z ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
-          {errors.z && <p className="text-[11px] text-red-600">{errors.z}</p>}
+          {errors.z && <p className="text-xs text-red-600">{errors.z}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="gtile-x" className="text-sm font-medium text-gray-700">
+          <label htmlFor="gtile-x" className="text-sm font-medium text-slate-700">
             X (<span className="font-mono text-xs" dir="ltr">x</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -146,14 +146,14 @@ export default function GoogleTilesServiceForm({
             }}
             placeholder="2632"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.x ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.x ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
-          {errors.x && <p className="text-[11px] text-red-600">{errors.x}</p>}
+          {errors.x && <p className="text-xs text-red-600">{errors.x}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <label htmlFor="gtile-y" className="text-sm font-medium text-gray-700">
+          <label htmlFor="gtile-y" className="text-sm font-medium text-slate-700">
             Y (<span className="font-mono text-xs" dir="ltr">y</span>)
             <span className="text-red-500 mr-1">*</span>
           </label>
@@ -169,26 +169,26 @@ export default function GoogleTilesServiceForm({
             }}
             placeholder="1613"
             className={`w-full px-3 py-2 rounded-lg border text-sm font-mono focus:outline-none focus:ring-2 focus:ring-plum-400 ${
-              errors.y ? 'border-red-400 bg-red-50' : 'border-gray-300 bg-white'
+              errors.y ? 'border-red-400 bg-red-50' : 'border-slate-300 bg-white'
             }`}
           />
-          {errors.y && <p className="text-[11px] text-red-600">{errors.y}</p>}
+          {errors.y && <p className="text-xs text-red-600">{errors.y}</p>}
         </div>
       </div>
 
       {maxCoordHint !== null && (
-        <p className="text-[11px] text-gray-500" dir="ltr">
+        <p className="text-xs text-slate-500" dir="ltr">
           Allowed range for z={z.trim()}: 0 &lt;= x, y &lt; {maxCoordHint}
         </p>
       )}
 
       {/* Live Endpoint Preview */}
-      <div className="rounded-xl border border-gray-200 bg-gray-50 p-3 space-y-1">
-        <span className="text-[11px] font-medium text-gray-500 block">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+        <span className="text-xs font-medium text-slate-500 block">
           پیش‌نمایش Endpoint نهایی:
         </span>
         <div
-          className="text-xs font-mono text-gray-800 break-all bg-white border border-gray-200 rounded-lg px-2.5 py-1.5"
+          className="text-xs font-mono text-slate-800 break-all bg-white border border-slate-200 rounded-lg px-2.5 py-1.5"
           dir="ltr"
         >
           {endpointPreview}

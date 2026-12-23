@@ -1,5 +1,6 @@
 'use client';
 
+import Icon from '@/components/ui/Icon';
 import { useEffect, useId, useMemo, useState } from 'react';
 import JalaliDateInput from '@/components/sales/JalaliDateInput';
 import { formatJalaliDate } from '@/lib/sales-utils';
@@ -19,7 +20,7 @@ function Card({ title, children, action, className = '' }) {
   return (
     <section aria-labelledby={id} className={`rounded-2xl border border-line bg-white p-4 sm:p-5 ${className}`}>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h3 id={id} className="text-sm font-bold text-slate-800">
+        <h3 id={id} className="text-sm font-semibold text-slate-800">
           {title}
         </h3>
         {action}
@@ -56,7 +57,7 @@ function TodayUsage({ project, onReset }) {
               setBusy(false);
             }
           }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1 text-xs text-slate-700 hover:border-brand-400 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:border-brand-400 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
@@ -65,7 +66,7 @@ function TodayUsage({ project, onReset }) {
         </button>
       }
     >
-      <p className="text-3xl font-black text-slate-900">
+      <p className="text-3xl font-semibold text-slate-900">
         {fa(used)}
         <span className="mr-2 text-sm font-normal text-slate-600">از {fa(quota)} درخواست</span>
       </p>
@@ -83,20 +84,21 @@ function TodayUsage({ project, onReset }) {
       <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
         <div>
           <dt className="text-slate-600">مصرف روزانه</dt>
-          <dd className="mt-1 text-base font-bold text-slate-900">{pct(ratio * 100)}</dd>
+          <dd className="mt-1 text-base font-semibold text-slate-900">{pct(ratio * 100)}</dd>
         </div>
         <div>
           <dt className="text-slate-600">باقی‌مانده‌ی امروز</dt>
-          <dd className="mt-1 text-base font-bold text-slate-900">{fa(Math.max(quota - used, 0))}</dd>
+          <dd className="mt-1 text-base font-semibold text-slate-900">{fa(Math.max(quota - used, 0))}</dd>
         </div>
       </dl>
       {justReset && !used && (
         // اعلام برای صفحه‌خوان از پیام بالای صفحه انجام می‌شود؛ این فقط نشانه‌ی دیداری کنار کارت است
-        <p className="mt-3 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-800">✓ شمارنده‌ی امروز ریست شد.</p>
+        <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-800"><Icon name="check" />شمارنده‌ی امروز ریست شد.</p>
       )}
       {ratio >= 0.9 && (
-        <p className="mt-3 rounded-lg bg-orange-50 p-2 text-xs text-orange-800">
-          ⚠ مصرف امروز نزدیک سقف پلن است؛ ارتقاء طرح یا ریست محدودیت روزانه را در نظر بگیرید.
+        <p className="mt-3 flex gap-1.5 rounded-lg bg-orange-50 p-2 text-xs text-orange-800">
+          <Icon name="warning" />
+          مصرف امروز نزدیک سقف پلن است؛ ارتقاء طرح یا ریست محدودیت روزانه را در نظر بگیرید.
         </p>
       )}
     </Card>
@@ -122,7 +124,7 @@ function DailyChart({ series, quota }) {
   return (
     <>
       <div className="mb-2 flex justify-end">
-        <button type="button" className="text-xs text-brand-700 hover:underline" aria-pressed={table} onClick={() => setTable(!table)}>
+        <button type="button" className="py-1.5 text-xs text-brand-700 hover:underline" aria-pressed={table} onClick={() => setTable(!table)}>
           {table ? 'نمایش نمودار' : 'نمایش جدول'}
         </button>
       </div>
@@ -150,7 +152,7 @@ function DailyChart({ series, quota }) {
         </div>
       ) : (
         <div className="flex gap-2" dir="ltr">
-          <div className="flex h-52 flex-col justify-between pb-6 text-[10px] text-slate-500" aria-hidden="true">
+          <div className="flex h-52 flex-col justify-between pb-6 text-xs text-slate-500" aria-hidden="true">
             {ticks.map((t) => (
               <span key={t} className="-translate-y-1/2 leading-none">
                 {fa(t)}
@@ -163,7 +165,7 @@ function DailyChart({ series, quota }) {
                 <div key={t} aria-hidden="true" className="absolute inset-x-0 border-t border-dashed border-slate-100" style={{ top: `${t}%` }} />
               ))}
               <div aria-hidden="true" className="absolute inset-x-0 z-10 border-t border-dashed border-orange-400" style={{ top: `${quotaTop}%` }}>
-                <span className="absolute -top-4 right-0 bg-white px-1 text-[10px] text-orange-700" dir="rtl">
+                <span className="absolute -top-4 right-0 bg-white px-1 text-xs text-orange-700" dir="rtl">
                   سقف پلن
                 </span>
               </div>
@@ -187,7 +189,7 @@ function DailyChart({ series, quota }) {
               </div>
               {hover !== null && (
                 <div
-                  className="pointer-events-none absolute z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-[11px] text-white shadow"
+                  className="pointer-events-none absolute z-20 -translate-x-1/2 whitespace-nowrap rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs text-white shadow"
                   style={{ left: `${((hover + 0.5) / series.length) * 100}%`, top: 0 }}
                   dir="rtl"
                 >
@@ -196,7 +198,7 @@ function DailyChart({ series, quota }) {
                 </div>
               )}
             </div>
-            <div className="relative mt-1 h-5 text-[10px] text-slate-500" aria-hidden="true">
+            <div className="relative mt-1 h-5 text-xs text-slate-500" aria-hidden="true">
               {series.map((r, i) =>
                 i % labelEvery === 0 || i === series.length - 1 ? (
                   <span key={r.date} className="absolute -translate-x-1/2 whitespace-nowrap" style={{ left: `${((i + 0.5) / series.length) * 100}%` }}>
@@ -211,15 +213,15 @@ function DailyChart({ series, quota }) {
       <dl className="mt-4 grid grid-cols-3 gap-3 border-t border-slate-100 pt-3 text-xs">
         <div>
           <dt className="text-slate-600">جمع بازه</dt>
-          <dd className="mt-1 font-bold text-slate-900">{fa(series.reduce((s, r) => s + r.value, 0))}</dd>
+          <dd className="mt-1 font-semibold text-slate-900">{fa(series.reduce((s, r) => s + r.value, 0))}</dd>
         </div>
         <div>
           <dt className="text-slate-600">میانگین روزانه</dt>
-          <dd className="mt-1 font-bold text-slate-900">{fa(avg)}</dd>
+          <dd className="mt-1 font-semibold text-slate-900">{fa(avg)}</dd>
         </div>
         <div>
           <dt className="text-slate-600">پرمصرف‌ترین روز</dt>
-          <dd className="mt-1 font-bold text-slate-900">
+          <dd className="mt-1 font-semibold text-slate-900">
             {fa(peak.value)} <span className="font-normal text-slate-600">· {formatJalaliDate(peak.date)}</span>
           </dd>
         </div>
@@ -278,7 +280,7 @@ export default function UsageReports({ project, today, onNotice }) {
   return (
     <section aria-labelledby="reports-title" className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="reports-title" className="text-base font-bold text-slate-900">
+        <h2 id="reports-title" className="text-base font-semibold text-slate-900">
           گزارش‌ها
         </h2>
         <div className="flex flex-wrap items-end gap-3">

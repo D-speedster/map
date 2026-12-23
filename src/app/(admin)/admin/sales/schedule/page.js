@@ -90,27 +90,20 @@ export default function SalesSchedulePage() {
     <AdminLayout title="زمان‌بندی اشتراک‌ها">
       <div className="space-y-6">
         {/* Month / Year Selector */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 sm:p-5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div>
-              <h1 className="text-lg font-bold text-gray-900">
-                زمان‌بندی و پیگیری انقضای اشتراک‌ها
-              </h1>
-              <p className="text-xs text-gray-500 mt-0.5">
-                انتخاب ماه و سال شمسی برای مشاهده اشتراک‌های فعال منقضی‌شونده و برنامه‌ریزی تمدید
-              </p>
-            </div>
+            <p className="text-sm text-slate-600">اشتراک‌های فعالی که در این ماه تمام می‌شوند</p>
 
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex items-center gap-2">
-                <label htmlFor="schedule-month" className="text-xs font-medium text-gray-600">
+                <label htmlFor="schedule-month" className="text-xs font-medium text-slate-600">
                   ماه:
                 </label>
                 <select
                   id="schedule-month"
                   value={month}
                   onChange={(e) => handleMonthChange(Number(e.target.value))}
-                  className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
+                  className="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
                 >
                   {JALALI_MONTHS.map((mName, idx) => (
                     <option key={mName} value={idx + 1}>
@@ -121,14 +114,14 @@ export default function SalesSchedulePage() {
               </div>
 
               <div className="flex items-center gap-2">
-                <label htmlFor="schedule-year" className="text-xs font-medium text-gray-600">
+                <label htmlFor="schedule-year" className="text-xs font-medium text-slate-600">
                   سال:
                 </label>
                 <select
                   id="schedule-year"
                   value={year}
                   onChange={(e) => handleYearChange(Number(e.target.value))}
-                  className="px-3 py-2 rounded-lg border border-gray-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
+                  className="px-3 py-2 rounded-lg border border-slate-300 text-sm font-medium bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
                 >
                   {yearOptions.map((y) => (
                     <option key={y} value={y}>

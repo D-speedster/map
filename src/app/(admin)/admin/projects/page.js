@@ -37,7 +37,7 @@ function Usage({ project }) {
 
 function ProjectName({ project }) {
   return <Link href={'/admin/projects/' + project.code} className="text-right group flex items-center gap-2">
-    <span className="w-9 h-9 rounded-xl grid place-items-center bg-brand-50 text-brand-700 font-bold print:hidden">{project.name[0]}</span>
+    <span className="w-9 h-9 rounded-xl grid place-items-center bg-brand-50 text-brand-700 font-semibold print:hidden">{project.name[0]}</span>
     <span>
       <strong className="block text-brand-700 max-w-36 truncate group-hover:underline" title={project.name}>{project.name}</strong>
       <bdi className="block text-xs text-slate-500 mt-1">#{project.code}</bdi>
@@ -96,9 +96,9 @@ export default function ProjectsPage() {
   return <AdminLayout title="پروژه‌ها و توکن‌ها">
     <div className="projects-page space-y-5">
       <div className="flex flex-wrap gap-3 justify-between items-center">
-        <p className="text-xs leading-6 text-slate-500"><span className="inline-block font-semibold text-brand-700 bg-brand-50 rounded-md px-2 py-1 ml-2">نسخه نمایشی</span>
+        <p className="text-xs leading-6 text-slate-600"><span className="inline-block font-semibold text-brand-700 bg-brand-50 rounded-md px-2 py-1 ml-2">نسخه نمایشی</span>
           پروژه‌ها و توکن‌ها آزمایشی‌اند و تا بستن این تب مرورگر می‌مانند. بک‌اند بعداً از سمت Map.ir وصل می‌شود.
-          <button type="button" className="text-brand-700 hover:underline mr-2" onClick={() => {
+          <button type="button" className="py-2 text-brand-700 hover:underline mr-2" onClick={() => {
             if (window.confirm('همه‌ی تغییرهای آزمایشی پاک و داده‌ی نمونه دوباره بارگذاری شود؟')) resetDemo();
           }}>بازنشانی داده‌ی نمونه</button>
         </p>

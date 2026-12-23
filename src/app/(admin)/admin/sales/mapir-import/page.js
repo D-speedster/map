@@ -20,15 +20,15 @@ const FILE_GUIDE = [
 
 function StatCard({ title, items }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-      <h3 className="text-sm font-bold text-gray-800 mb-3">{title}</h3>
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+      <h3 className="text-sm font-semibold text-slate-800 mb-3">{title}</h3>
       <dl className="space-y-1.5 text-sm">
         {items
           .filter((it) => !it.hideZero || it.value)
           .map((it) => (
             <div key={it.label} className="flex items-center justify-between">
-              <dt className="text-gray-500">{it.label}</dt>
-              <dd className={`font-semibold ${it.className || 'text-gray-900'}`}>{fa(it.value)}</dd>
+              <dt className="text-slate-500">{it.label}</dt>
+              <dd className={`font-semibold ${it.className || 'text-slate-900'}`}>{fa(it.value)}</dd>
             </div>
           ))}
       </dl>
@@ -39,27 +39,27 @@ function StatCard({ title, items }) {
 function IssueTable({ title, rows, total, variant }) {
   if (!total) return null;
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
       <div className="flex items-center gap-2 mb-3">
-        <h3 className="text-sm font-bold text-gray-800">{title}</h3>
+        <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
         <Badge variant={variant}>{fa(total)}</Badge>
-        {total > rows.length && <span className="text-xs text-gray-500">({fa(rows.length)} مورد اول نمایش داده شده)</span>}
+        {total > rows.length && <span className="text-xs text-slate-500">({fa(rows.length)} مورد اول نمایش داده شده)</span>}
       </div>
       <div className="max-h-72 overflow-y-auto">
         <table className="w-full text-xs">
-          <thead className="text-gray-500 sticky top-0 bg-white">
+          <thead className="text-slate-500 sticky top-0 bg-white">
             <tr>
               <th className="text-right py-1.5 pl-3 font-medium">فایل</th>
               <th className="text-right py-1.5 pl-3 font-medium">ردیف</th>
               <th className="text-right py-1.5 font-medium">توضیح</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-50">
+          <tbody className="divide-y divide-slate-50">
             {rows.map((r, i) => (
               <tr key={i}>
-                <td className="py-1.5 pl-3 text-gray-600 whitespace-nowrap" dir="ltr">{r.file}</td>
-                <td className="py-1.5 pl-3 text-gray-600">{r.row ? fa(r.row) : '—'}</td>
-                <td className="py-1.5 text-gray-800">{r.message}</td>
+                <td className="py-1.5 pl-3 text-slate-600 whitespace-nowrap" dir="ltr">{r.file}</td>
+                <td className="py-1.5 pl-3 text-slate-600">{r.row ? fa(r.row) : '—'}</td>
+                <td className="py-1.5 text-slate-800">{r.message}</td>
               </tr>
             ))}
           </tbody>
@@ -138,28 +138,31 @@ export default function MapirImportPage() {
   const checks = result?.checks;
   const applied = result?.mode === 'apply';
 
+  // بعد از پیش‌نمایش، ثبت قدم اصلی است
+  const canApply = !!result?.hasChanges && result.mode === 'preview';
+
   return (
     <AdminLayout title="ورود از Map.ir">
       <div className="space-y-6">
         {/* راهنما */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
-              <h1 className="text-lg font-bold text-gray-900">ورود و همگام‌سازی مشتریان حقوقی از Map.ir</h1>
-              <p className="text-xs text-gray-500 mt-1">
+              <h2 className="text-base font-semibold text-slate-900">همگام‌سازی مشتریان حقوقی</h2>
+              <p className="text-xs text-slate-500 mt-1">
                 هر بار خروجی کامل بگیرید و همین‌جا وارد کنید. رکوردها بر اساس شناسه‌ی Map.ir به‌روز می‌شوند، تکراری
                 ساخته نمی‌شود و چیزی حذف نمی‌شود. فقط plans.csv پلن می‌سازد. پلن‌های قبلی Map.ir خارج از فایل کامل غیرفعال می‌شوند و سابقهٔ اشتراک‌ها باقی می‌ماند.
               </p>
             </div>
             <Link href="/admin/sales" className="text-sm text-brand-700 hover:underline whitespace-nowrap">
-              بازگشت به مدیریت کاربران
+              بازگشت به مشتریان
             </Link>
           </div>
 
           <p className="text-xs leading-6 text-brand-700">برای محاسبهٔ تمدیدها، فایل اشتراک‌های آینده را هم انتخاب کنید. دوره‌های پیوستهٔ همان پلن به اعتبار اشتراک فعال اضافه می‌شوند.</p>
           <details>
           <summary className="cursor-pointer text-sm text-brand-700 mb-2">راهنمای استخراج و نام فایل‌ها</summary>
-          <ol className="list-decimal pr-5 space-y-1 text-sm text-gray-700">
+          <ol className="list-decimal pr-5 space-y-1 text-sm text-slate-700">
             <li>در pgAdmin، Query Tool را باز کنید و هر فایل SQL بسته‌ی استخراج را اجرا کنید.</li>
             <li>
               نتیجه را با <span className="font-medium">Save results to file</span> به‌صورت CSV، با Encoding{' '}
@@ -171,8 +174,8 @@ export default function MapirImportPage() {
 
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
             {FILE_GUIDE.map((g) => (
-              <div key={g.file} className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-2 text-xs">
-                <span dir="ltr" className="text-gray-700">
+              <div key={g.file} className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs">
+                <span dir="ltr" className="text-slate-700">
                   {g.file} → {g.out}
                 </span>
                 <Badge variant={g.required ? 'primary' : 'default'}>{g.required ? 'الزامی' : 'اختیاری'}</Badge>
@@ -186,9 +189,9 @@ export default function MapirImportPage() {
         </div>
 
         {/* انتخاب فایل و تنظیمات */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 space-y-4">
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-4">
           <div>
-            <label htmlFor="mapir-csv" className="block text-sm font-medium text-gray-700 mb-2">فایل‌های CSV</label>
+            <label htmlFor="mapir-csv" className="block text-sm font-medium text-slate-700 mb-2">فایل‌های CSV</label>
             <FilePicker
               id="mapir-csv"
               large
@@ -204,7 +207,7 @@ export default function MapirImportPage() {
               }}
             />
             {files.length > 0 && (
-              <p className="mt-2 text-xs text-gray-500">
+              <p className="mt-2 text-xs text-slate-500">
                 {fa(files.length)} فایل انتخاب شد: <span dir="ltr">{files.map((f) => f.name).join(', ')}</span>
               </p>
             )}
@@ -212,25 +215,25 @@ export default function MapirImportPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">منطقه‌ی زمانی تاریخ‌ها</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1">منطقه‌ی زمانی تاریخ‌ها</label>
               <select
                 disabled={!!loading} value={timezone}
                 onChange={(e) => {
                   setTimezone(e.target.value);
                   resetResult();
                 }}
-                className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
+                className="w-full px-3 py-2 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-plum-400"
               >
                 <option value="tehran">به وقت تهران</option>
                 <option value="utc">UTC</option>
               </select>
-              <p className="text-xs text-gray-500 mt-1">
+              <p className="text-xs text-slate-500 mt-1">
                 فقط برای تاریخ‌هایی به کار می‌رود که در CSV بدون offset (مثل <span dir="ltr">+03:30</span>) آمده‌اند.
               </p>
             </div>
 
             <div>
-              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+              <label className="flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   disabled={!!loading}
@@ -243,7 +246,7 @@ export default function MapirImportPage() {
                 />
                 <span>
                   فقط پلن‌هایی ساخته شوند که اشتراک دارند
-                  <span className="block text-xs text-gray-500 mt-0.5">
+                  <span className="block text-xs text-slate-500 mt-0.5">
                     پلن‌هایی از plans.csv که هیچ اشتراکی در فایل اشتراک‌ها ندارند وارد CRM نمی‌شوند.
                   </span>
                 </span>
@@ -251,7 +254,7 @@ export default function MapirImportPage() {
             </div>
 
             <div>
-              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+              <label className="flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   disabled={!!loading}
@@ -264,7 +267,7 @@ export default function MapirImportPage() {
                 />
                 <span>
                   پلن‌های Map.ir که در plans.csv نیستند غیرفعال شوند
-                  <span className="block text-xs text-gray-500 mt-0.5">
+                  <span className="block text-xs text-slate-500 mt-0.5">
                     فقط وقتی روشن کنید که plans.csv فهرست کامل پلن‌های فعلی است. پلن‌های دستی و مقصدهای ادغام دست نمی‌خورند.
                   </span>
                 </span>
@@ -272,7 +275,7 @@ export default function MapirImportPage() {
             </div>
 
             <div>
-              <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+              <label className="flex items-start gap-2 text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   disabled={!!loading}
@@ -285,7 +288,7 @@ export default function MapirImportPage() {
                 />
                 <span>
                   اشتراک‌های قدیمیِ مشتریانی که از روی کد پروژه به Map.ir وصل می‌شوند «جایگزین‌شده» شوند
-                  <span className="block text-xs text-gray-500 mt-0.5">
+                  <span className="block text-xs text-slate-500 mt-0.5">
                     حذف نمی‌شوند و در تاریخچه می‌مانند؛ فقط از فهرست اشتراک‌های فعال خارج می‌شوند تا با اشتراک‌های
                     Map.ir تکراری نشوند.
                   </span>
@@ -295,14 +298,14 @@ export default function MapirImportPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-1">
-            <Button onClick={() => send('preview')} loading={loading === 'preview'} disabled={!files.length || !!loading}>
+            <Button variant={canApply ? 'secondary' : 'primary'} onClick={() => send('preview')} loading={loading === 'preview'} disabled={!files.length || !!loading}>
               بررسی و پیش‌نمایش
             </Button>
             <Button
-              variant="success"
+              variant={canApply ? 'primary' : 'secondary'}
               onClick={handleApply}
               loading={loading === 'apply'}
-              disabled={!result?.hasChanges || result.mode !== 'preview' || !!loading}
+              disabled={!canApply || !!loading}
             >
               ثبت در CRM
             </Button>
@@ -411,15 +414,15 @@ export default function MapirImportPage() {
             </div>
 
             {checks?.validation && (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                <h3 className="text-sm font-bold text-gray-800 mb-1">مقایسه با validation.csv</h3>
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                <h3 className="text-sm font-semibold text-slate-800 mb-1">مقایسه با validation.csv</h3>
                 <p className="text-xs text-slate-500 mb-2">اگر فایل کنترل همهٔ پلن‌های قدیمی را می‌شمارد، از نسخهٔ هماهنگ scripts/06_validation.sql استفاده کنید. تعداد قابل ورود از plans.csv تعیین می‌شود.</p>
-                <p className="text-xs text-gray-500 mb-3">
+                <p className="text-xs text-slate-500 mb-3">
                   زمان استخراج: <span dir="ltr">{checks.validation.extractionTime || '—'}</span> | منطقه‌ی زمانی نشست
                   دیتابیس: <span dir="ltr">{checks.validation.dbTimezone || '—'}</span>
                 </p>
                 <table className="w-full text-sm">
-                  <thead className="text-xs text-gray-500">
+                  <thead className="text-xs text-slate-500">
                     <tr>
                       <th className="text-right py-1 font-medium">مورد</th>
                       <th className="text-right py-1 font-medium">طبق کنترل</th>
@@ -427,7 +430,7 @@ export default function MapirImportPage() {
                       <th />
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-50">
+                  <tbody className="divide-y divide-slate-50">
                     {checks.validation.rows.map((r) => (
                       <tr key={r.label}>
                         <td className="py-1.5">{r.label}</td>
@@ -456,27 +459,27 @@ export default function MapirImportPage() {
             )}
 
             {checks?.currentPlans && (
-              <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
+              <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
                 <div className="flex items-center gap-2 mb-1">
-                  <h3 className="text-sm font-bold text-gray-800">مقایسه با پلن فعلی در Map.ir</h3>
+                  <h3 className="text-sm font-semibold text-slate-800">مقایسه با پلن فعلی در Map.ir</h3>
                   <Badge variant={checks.currentPlans.mismatchCount ? 'warning' : 'success'}>
                     {checks.currentPlans.mismatchCount
                       ? `${fa(checks.currentPlans.mismatchCount)} اختلاف`
                       : 'بدون اختلاف'}
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-500 mb-3">
+                <p className="text-xs text-slate-500 mb-3">
                   فقط گزارش است و چیزی را اصلاح نمی‌کند. {fa(checks.currentPlans.checked)} مشتری بررسی شد.
                 </p>
                 {checks.currentPlans.samples.length > 0 && (
                   <div className="max-h-60 overflow-y-auto">
                     <table className="w-full text-xs">
-                      <tbody className="divide-y divide-gray-50">
+                      <tbody className="divide-y divide-slate-50">
                         {checks.currentPlans.samples.map((m) => (
                           <tr key={m.customerSourceId}>
-                            <td className="py-1.5 pl-3 whitespace-nowrap text-gray-500">{fa(Number(m.customerSourceId))}</td>
+                            <td className="py-1.5 pl-3 whitespace-nowrap text-slate-500">{fa(Number(m.customerSourceId))}</td>
                             <td className="py-1.5 pl-3">{m.name}</td>
-                            <td className="py-1.5 text-gray-700">{m.reason}</td>
+                            <td className="py-1.5 text-slate-700">{m.reason}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -489,32 +492,32 @@ export default function MapirImportPage() {
             {(checks?.unmatchedLegacy?.count > 0 || checks?.missingFromExport?.count > 0) && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {checks.unmatchedLegacy.count > 0 && (
-                  <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                    <h3 className="text-sm font-bold text-gray-800 mb-1">
+                  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                    <h3 className="text-sm font-semibold text-slate-800 mb-1">
                       مشتریان CRM که به Map.ir وصل نشدند ({fa(checks.unmatchedLegacy.count)})
                     </h3>
-                    <p className="text-xs text-gray-500 mb-2">
+                    <p className="text-xs text-slate-500 mb-2">
                       این‌ها شناسه‌ی Map.ir ندارند و کد پروژه‌شان در خروجی پیدا نشد. دست نمی‌خورند.
                     </p>
-                    <ul className="text-xs text-gray-700 space-y-1 max-h-48 overflow-y-auto">
+                    <ul className="text-xs text-slate-700 space-y-1 max-h-48 overflow-y-auto">
                       {checks.unmatchedLegacy.samples.map((c) => (
                         <li key={c.id}>
                           <Link href={`/admin/sales/${c.id}`} className="hover:underline">
                             {c.name}
                           </Link>
-                          {c.projectCode ? <span className="text-gray-500"> — کد {fa(c.projectCode)}</span> : null}
+                          {c.projectCode ? <span className="text-slate-500"> — کد {fa(c.projectCode)}</span> : null}
                         </li>
                       ))}
                     </ul>
                   </div>
                 )}
                 {checks.missingFromExport.count > 0 && (
-                  <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
-                    <h3 className="text-sm font-bold text-gray-800 mb-1">
+                  <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                    <h3 className="text-sm font-semibold text-slate-800 mb-1">
                       در CRM هست ولی در خروجی نیامده ({fa(checks.missingFromExport.count)})
                     </h3>
-                    <p className="text-xs text-gray-500 mb-2">حذف نمی‌شوند؛ اگر لازم است دستی بایگانی کنید.</p>
-                    <ul className="text-xs text-gray-700 space-y-1 max-h-48 overflow-y-auto">
+                    <p className="text-xs text-slate-500 mb-2">حذف نمی‌شوند؛ اگر لازم است دستی بایگانی کنید.</p>
+                    <ul className="text-xs text-slate-700 space-y-1 max-h-48 overflow-y-auto">
                       {checks.missingFromExport.samples.map((c) => (
                         <li key={c.id}>
                           <Link href={`/admin/sales/${c.id}`} className="hover:underline">
