@@ -3,11 +3,15 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { api, fa, fieldClass, focusRing } from './shared';
 
+const searchSupport = async (q, signal) =>
+  (await api(`/api/support/customers?q=${encodeURIComponent(q)}`, { signal })).data.customers;
+
 /**
  * انتخاب مشتری CRM با جست‌وجو (combobox قابل دسترس با صفحه‌کلید).
  * value: { id, name, projectCode } | null
+ * search: (متن، signal) → فهرست مشتری‌ها؛ پیش‌فرض، جست‌وجوی بخش پشتیبانی است.
  */
-export default function CustomerPicker({ value, onChange, label = 'مشتری', autoFocus = false, disabled = false }) {
+export default function CustomerPicker({ value, onChange, label = 'مشتری', autoFocus = false, disabled = false, search = searchSupport }) {
   const id = useId();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
@@ -25,9 +29,9 @@ export default function CustomerPicker({ value, onChange, label = 'مشتری', 
     const timer = setTimeout(async () => {
       setLoading(true);
       try {
-        const json = await api(`/api/support/customers?q=${encodeURIComponent(query.trim())}`, { signal: controller.signal });
-        setResults(json.data.customers);
-        setActive(json.data.customers.length ? 0 : -1);
+        const customers = await search(query.trim(), controller.signal);
+        setResults(customers);
+        setActive(customers.length ? 0 : -1);
         setOpen(true);
       } catch (err) {
         if (err.name !== 'AbortError') setResults([]);
@@ -39,7 +43,7 @@ export default function CustomerPicker({ value, onChange, label = 'مشتری', 
       clearTimeout(timer);
       controller.abort();
     };
-  }, [query]);
+  }, [query, search]);
 
   const choose = (customer) => {
     onChange(customer);

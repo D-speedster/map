@@ -112,6 +112,7 @@ model Customer {
   notes         CustomerNote[]
   activities    CustomerActivity[]
   tickets       Ticket[]
+  discountCodes DiscountCode[]
 
   @@index([name])
   @@index([projectCode])
@@ -294,4 +295,23 @@ model TaxInvoice {
   updatedAt       DateTime        @updatedAt
 
   @@index([batchId, section, position])
+}
+
+/// کد تخفیف. مبلغ‌ها تومان‌اند. audience: personal | campaign   type: percent | fixed
+/// maxDiscount سقف تخفیف درصدی است. کد personal بدون customerId (مشتری حذف‌شده) برای هیچ‌کس معتبر نیست.
+model DiscountCode {
+  id          String    @id @default(uuid())
+  code        String    @unique
+  audience    String
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  type        String
+  amount      Decimal   @db.Decimal(18, 0)
+  maxDiscount Decimal?  @db.Decimal(18, 0)
+  expiry      DateTime? @db.Date
+  active      Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([customerId])
 }
