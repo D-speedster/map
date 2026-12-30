@@ -3,6 +3,7 @@ import { normalizeDigits } from '@/lib/sales-utils';
 export const plans = { 'پایه': 10000, 'حرفه‌ای': 50000, 'سازمانی': 200000 };
 export const invoices = ['تأیید شده', 'در انتظار تأیید', 'رد شده'];
 export const states = {
+  missing: ['بدون اشتراک فعال', 'default'], future: ['شروع نشده', 'info'], unknown: ['بدون تاریخ پایان', 'default'],
   active: ['فعال', 'success'], soon: ['نزدیک انقضا', 'warning'],
   expired: ['منقضی', 'danger'], paused: ['متوقف', 'default'], revoked: ['لغوشده', 'danger'],
 };
@@ -14,7 +15,10 @@ export function dayOffset(today, days) {
 }
 
 export function projectState(project, today) {
-  if (!project.enabled) return 'paused';
+  if (project.hasSubscription === false) return 'missing';
+  if (project.start > today) return 'future';
+  if (!project.expiry) return 'unknown';
+  if (project.enabled === false) return 'paused';
   if (project.expiry < today) return 'expired';
   return project.expiry < dayOffset(today, 7) ? 'soon' : 'active';
 }
@@ -61,13 +65,12 @@ function matchesStatus(status, state) {
   return !status || (status === 'usable' ? usable(state) : status === state);
 }
 
-export function filterTokens(projects, filters, today) {
+export function filterTokens(project, filters, today) {
   const query = normalizeDigits(filters.search.trim()).toLowerCase();
-  const matches = filterProjects(projects, { ...filters, status: '', search: '' }, today);
-  const rows = matches.flatMap(project => project.tokens.map(token => ({
-    project, token, state: tokenState(project, token, today), expiry: tokenExpiry(project, token),
-  }))).filter(({ project, token, state }) => matchesStatus(filters.status, state) &&
-    [project.name, project.code, token.name, ...token.services]
+  const rows = project.tokens.map(token => ({
+    token, state: tokenState(project, token, today), expiry: tokenExpiry(project, token),
+  })).filter(({ token, state }) => matchesStatus(filters.status, state) &&
+    [token.name, ...token.services]
       .some(value => normalizeDigits(String(value)).toLowerCase().includes(query)));
   if (filters.sort === 'expiry') rows.sort((a, b) => a.expiry.localeCompare(b.expiry));
   return rows;
@@ -78,12 +81,13 @@ export function filterProjects(projects, filters, today) {
   return projects.filter(p => {
     const state = projectState(p, today);
     if (!matchesStatus(filters.status, state)) return false;
-    if (filters.plan && p.plan !== filters.plan) return false;
+    if (filters.accountType && filters.accountType !== (p.accountType ? '=' + p.accountType : 'unknown')) return false;
+    if (filters.plan === '__missing__' ? p.plan != null : filters.plan && p.plan !== filters.plan) return false;
     if (filters.invoice && p.invoice !== filters.invoice) return false;
-    return [p.code, p.name, p.owner, p.email, p.mobile, ...p.tokens.map(t => t.name)]
+    return [p.code, p.name, p.owner, p.email, p.mobile, ...(p.tokens || []).map(t => t.name)].filter(value => value != null)
       .some(value => normalizeDigits(String(value)).toLowerCase().includes(query));
   }).sort((a, b) => {
-    if (filters.sort === 'expiry') return a.expiry.localeCompare(b.expiry);
+    if (filters.sort === 'expiry') return (a.expiry || '9999-12-31').localeCompare(b.expiry || '9999-12-31');
     if (filters.sort === 'usage') return b.used / plans[b.plan] - a.used / plans[a.plan];
     if (filters.sort === 'name') return a.name.localeCompare(b.name, 'fa');
     return b.code - a.code;

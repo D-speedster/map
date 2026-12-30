@@ -17,7 +17,7 @@ export const maxDuration = 300;
 const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
 /**
- * ورود مشتریان حقوقی از خروجی CSV دیتابیس Map.ir
+ * ورود همهٔ انواع حساب از خروجی CSV دیتابیس Map.ir
  * multipart/form-data:
  *   files: چند فایل CSV
  *   mode: preview | apply

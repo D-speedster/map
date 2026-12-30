@@ -11,7 +11,7 @@ const paths = {
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   user: 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M4 21a8 7 0 0 1 16 0',
   clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2',
-  key: 'M11 16a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M10 13l10-10m-4 4 3 3m-6 0 2 2',
+  folder: 'M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   chart: 'M3 20h18M6 16v-5m6 5V4m6 12V8',
   pulse: 'M2 12h5l3-8 4 16 3-8h5',
   shield: 'M12 3 3 6v6q0 6 9 10 9-4 9-10V6z',
@@ -19,7 +19,6 @@ const paths = {
   tag: 'M3 3h9l10 10-9 9L3 12z M8 8h.1',
   support: 'M3 14v-3a9 9 0 0 1 18 0v5a4 4 0 0 1-4 4h-3 M3 11h4v7H5a2 2 0 0 1-2-2z M21 11h-4v7h2 M11 20h3',
   map: 'M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z M9 3v15m6-12v15',
-  list: 'M4 5h16M4 12h12M4 19h8',
   receipt: 'M5 3h14v18l-3-2-4 2-4-2-3 2z M9 15l6-7 M9 8.5h.1 M15 14.5h.1',
 };
 
@@ -28,7 +27,7 @@ const sections = [
   ['مشتریان', [
     ['مشتریان', 'user', '/admin/sales', 'sales'],
     ['زمان‌بندی اشتراک‌ها', 'clock', '/admin/sales/schedule', 'sales'],
-    ['پروژه‌ها و توکن‌ها', 'key', '/admin/projects'],
+    ['مدیریت پروژه‌ها', 'folder', '/admin/projects', 'sales'],
   ]],
   ['سرویس‌ها', [
     ['تست سرویس‌ها', 'map', '/admin/service-tester'],
@@ -41,7 +40,6 @@ const sections = [
   ]],
   ['سیستم', [
     ['مدیریت دسترسی‌ها', 'shield', '/admin/users', 'users'],
-    ['گزارش فعالیت', 'list'],
     ['پشتیبانی و تیکت‌ها', 'support', '/admin/support', 'support'],
   ]],
 ];

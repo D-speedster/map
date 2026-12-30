@@ -2,6 +2,7 @@
  * بخش سرور پایش سرویس‌ها: خواندن تاریخچه از دیتابیس و ثبت نتیجه‌ها.
  */
 import { getMapIrBaseUrl } from '@/config/mapApi';
+import { resolveStatusToken } from '@/lib/status-token';
 import {
   AVAILABLE_OUTCOMES,
   NEUTRAL_OUTCOMES,
@@ -12,12 +13,6 @@ import {
 } from '@/lib/service-status';
 
 export const HISTORY_LENGTH = 40;
-
-/** توکن سمت سرور برای بررسی خودکار؛ در .env با MAP_IR_STATUS_TOKEN تنظیم می‌شود. */
-export function getStatusToken() {
-  const raw = process.env.MAP_IR_STATUS_TOKEN;
-  return typeof raw === 'string' && raw.trim() ? raw.trim() : '';
-}
 
 function uptimeFrom(rows) {
   let relevant = 0;
@@ -89,7 +84,7 @@ export async function loadStatusOverview(prisma, now = new Date()) {
     overall: overallState(services.map((s) => s.latest?.outcome)),
     lastRunAt: lastRun?.checkedAt || null,
     lastRunBy: lastRun?.triggeredBy?.fullName || null,
-    config: { baseUrl: !!getMapIrBaseUrl(), serverToken: !!getStatusToken() },
+    config: { baseUrl: !!getMapIrBaseUrl(), ...(await resolveStatusToken(prisma)).config },
   };
 }
 

@@ -234,7 +234,13 @@ const OUTCOME_MESSAGES = {
 };
 
 /** کد و پیام خطا را از بدنه‌ی پاسخ بیرون می‌کشد (برای نمایش علت). */
-export function readUpstreamError(text) {
+export function readUpstreamError(text, token = '') {
+  const safeDetail = value => {
+    if (!value) return null;
+    const masked = token && (token.length >= 8 || value === token)
+      ? value.replaceAll(token, '[redacted]') : value;
+    return masked.slice(0, 160);
+  };
   if (!text) return { code: null, detail: null };
   let body = null;
   try {
@@ -248,14 +254,14 @@ export function readUpstreamError(text) {
     const plain = titled
       ? clean(titled[1])
       : clean(raw.replace(/<(style|script)[^>]*>[\s\S]*?<\/\1>/gi, ' '));
-    return { code: null, detail: plain ? plain.slice(0, 160) : null, isHtml };
+    return { code: null, detail: safeDetail(plain), isHtml };
   }
   if (!body || typeof body !== 'object') return { code: null, detail: null };
   const pick = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
   const code = pick(body.code) || pick(body.error?.code) || pick(body.status);
   const message =
     pick(body.message) || pick(body.error?.message) || pick(body.error) || pick(body.detail) || pick(body.msg);
-  const detail = [code, message].filter(Boolean).join(': ');
+  const detail = [code, message].map(safeDetail).filter(Boolean).join(': ');
   return { code, detail: detail ? detail.slice(0, 160) : null };
 }
 
@@ -274,6 +280,7 @@ export async function runProbe(probe, { baseUrl, token, timeoutMs = CHECK_TIMEOU
       headers: { 'x-api-key': token, ...(built.body ? { 'Content-Type': 'application/json' } : {}) },
       body: built.body ? JSON.stringify(built.body) : undefined,
       signal: controller.signal,
+      redirect: 'error',
       cache: 'no-store',
     });
     // بدنه کامل خوانده می‌شود تا زمان پاسخ واقعی باشد؛ برای پاسخ ناموفق علت خطا هم از آن خوانده می‌شود
@@ -282,7 +289,8 @@ export async function runProbe(probe, { baseUrl, token, timeoutMs = CHECK_TIMEOU
     if (isOk) {
       await res.arrayBuffer().catch(() => null);
     } else {
-      upstream = readUpstreamError(await res.text().catch(() => ''));
+      const text = await res.text().catch(() => '');
+      upstream = readUpstreamError(text, token);
       if (!upstream.isHtml && /text\/html/i.test(res.headers?.get?.('content-type') || '')) upstream.isHtml = true;
     }
     const durationMs = Date.now() - started;

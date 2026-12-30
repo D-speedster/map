@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Mapir - AppRegistration (panel read only)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get current all users",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "token",
+            "value": "{{ACCESS_TOKEN}}"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{API_KEY}}"
+          }
+        ],
+        "url": "{{APP_REGISTRATION_URL}}/users?$top=20&$skip=0"
+      }
+    },
+    {
+      "name": "Get apps of user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-user-id",
+            "value": "{{ADMIN_USER_ID}}"
+          },
+          {
+            "key": "x-scopes",
+            "value": "admin"
+          },
+          {
+            "key": "token",
+            "value": "{{ACCESS_TOKEN}}"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{API_KEY}}"
+          }
+        ],
+        "url": "{{APP_REGISTRATION_URL}}/apps?$filter=user_id%20eq%20%27{{USER_ID}}%27"
+      }
+    },
+    {
+      "name": "Get all plans",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "x-api-key",
+            "value": "{{API_KEY}}"
+          },
+          {
+            "key": "token",
+            "value": "{{ACCESS_TOKEN}}"
+          }
+        ],
+        "url": "{{APP_REGISTRATION_URL}}/plans?client_id={{CLIENT_ID}}"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "APP_REGISTRATION_URL",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "API_KEY",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ACCESS_TOKEN",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "ADMIN_USER_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "USER_ID",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "CLIENT_ID",
+      "value": "",
+      "type": "string"
+    }
+  ]
+}

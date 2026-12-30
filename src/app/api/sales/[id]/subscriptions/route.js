@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import { errorResponse, notFoundResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
+import { dailyQuota } from '@/lib/customer-projects';
+import { getTehranGregorianDateString } from '@/lib/jalali';
 import { computeDurationDays, parseNullableDate, serializeSubscription } from '@/lib/sales-utils';
 
 /**
@@ -55,6 +57,27 @@ export async function POST(request, { params }) {
         include: { plan: true },
       });
 
+      if (body?.expectedSubscriptionId !== undefined) {
+        if (!previousActive || previousActive.id !== body.expectedSubscriptionId || customer.isArchived) {
+          return { conflict: 'اشتراک تغییر کرده است. صفحه را دوباره بارگذاری کنید.' };
+        }
+        const today = getTehranGregorianDateString();
+        const renewal = actionType === 'subscription_renewed';
+        const currentQuota = dailyQuota(previousActive.plan);
+        if (!plan?.isActive || (renewal ? plan.id !== previousActive.planId :
+          actionType !== 'plan_changed' || !currentQuota || !(dailyQuota(plan) > currentQuota))) {
+          return { conflict: 'پلن انتخابی برای این عملیات معتبر نیست.' };
+        }
+        if (!startDate || !endDate || getTehranGregorianDateString(startDate) !== today ||
+          (previousActive.startDate && getTehranGregorianDateString(previousActive.startDate) > today)) {
+          return { conflict: 'تغییر طرح فقط برای اشتراک شروع‌شده و از امروز ممکن است.' };
+        }
+        if (previousActive.endDate && (endDate < previousActive.endDate ||
+          (renewal && getTehranGregorianDateString(endDate) <= getTehranGregorianDateString(previousActive.endDate)))) {
+          return { conflict: 'تاریخ پایان جدید را بعد از پایان اعتبار فعلی انتخاب کنید.' };
+        }
+      }
+
       if (previousActive) {
         await tx.subscription.update({
           where: { id: previousActive.id },
@@ -106,6 +129,7 @@ export async function POST(request, { params }) {
       return subscription;
     });
 
+    if (createdSubscription.conflict) return errorResponse(createdSubscription.conflict, [], 409);
     return successResponse(
       { subscription: serializeSubscription(createdSubscription) },
       'اشتراک با موفقیت ثبت شد.',

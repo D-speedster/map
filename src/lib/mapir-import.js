@@ -1,5 +1,5 @@
 /**
- * همگام‌سازی مشتریان حقوقی Map.ir با CRM از روی خروجی‌های CSV بسته‌ی mapir_crm_sql
+ * همگام‌سازی همهٔ انواع حساب و پروژه‌های Map.ir با CRM
  *
  * اصول:
  * - همه‌چیز بر اساس sourceId (شناسه‌ی رکورد در دیتابیس Map.ir) UPSERT می‌شود؛ ورود دوباره تکراری نمی‌سازد.
@@ -9,6 +9,7 @@
  */
 import { createHash, randomUUID } from 'node:crypto';
 import { parseCsv } from '@/lib/csv';
+import { normalizeAccountType } from '@/lib/account-types';
 import { parseSourceDate } from '@/lib/dates';
 import { computeDurationDays, parseAmount } from '@/lib/sales-utils';
 
@@ -17,7 +18,7 @@ export { TEHRAN_TZ, parseSourceDate } from '@/lib/dates';
 export const TIMEZONE_OPTIONS = ['tehran', 'utc'];
 export const SUBSCRIPTION_STATUSES = ['active', 'expired', 'superseded', 'cancelled'];
 
-const IMPORT_VERSION = 2; // Re-evaluate files previously imported without scheduled renewals.
+const IMPORT_VERSION = 3;
 const MAX_ISSUES = 200;
 const INT32_MAX = 2147483647;
 
@@ -188,7 +189,7 @@ export async function crmStateSignature(db) {
 export async function loadDbSnapshot(db) {
   const [customers, plans, sourcedSubs, legacySubs, planAliases] = await Promise.all([
     db.customer.findMany({
-      select: { id: true, sourceId: true, name: true, projectCode: true, description: true, isArchived: true },
+      select: { id: true, sourceId: true, sourceUserId: true, accountType: true, name: true, projectCode: true, description: true, isArchived: true },
     }),
     db.plan.findMany({ select: { id: true, sourceId: true, name: true, price: true, isActive: true } }),
     db.subscription.findMany({
@@ -385,7 +386,16 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
   const linkedLegacyCustomerIds = new Set();
   const seenCustomerSources = new Set();
 
-  (parsed.customers?.records || []).forEach((r, idx) => {
+  const projectOwners = new Set();
+  const customerRows = parsed.customers?.records || [];
+  if (parsed.customers?.headers?.includes('user_source_id')) {
+    summary.customers.uniqueUsers = new Set(customerRows.map(r => r.user_source_id).filter(Boolean)).size;
+    summary.customers.withoutProject = customerRows.filter(r => !r.project_code).length;
+  }
+  if (parsed.customers?.headers && !parsed.customers.headers.includes('account_type')) {
+    warning('customers', null, 'ستون account_type موجود نیست. نوع حساب قبلی حفظ می‌شود و پوشش همهٔ انواع حساب قابل تأیید نیست.');
+  }
+  customerRows.forEach((r, idx) => {
     const rowNo = idx + 2;
     const sourceId = (r.source_id || '').trim();
     const name = (r.name || '').trim();
@@ -412,6 +422,9 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
       warning('customers', rowNo, `کد پروژه «${rawCode}» عدد صحیح معتبر نیست؛ خالی ثبت می‌شود.`);
     }
     const description = (r.description || '').trim() || null;
+    const accountType = normalizeAccountType(r.account_type);
+    const sourceUserId = r.user_source_id?.trim() || null;
+    if (sourceUserId && projectCode !== null) projectOwners.add(sourceUserId);
     const isArchived = parseBool(r.is_archived);
     if (isArchived) summary.customers.archived += 1;
     const createdAt = parseSourceDate(r.created_at, timezone);
@@ -437,6 +450,15 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
       customerIdBySource.set(sourceId, existing.id);
       const data = {};
       const changed = [];
+      // Older exports have neither column and must not erase known values.
+      if (Object.hasOwn(r, 'account_type') && (existing.accountType ?? null) !== accountType) {
+        data.accountType = accountType;
+        changed.push('نوع حساب');
+      }
+      if (Object.hasOwn(r, 'user_source_id') && (existing.sourceUserId ?? null) !== sourceUserId) {
+        data.sourceUserId = sourceUserId;
+        changed.push('شناسهٔ کاربر');
+      }
       if (linked) {
         data.sourceId = sourceId;
         data.source = IMPORT_SOURCE;
@@ -472,13 +494,23 @@ export function buildImportPlan(parsed, snapshot, options = {}) {
     } else {
       const id = randomUUID();
       customerIdBySource.set(sourceId, id);
-      const data = { id, sourceId, name, projectCode, description, isArchived, source: IMPORT_SOURCE };
+      const data = { id, sourceId, sourceUserId, accountType, name, projectCode, description, isArchived, source: IMPORT_SOURCE };
       if (createdAt) data.createdAt = createdAt;
       ops.customersCreate.push(data);
       logFor(id).created = true;
       summary.customers.created += 1;
     }
   });
+
+  // Keep the history of the old user-only row when the first project arrives.
+  for (const ownerId of projectOwners) {
+    const prior = customerBySource.get('user:' + ownerId);
+    if (!prior || prior.isArchived || prior.projectCode != null || prior.sourceUserId !== ownerId ||
+        seenCustomerSources.has(prior.sourceId)) continue;
+    ops.customersUpdate.push({ id: prior.id, data: { isArchived: true } });
+    logFor(prior.id).fields.push('پروندهٔ بدون پروژه پس از ایجاد پروژه بایگانی شد');
+    summary.customers.updated++;
+  }
 
   /* ---------------- اشتراک‌ها ---------------- */
   // پلن‌های فعال Map.ir که در plans.csv نیستند. فقط با گزینه‌ی retireMissingPlans غیرفعال می‌شوند،
@@ -821,6 +853,9 @@ function buildChecks(parsed, snapshot, ctx) {
     const subs = parsed.subscriptions?.records || [];
     const rows = [
       ['تعداد مشتریان', v.customers_count, customers.length],
+      ['کاربران یکتا', v.users_count, new Set(customers.map(r => r.user_source_id).filter(Boolean)).size],
+      ['تعداد پروژه‌ها', v.projects_count, customers.filter(r => r.project_code).length],
+      ['کاربران بدون پروژه', v.users_without_projects, customers.filter(r => !r.project_code).length],
       ['مشتریان بایگانی‌شده', v.archived_customers_count, customers.filter((r) => parseBool(r.is_archived)).length],
       ['پلن‌های خروجی', v.exported_plans_count ?? v.plans_count, parsed.plans?.records.length ?? null],
       ['تعداد اشتراک‌ها', v.subscriptions_count, subs.length],

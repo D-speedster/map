@@ -35,6 +35,38 @@ const SCHEDULED = `source_id,customer_source_id,source_plan_id,plan_name,start_d
 
 const emptySnapshot = () => ({ customers: [], plans: [], sourcedSubs: [], legacySubs: [] });
 
+test('ورود همه انواع حساب، چند پروژه برای یک کاربر و کاربر بدون پروژه', () => {
+  const parsed = parseImportFiles([
+    { name: 'customers.csv', text: `source_id,user_source_id,account_type,name,project_code,is_archived
+1,50,legal,a,1,0
+2,51,natural,b,2,0
+3,51,natural,c,3,0
+4,52,Partner,d,4,0
+user:4,4,,e,,0` },
+    { name: 'plans.csv', text: PLANS },
+    { name: 'subscriptions.csv', text: SUBS.split('\n')[0] },
+  ]);
+  assert.deepEqual(parsed.fileErrors, []);
+  const first = buildImportPlan(parsed.parsed, emptySnapshot());
+  const customers = first.ops.customersCreate;
+  assert.equal(first.summary.customers.uniqueUsers, 4);
+  assert.equal(first.summary.customers.withoutProject, 1);
+  assert.deepEqual(customers.map(c => c.accountType), ['legal', 'natural', 'natural', 'partner', null]);
+  assert.equal(customers[4].projectCode, null);
+  const snapshot = { ...emptySnapshot(), customers };
+  assert.equal(buildImportPlan(parsed.parsed, snapshot).summary.customers.unchanged, 5);
+  const rows = parsed.parsed.customers.records;
+  rows.pop();
+  rows[3].user_source_id = '4';
+  rows[3].account_type = 'new_type';
+  const updates = buildImportPlan(parsed.parsed, snapshot).ops.customersUpdate;
+  assert.equal(updates.find(u => u.id === customers[3].id).data.accountType, 'new_type');
+  assert.equal(updates.find(u => u.id === customers[4].id).data.isArchived, true);
+  delete rows[0].account_type;
+  delete rows[0].user_source_id;
+  assert.ok(!buildImportPlan(parsed.parsed, snapshot).ops.customersUpdate.some(u => u.id === customers[0].id));
+});
+
 function files(extra = []) {
   return parseImportFiles([
     { name: 'customers.csv', text: CUSTOMERS },

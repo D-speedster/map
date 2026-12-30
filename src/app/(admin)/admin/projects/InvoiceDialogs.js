@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import JalaliDateInput from '@/components/sales/JalaliDateInput';
@@ -254,7 +253,7 @@ export function InvoiceDetailsDialog({ project, invoice, onClose, onPay, onDone 
     onDone(`فاکتور ${invoice.id} لغو شد.`);
   });
   const rows = [
-    ['پروژه', <Link key="project" href={`/admin/projects/${project.code}`} className="text-brand-700 hover:underline"><bdi>{project.name} (#{project.code})</bdi></Link>],
+    ['پروژه', <bdi key="project">{project.name} (#{project.code})</bdi>],
     ['مشتری', project.org || project.owner],
     ['طرح', `${invoice.plan} (${invoiceTypes[invoice.type]})`],
     ['مدت', durationLabel(invoice.days)],

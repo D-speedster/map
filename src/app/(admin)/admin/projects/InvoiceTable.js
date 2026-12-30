@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { formatJalaliDate } from '@/lib/sales-utils';
 import { Amount, InvoiceDetailsDialog, InvoiceStatus, PayInvoiceDialog, durationLabel, periodLabel } from './InvoiceDialogs';
 import { invoiceTypes } from './invoices';
@@ -36,9 +35,9 @@ export default function InvoiceTable({ rows, today, onNotice, showProject = fals
                   <td><bdi>{i.id}</bdi></td>
                   {showProject && (
                     <td>
-                      <Link href={`/admin/projects/${project.code}#invoices`} className="block max-w-48 truncate font-medium text-brand-700 hover:underline">
+                      <span className="block max-w-48 truncate font-medium">
                         {project.name}
-                      </Link>
+                      </span>
                       <span className="block max-w-48 truncate text-xs text-slate-600">{project.org || project.owner}</span>
                     </td>
                   )}

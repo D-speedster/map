@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import AdminLayout from '@/components/layout/AdminLayout';
 import Button from '@/components/ui/Button';
@@ -79,6 +80,77 @@ function HistoryBars({ history }) {
 function LatencyText({ value }) {
   if (value == null) return <span className="text-slate-400">—</span>;
   return <span className={value > SLOW_MS ? 'font-semibold text-amber-700' : 'text-slate-800'}>{ms(value)}</span>;
+}
+
+function TokenSettings({ config, onSaved, running }) {
+  const { data: session } = useSession();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState('');
+  if (session?.user?.role !== 'Administrator') return null;
+
+  function close() {
+    setEditing(false);
+    setDraft('');
+  }
+
+  async function update(remove) {
+    if (remove && !window.confirm(config.hasFallback
+      ? 'توکن پنل حذف شود و بررسی‌ها با توکن تنظیمات سرور ادامه پیدا کنند؟'
+      : 'توکن پنل حذف شود؟ بررسی خودکار تا ثبت توکن جدید متوقف می‌شود.')) return;
+    setBusy(true);
+    setFeedback('');
+    try {
+      const result = await api('/api/service-status/token', remove ? { method: 'DELETE' } : {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: draft.trim() }),
+      });
+      close();
+      await onSaved();
+      setFeedback(result.message);
+    } catch (err) {
+      setFeedback(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section className="rounded-2xl border border-line bg-white p-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="text-sm font-semibold">توکن پایش سرویس‌ها</h2>
+        <p className="mt-1 text-xs leading-6 text-slate-600">
+          {config.unreadable ? 'توکن ذخیره‌شده قابل خواندن نیست. دوباره ثبتش کنید.' :
+            config.panelToken ? 'ثبت‌شده در پنل · ' + formatDateTime(config.updatedAt) :
+            config.hasFallback ? 'بررسی‌ها با توکن تنظیمات سرور انجام می‌شوند.' : 'توکن دائمی ثبت نشده است.'}
+        </p>
+      </div>
+      {!editing && <div className="flex gap-2">
+        <Button size="sm" variant="secondary" disabled={busy || running}
+          onClick={() => { setEditing(true); setFeedback(''); }}>
+          {config.serverToken || config.panelToken ? 'تغییر توکن' : 'ثبت توکن'}
+        </Button>
+        {config.panelToken && <button className="px-2 text-xs text-red-700" disabled={busy || running}
+          onClick={() => update(true)}>حذف توکن پنل</button>}
+      </div>}
+    </div>
+    {editing && <>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <ApiTokenInput id="status-token-setting" aria-label="توکن جدید پایش" value={draft}
+          onChange={e => setDraft(e.target.value)} disabled={busy} maxLength={8192}
+          className="min-w-0 flex-auto rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <Button size="sm" loading={busy} disabled={!draft.trim() || running || busy}
+          onClick={() => update(false)}>ذخیره توکن</Button>
+        <Button size="sm" variant="secondary" disabled={busy} onClick={close}>انصراف</Button>
+      </div>
+      <p className="mt-2 text-xs leading-6 text-slate-600">
+        فقط مقدار توکن را وارد کنید. از بررسی بعدی برای همهٔ کاربران استفاده می‌شود و بعد از ذخیره قابل نمایش نیست.
+      </p>
+    </>}
+    {feedback && <p role="status" className="mt-2 text-sm">{feedback}</p>}
+  </section>;
 }
 
 export default function ServiceStatusPage() {
@@ -262,10 +334,14 @@ export default function ServiceStatusPage() {
               </p>
             </div>
           )}
+          {config && <TokenSettings config={config} running={running} onSaved={() => {
+            setToken('');
+            return load();
+          }} />}
           {needsToken && config.baseUrl && (
             <div className="rounded-2xl border border-line bg-white p-4">
               <label htmlFor="status-token" className="block text-sm font-medium text-slate-800">
-                توکن API برای بررسی
+                توکن موقت برای بررسی دستی
               </label>
               <div className="mt-2 flex flex-wrap gap-2">
                 <ApiTokenInput
@@ -277,8 +353,7 @@ export default function ServiceStatusPage() {
                 />
               </div>
               <p id="status-token-help" className="mt-2 text-xs leading-6 text-slate-600">
-                توکن فقط برای همین بررسی‌ها فرستاده می‌شود و جایی ذخیره نمی‌شود. برای بررسی خودکار، توکن را با نام{' '}
-                <code dir="ltr">MAP_IR_STATUS_TOKEN</code> در فایل <code dir="ltr">.env</code> سرور بگذارید.
+                این مقدار ذخیره نمی‌شود. برای بررسی خودکار، مدیر سیستم باید توکن پایش را ثبت کند.
               </p>
             </div>
           )}

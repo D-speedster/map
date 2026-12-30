@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { normalizeAccountType } from '@/lib/account-types';
 import { errorResponse, successResponse } from '@/lib/api-response';
 import { requireSalesAccess } from '@/lib/sales-auth';
 import { parseNullableDate, parseProjectCode } from '@/lib/sales-utils';
@@ -57,6 +58,7 @@ export async function POST(request) {
         const customer = await tx.customer.create({
           data: {
             name,
+            accountType: normalizeAccountType(row.account_type ?? row.accountType),
             projectCode,
             description,
             source,

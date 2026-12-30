@@ -9,6 +9,7 @@ import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import CustomerFormModal from '@/components/sales/CustomerFormModal';
 import { formatJalaliDate } from '@/lib/sales-utils';
 import { toPersianDigits } from '@/lib/jalali';
+import { accountTypeLabel } from '@/lib/account-types';
 
 const searchFields = {
   all: { label: 'همه موارد', placeholder: 'نام مشتری یا کد پروژه را جست‌وجو کنید' },
@@ -26,6 +27,7 @@ export default function SalesPage({ searchParams }) {
   const [search, setSearch] = useState('');
   const [searchBy, setSearchBy] = useState('all');
   const [userType, setUserType] = useState('');
+  const [accountTypes, setAccountTypes] = useState([]);
   const [planFilter, setPlanFilter] = useState(searchParams.planId === 'none' ? 'none' : '');
   const [expiry, setExpiry] = useState(['week', 'overdue'].includes(searchParams.expiry) ? searchParams.expiry : '');
   const [sortOrder, setSortOrder] = useState('');
@@ -43,6 +45,8 @@ export default function SalesPage({ searchParams }) {
         params.set('searchBy', searchBy);
       }
       if (expiry) params.set('expiry', expiry);
+      if (userType === 'unknown') params.set('unknownType', '1');
+      else if (userType) params.set('accountType', userType.slice(1));
       if (planFilter) params.set('planId', planFilter);
       if (sortOrder) {
         params.set('sortBy', 'endDate');
@@ -58,6 +62,7 @@ export default function SalesPage({ searchParams }) {
       }
 
       setCustomers(json.data?.customers || []);
+      setAccountTypes(json.data?.accountTypes || []);
       setPlans(json.data?.plans || []);
       setPagination(json.data?.pagination || { page: 1, pageSize: 15, total: 0, totalPages: 1 });
     } catch (err) {
@@ -68,7 +73,7 @@ export default function SalesPage({ searchParams }) {
         setLoading(false);
       }
     }
-  }, [search, searchBy, planFilter, sortOrder, page, expiry]);
+  }, [search, searchBy, userType, planFilter, sortOrder, page, expiry]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -145,12 +150,12 @@ export default function SalesPage({ searchParams }) {
             <select
               aria-label="نوع مشتری"
               value={userType}
-              onChange={(e) => setUserType(e.target.value)}
+              onChange={(e) => { setUserType(e.target.value); setPage(1); }}
               className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
             >
               <option value="">همه مشتریان</option>
-              <option value="legal">مشتریان حقوقی</option>
-              <option value="individual">مشتریان حقیقی</option>
+              {accountTypes.map(type => <option key={type} value={'=' + type}>{accountTypeLabel(type)}</option>)}
+              <option value="unknown">نوع نامشخص</option>
             </select>
 
             <select
@@ -193,11 +198,6 @@ export default function SalesPage({ searchParams }) {
             </select>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 empty:hidden">
-            {userType && (
-              <p role="status" className="text-xs text-slate-500">
-                فیلتر نوع مشتری فعلاً نمایشی است و فهرست را تغییر نمی‌دهد.
-              </p>
-            )}
             {(searchBy !== 'all' || userType || search || planFilter || sortOrder || expiry) && (
               <Button
                 variant="ghost"
@@ -246,7 +246,9 @@ export default function SalesPage({ searchParams }) {
                 return (
                   <li key={customer.id} className="space-y-3 p-4 text-sm">
                     <div className="flex items-start justify-between gap-3">
-                      <h2 className="min-w-0 break-words font-semibold leading-6 text-slate-900">{customer.name}</h2>
+                      <h2 className="min-w-0 break-words font-semibold leading-6 text-slate-900">{customer.name}
+                        <span className="block text-xs font-normal text-slate-500">{accountTypeLabel(customer.accountType)}</span>
+                      </h2>
                       <span className="shrink-0">
                         <Badge variant={customer.planName ? 'primary' : 'default'}>{customer.planName || 'بدون پلن'}</Badge>
                       </span>
@@ -307,7 +309,9 @@ export default function SalesPage({ searchParams }) {
                     return (
                       <tr key={customer.id} className="hover:bg-slate-50/70 transition-colors">
                         <td className="px-4 py-3.5 text-slate-500 font-medium">{toPersianDigits(rowNumber)}</td>
-                        <td className="px-4 py-3.5 font-semibold text-slate-900">{customer.name}</td>
+                        <td className="px-4 py-3.5 font-semibold text-slate-900">{customer.name}
+                          <span className="block text-xs font-normal text-slate-500">{accountTypeLabel(customer.accountType)}</span>
+                        </td>
                         <td className="px-4 py-3.5 font-mono text-slate-700" dir="ltr">
                           {customer.projectCode !== null && customer.projectCode !== undefined ? (
                             customer.projectCode
@@ -361,7 +365,10 @@ export default function SalesPage({ searchParams }) {
               <span className="text-xs text-slate-500">
                 صفحه {toPersianDigits(pagination.page)} از {toPersianDigits(pagination.totalPages)} (کل: {toPersianDigits(pagination.total)})
               </span>
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link href="/admin/sales/mapir" className="text-sm font-medium text-brand-700 px-3 py-2 rounded-lg bg-brand-50">
+                کاربران آنلاین مپ
+              </Link>
                 <Button
                   variant="secondary"
                   size="sm"

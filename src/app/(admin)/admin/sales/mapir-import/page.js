@@ -148,10 +148,10 @@ export default function MapirImportPage() {
         <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">همگام‌سازی مشتریان حقوقی</h2>
+              <h2 className="text-base font-semibold text-slate-900">همگام‌سازی همهٔ کاربران و پروژه‌ها</h2>
               <p className="text-xs text-slate-500 mt-1">
                 هر بار خروجی کامل بگیرید و همین‌جا وارد کنید. رکوردها بر اساس شناسه‌ی Map.ir به‌روز می‌شوند، تکراری
-                ساخته نمی‌شود و چیزی حذف نمی‌شود. فقط plans.csv پلن می‌سازد. پلن‌های قبلی Map.ir خارج از فایل کامل غیرفعال می‌شوند و سابقهٔ اشتراک‌ها باقی می‌ماند.
+                ساخته نمی‌شود و چیزی حذف نمی‌شود. هر پروژه یک ردیف دارد. کاربران بدون پروژه در فهرست مشتریان نمایش داده می‌شوند.
               </p>
             </div>
             <Link href="/admin/sales" className="text-sm text-brand-700 hover:underline whitespace-nowrap">
@@ -163,7 +163,8 @@ export default function MapirImportPage() {
           <details>
           <summary className="cursor-pointer text-sm text-brand-700 mb-2">راهنمای استخراج و نام فایل‌ها</summary>
           <ol className="list-decimal pr-5 space-y-1 text-sm text-slate-700">
-            <li>در pgAdmin، Query Tool را باز کنید و هر فایل SQL بسته‌ی استخراج را اجرا کنید.</li>
+            <li>در pgAdmin، فایل‌های پوشهٔ scripts نسخهٔ جدید را اجرا کنید. فایل قدیمیِ محدود به حساب حقوقی، همهٔ کاربران را پوشش نمی‌دهد.</li>
+            <li>برای تشخیص نوع حساب و مالک هر پروژه، ستون‌های <code>account_type</code> و <code>user_source_id</code> را در خروجی مشتریان نگه دارید.</li>
             <li>
               نتیجه را با <span className="font-medium">Save results to file</span> به‌صورت CSV، با Encoding{' '}
               <span dir="ltr">UTF-8</span> و همراه با سرستون ذخیره کنید.
@@ -371,6 +372,8 @@ export default function MapirImportPage() {
               <StatCard
                 title="مشتریان"
                 items={[
+                  { label: 'کاربران یکتا در فایل', value: s.customers.uniqueUsers },
+                  { label: 'کاربران بدون پروژه', value: s.customers.withoutProject },
                   { label: 'جدید', value: s.customers.created, className: 'text-green-700' },
                   { label: 'به‌روزرسانی', value: s.customers.updated, className: 'text-brand-700' },
                   { label: 'مشتری قدیمی وصل‌شده', value: s.customers.linked, className: 'text-brand-700' },

@@ -12,8 +12,9 @@ import {
 } from '@/lib/sales-utils';
 import { toPersianDigits } from '@/lib/jalali';
 
-function SubscriptionModal({
+export function SubscriptionModal({
   customerId,
+  projectToday,
   mode, // 'new' | 'renewal' | 'plan_change' | 'edit_dates'
   activeSubscription,
   plans,
@@ -27,7 +28,7 @@ function SubscriptionModal({
       : mode === 'renewal' && plans.some((p) => p.id === activeSubscription?.planId)
       ? activeSubscription.planId
       : '',
-    startDate: isEditMode ? toDateInputValue(activeSubscription?.startDate) : '',
+    startDate: isEditMode ? toDateInputValue(activeSubscription?.startDate) : projectToday || '',
     endDate: isEditMode ? toDateInputValue(activeSubscription?.endDate) : '',
     notes: isEditMode ? activeSubscription?.notes || '' : '',
   });
@@ -40,7 +41,7 @@ function SubscriptionModal({
   const titles = {
     new: 'ثبت اشتراک جدید',
     renewal: 'تمدید اشتراک',
-    plan_change: 'تغییر پلن اشتراک',
+    plan_change: projectToday ? 'ارتقای پلن پروژه' : 'تغییر پلن اشتراک',
     edit_dates: 'ویرایش دستی تاریخ و جزئیات اشتراک فعلی',
   };
 
@@ -50,6 +51,10 @@ function SubscriptionModal({
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (projectToday && (!form.planId || !form.endDate)) {
+      setError('پلن و تاریخ پایان را انتخاب کنید.');
+      return;
+    }
     if (needsConfirmation && !confirmed) {
       setError('لطفاً جایگزین‌شدن اشتراک فعال فعلی را تأیید کنید.');
       return;
@@ -63,6 +68,7 @@ function SubscriptionModal({
         : `/api/sales/${customerId}/subscriptions`;
       const method = isEditMode ? 'PATCH' : 'POST';
       const payload = isEditMode ? { ...form } : { ...form, actionType: mode };
+      if (projectToday) payload.expectedSubscriptionId = activeSubscription.id;
 
       if (isEditMode) {
         for (const key of ['startDate', 'endDate']) {
@@ -92,6 +98,10 @@ function SubscriptionModal({
   return (
     <Dialog title={titles[mode]} onClose={onClose} busy={loading}>
       <form onSubmit={handleSubmit} className="space-y-4">
+        {projectToday && <p className="text-sm leading-7 text-slate-600">
+          اعتبار فعلی تا {formatJalaliDate(activeSubscription.endDate) || 'تاریخ نامشخص'} است.
+          این تغییر از امروز در پروندهٔ مشتری ثبت می‌شود و به پنل مپ ارسال نمی‌شود.
+        </p>}
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-slate-700">انتخاب پلن</label>
           <select
@@ -100,7 +110,7 @@ function SubscriptionModal({
             onChange={handleChange}
             className="w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-plum-400"
           >
-            <option value="">بدون پلن</option>
+            <option value="">{projectToday ? 'انتخاب پلن' : 'بدون پلن'}</option>
             {isEditMode && activeSubscription?.planId && !plans.some((p) => p.id === activeSubscription.planId) && (
               <option value={activeSubscription.planId}>{activeSubscription.plan?.name} (غیرفعال)</option>
             )}
@@ -113,12 +123,13 @@ function SubscriptionModal({
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <JalaliDateInput
+          {projectToday ? <div className="text-sm">تاریخ شروع
+            <p className="mt-2 text-slate-600">{formatJalaliDate(projectToday)}</p></div> : <JalaliDateInput
             label="تاریخ شروع"
             name="startDate"
             value={form.startDate}
             onChange={handleChange}
-          />
+          />}
           <JalaliDateInput
             label="تاریخ پایان"
             name="endDate"

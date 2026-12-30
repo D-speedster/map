@@ -26,6 +26,8 @@ export async function GET(request) {
     const pageSize = Math.min(100, Math.max(1, parseInt(searchParams.get('pageSize') || '15', 10) || 15));
 
     const where = { isArchived: false, ...customerSearchWhere(rawSearch, searchBy) };
+    if (searchParams.get('unknownType') === '1') where.accountType = null;
+    else if (searchParams.get('accountType')) where.accountType = searchParams.get('accountType');
 
     if (planId === 'none') {
       where.subscriptions = {
@@ -102,6 +104,7 @@ export async function GET(request) {
         take: pageSize,
       });
     }
+    const types = await prisma.customer.groupBy({ by: ['accountType'], where: { isArchived: false } });
     const plansRaw = await prisma.plan.findMany({
       where: { isActive: true },
       orderBy: { name: 'asc' },
@@ -113,6 +116,8 @@ export async function GET(request) {
         id: c.id,
         name: c.name,
         projectCode: c.projectCode,
+        accountType: c.accountType,
+        sourceUserId: c.sourceUserId,
         description: c.description,
         source: c.source,
         createdAt: c.createdAt,
@@ -125,6 +130,7 @@ export async function GET(request) {
 
     return successResponse({
       customers: paginatedCustomers,
+      accountTypes: types.map(t => t.accountType).filter(Boolean).sort(),
       plans: plansRaw.map(serializePlan),
       pagination: {
         page: safePage,

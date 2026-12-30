@@ -99,6 +99,8 @@ model PlanSourceAlias {
 model Customer {
   id            String             @id @default(uuid())
   sourceId      String?            @unique
+  sourceUserId  String?
+  accountType   String?
   name          String
   projectCode   Int?
   description   String?
@@ -116,6 +118,8 @@ model Customer {
 
   @@index([name])
   @@index([projectCode])
+  @@index([sourceUserId])
+  @@index([accountType])
 }
 
 model Subscription {
@@ -247,6 +251,12 @@ model ServiceCheck {
 
   @@index([serviceId, checkedAt])
   @@index([checkedAt])
+}
+
+model ServiceStatusToken {
+  id         Int      @id
+  ciphertext String
+  updatedAt  DateTime @updatedAt
 }
 
 /// فاکتورهای مالیاتی یک ماه شمسی. همه‌ی مبلغ‌ها ریال‌اند.

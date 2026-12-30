@@ -30,19 +30,20 @@ test('جست‌وجوی کد، ایمیل و موبایل همراه فیلتر 
   }
 });
 
-test('نتایج کارت توکن‌های فعال شامل نزدیک انقضا و فاقد توکن منقضی یا لغوشده است', () => {
+test('فیلتر توکن‌های فعال پروژه شامل نزدیک انقضا و فاقد توکن منقضی یا لغوشده است', () => {
   const list = [{ ...project, tokens: [
     token, { ...token, expiry: today }, { ...token, expiry: dayOffset(today, -1) }, { ...token, revoked: true },
   ] }];
-  const rows = filterTokens(list, { search: 'جست‌وجو', status: 'usable' }, today);
+  const rows = filterTokens(list[0], { search: 'جست‌وجو', status: 'usable' }, today);
   assert.deepEqual(rows.map(row => row.state), ['active', 'soon']);
   assert.ok(rows.every(row => usable(row.state)));
 });
 
-test('مرتب‌سازی با نزدیک‌ترین تاریخ انقضای توکن یا پروژه', () => {
-  const list = [project, { ...project, code: 900, expiry: today }, { ...project, code: 901,
-    tokens: [{ ...token, expiry: dayOffset(today, -1) }] }];
-  const rows = filterTokens(list, { search: '', sort: 'expiry' }, today);
-  assert.deepEqual(rows.map(row => row.project.code), [901, 900, 900, 814, 814]);
-  assert.equal(rows[1].expiry, today);
+test('مرتب‌سازی توکن‌ها در همان پروژه با سقف اعتبار پروژه', () => {
+  const earlier = dayOffset(today, -1);
+  const current = { ...project, expiry: today, tokens: [token, { ...token, expiry: earlier }] };
+  const rows = filterTokens(current, { search: '', sort: 'expiry' }, today);
+  assert.deepEqual(rows.map(row => row.expiry), [earlier, today]);
+  assert.equal(rows[0].token, current.tokens[1]);
+  assert.equal(filterTokens(current, { search: project.name }, today).length, 0);
 });

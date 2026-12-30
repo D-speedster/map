@@ -1,11 +1,9 @@
 'use client';
 
-import Icon from '@/components/ui/Icon';
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
 import JalaliDateInput from '@/components/sales/JalaliDateInput';
 import { formatJalaliDate } from '@/lib/sales-utils';
-import { dayOffset, plans } from './model';
-import { getUsage, resetDailyLimit } from './data';
+import { dayOffset } from './model';
 
 const fa = (n) => Math.round(n).toLocaleString('fa-IR');
 const pct = (n) => `${new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 }).format(n)}٪`;
@@ -30,82 +28,6 @@ function Card({ title, children, action, className = '' }) {
   );
 }
 
-/** مصرف امروز در برابر سقف روزانه‌ی پلن. */
-function TodayUsage({ project, onReset }) {
-  const [busy, setBusy] = useState(false);
-  const [justReset, setJustReset] = useState(false);
-  const quota = plans[project.plan];
-  const used = project.used;
-  const ratio = Math.min(used / quota, 1);
-  const tone = ratio >= 0.9 ? 'bg-orange-500' : 'bg-brand-600';
-  return (
-    <Card
-      title="درخواست‌های امروز"
-      action={
-        <button
-          type="button"
-          disabled={!used || busy}
-          title={used ? 'شمارنده‌ی مصرف امروز صفر می‌شود' : 'مصرف امروز صفر است'}
-          onClick={async () => {
-            if (!window.confirm(`محدودیت روزانه‌ی «${project.name}» ریست شود؟\nشمارنده‌ی امروز (${fa(used)} درخواست) صفر می‌شود و پروژه دوباره تا سقف ${fa(quota)} درخواست می‌گیرد.`)) return;
-            setBusy(true);
-            try {
-              await resetDailyLimit(project.code);
-              setJustReset(true);
-              onReset?.();
-            } finally {
-              setBusy(false);
-            }
-          }}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs text-slate-700 hover:border-brand-400 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-plum-400 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" />
-          </svg>
-          ریست محدودیت روزانه
-        </button>
-      }
-    >
-      <p className="text-3xl font-semibold text-slate-900">
-        {fa(used)}
-        <span className="mr-2 text-sm font-normal text-slate-600">از {fa(quota)} درخواست</span>
-      </p>
-      <div
-        role="meter"
-        aria-label="مصرف امروز از سقف روزانه"
-        aria-valuemin={0}
-        aria-valuemax={quota}
-        aria-valuenow={used}
-        aria-valuetext={`${fa(used)} از ${fa(quota)} درخواست، ${pct(ratio * 100)}`}
-        className="mt-4 h-3 overflow-hidden rounded-full bg-slate-100"
-      >
-        <div className={`h-full rounded-full ${tone}`} style={{ width: `${Math.max(ratio * 100, used ? 1 : 0)}%` }} />
-      </div>
-      <dl className="mt-4 grid grid-cols-2 gap-3 text-xs">
-        <div>
-          <dt className="text-slate-600">مصرف روزانه</dt>
-          <dd className="mt-1 text-base font-semibold text-slate-900">{pct(ratio * 100)}</dd>
-        </div>
-        <div>
-          <dt className="text-slate-600">باقی‌مانده‌ی امروز</dt>
-          <dd className="mt-1 text-base font-semibold text-slate-900">{fa(Math.max(quota - used, 0))}</dd>
-        </div>
-      </dl>
-      {justReset && !used && (
-        // اعلام برای صفحه‌خوان از پیام بالای صفحه انجام می‌شود؛ این فقط نشانه‌ی دیداری کنار کارت است
-        <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-emerald-50 p-2 text-xs text-emerald-800"><Icon name="check" />شمارنده‌ی امروز ریست شد.</p>
-      )}
-      {ratio >= 0.9 && (
-        <p className="mt-3 flex gap-1.5 rounded-lg bg-orange-50 p-2 text-xs text-orange-800">
-          <Icon name="warning" />
-          مصرف امروز نزدیک سقف پلن است؛ ارتقاء طرح یا ریست محدودیت روزانه را در نظر بگیرید.
-        </p>
-      )}
-    </Card>
-  );
-}
-
-/** ستون‌های مصرف روزانه با راهنمای هاور و نمای جدول. */
 function DailyChart({ series, quota }) {
   const [hover, setHover] = useState(null);
   const [table, setTable] = useState(false);
@@ -144,7 +66,7 @@ function DailyChart({ series, quota }) {
                 <tr key={r.date}>
                   <td className="px-3 py-1.5">{formatJalaliDate(r.date)}</td>
                   <td className="px-3 py-1.5">{fa(r.value)}</td>
-                  <td className="px-3 py-1.5">{pct((r.value / quota) * 100)}</td>
+                  <td className="px-3 py-1.5">{quota ? pct((r.value / quota) * 100) : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -253,24 +175,25 @@ function ServiceBreakdown({ services, total }) {
   );
 }
 
-export default function UsageReports({ project, today, onNotice }) {
-  const [range, setRange] = useState({ from: dayOffset(today, -29), to: today });
-  const [data, setData] = useState(null);
-  const [error, setError] = useState('');
-  const invalid = !range.from || !range.to || range.from > range.to;
-  // هویت شیء پروژه ممکن است در هر رندر عوض شود؛ فقط داده‌های اثرگذار بر گزارش کلید هستند
-  const usageKey = [project.code, project.plan, project.used, project.tokens.map((t) => t.services.join(',')).join(';')].join('|');
-
-  useEffect(() => {
-    if (invalid) return undefined;
-    let alive = true;
-    getUsage(project, range.from, range.to, today)
-      .then((d) => alive && (setData(d), setError('')))
-      .catch(() => alive && setError('گزارش مصرف دریافت نشد.'));
-    return () => {
-      alive = false;
-    };
-  }, [usageKey, range.from, range.to, today, invalid]);
+export default function UsageReports({ project, today }) {
+  const [range, setRange] = useState({ from: dayOffset(today, -6), to: today });
+  const invalid = !range.from || !range.to || range.from > range.to || range.to > today;
+  const daily = project.usage?.daily ?? [];
+  const used = daily.find(row => row.date === today)?.value ?? null;
+  const ratio = used != null && project.quota ? Math.min(100, used / project.quota * 100) : null;
+  const series = invalid ? [] : daily.filter(row => row.date >= range.from && row.date <= range.to);
+  const total = series.reduce((sum, row) => sum + row.value, 0);
+  const byService = new Map();
+  for (const row of series) {
+    for (const s of row.services || []) byService.set(s.name, (byService.get(s.name) || 0) + s.value);
+  }
+  const services = Array.from(byService, ([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+  const empty = <div className="min-h-28 grid place-content-center gap-2 text-center text-sm text-slate-500">
+    {invalid ? 'بازه را اصلاح کنید.' : <>
+      <p>آمار این بازه در دسترس نیست.</p>
+      <p className="text-xs">{formatJalaliDate(range.from)} تا {formatJalaliDate(range.to)}</p>
+    </>}
+  </div>;
 
   const preset = useMemo(
     () => PRESETS.find(([d]) => range.to === today && range.from === dayOffset(today, -(d - 1)))?.[0] || null,
@@ -307,22 +230,37 @@ export default function UsageReports({ project, today, onNotice }) {
       </div>
       {invalid && (
         <p role="alert" className="text-xs text-red-600">
-          تاریخ شروع باید پیش از تاریخ پایان باشد.
+          بازه را به ترتیب و حداکثر تا امروز انتخاب کنید.
         </p>
       )}
-      {error && (
-        <p role="alert" className="text-xs text-red-600">
-          {error}
-        </p>
-      )}
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-        <TodayUsage project={project} onReset={() => onNotice?.('محدودیت روزانه ریست شد؛ مصرف امروز از صفر شمرده می‌شود.')} />
-        <Card title="درخواست‌های بازه‌ای">{data ? <DailyChart series={data.series} quota={plans[project.plan]} /> : <p className="py-16 text-center text-sm text-slate-500">در حال بارگذاری…</p>}</Card>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card title="درخواست‌های امروز">
+          <div className="flex items-center gap-6 flex-wrap">
+            <div className="w-28 h-28 rounded-full grid place-items-center bg-slate-100"
+              style={ratio == null ? undefined : { background: 'conic-gradient(var(--brand-600, #5064ee) ' + ratio + '%, #edf0f5 0)' }}>
+              <span className="grid place-items-center h-24 w-24 rounded-full bg-white text-lg font-semibold">
+                {ratio == null ? '—' : pct(ratio)}
+              </span>
+            </div>
+            <dl className="flex-1 space-y-3 text-sm">
+              {[['سقف روزانه', project.quota], ['مصرف‌شده', used], ['باقی‌مانده', ratio == null ? null : Math.max(project.quota - used, 0)]]
+                .map(([label, value]) => <div key={label} className="flex justify-between gap-3">
+                  <dt className="text-slate-600">{label}</dt><dd>{value == null ? '—' : fa(value)}</dd>
+                </div>)}
+            </dl>
+          </div>
+          {used == null && <p className="mt-4 text-xs text-slate-500">آمار مصرف امروز در دسترس نیست.</p>}
+        </Card>
+        <Card title="روند روزانهٔ درخواست‌ها">
+          {series.length ? <DailyChart series={series} quota={project.quota} /> : empty}
+        </Card>
+        <Card title="درخواست‌های بازه‌ای">
+          {series.length ? <p className="text-2xl font-semibold">{fa(total)} درخواست</p> : empty}
+        </Card>
+        <Card title="نوع سرویس‌ها">
+          {services.length ? <ServiceBreakdown services={services} total={services.reduce((n, s) => n + s.value, 0)} /> : empty}
+        </Card>
       </div>
-      <Card title="نوع سرویس‌ها" action={data && <span className="text-xs text-slate-600">جمع {fa(data.total)} درخواست در بازه</span>}>
-        {data ? <ServiceBreakdown services={data.services} total={data.total} /> : null}
-      </Card>
     </section>
   );
 }
